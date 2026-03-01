@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Нижняя панель таббара: статистика, настройки, AI и кнопка "+"
 struct TabBarView: View {
+    var onAddHabit: (() -> Void)? = nil
+
     var body: some View {
         HStack(alignment: .center) {
             // Левая группа иконок
@@ -19,7 +21,7 @@ struct TabBarView: View {
 
             // Кнопка "+"
             Button {
-                // TODO: добавить привычку
+                onAddHabit?()
             } label: {
                 ZStack {
                     Rectangle()

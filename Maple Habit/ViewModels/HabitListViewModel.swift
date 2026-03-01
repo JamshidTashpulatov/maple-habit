@@ -46,6 +46,10 @@ final class HabitListViewModel: ObservableObject {
         }
     }
 
+    func addHabit(_ habit: HabitModel) {
+        habits.append(habit)
+    }
+
     func selectDate(_ date: Date) {
         selectedDate = date
 
