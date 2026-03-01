@@ -1,0 +1,204 @@
+import SwiftUI
+
+/// Месячный календарь: заголовок Jan/2026, чередующиеся ряды кружков и чисел
+struct MonthlyCalendarView: View {
+    @Binding var displayMonth: Date
+    let selectedDate: Date
+    let onDateTap: (Date) -> Void
+    var dayStatus: ((Date) -> DayStatus)? = nil
+
+    private let calendar: Calendar = {
+        var cal = Calendar(identifier: .gregorian)
+        cal.firstWeekday = 2 // Понедельник
+        return cal
+    }()
+
+    private let weekdayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+                
+                .padding(.top, 18)
+                .padding(.bottom, 14)
+
+            // Заголовки дней недели
+            HStack(spacing: 11) {
+                ForEach(weekdayLabels, id: \.self) { label in
+                    Text(label)
+                        .build(color: .weekdayTitleColor, font: .bold(12))
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.bottom, 6)
+
+            // Недели: кружки-ряд + цифры-ряд
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(weeks(), id: \.self) { week in
+                    // Ряд кружков
+                    HStack(spacing: 11) {
+                        ForEach(0..<7, id: \.self) { i in
+                            if let date = week[i] {
+                                circleCell(for: date)
+                            } else {
+                                Color.clear.frame(maxWidth: .infinity, minHeight: 28)
+                            }
+                        }
+                    }
+                    .frame(height: 28)
+                    .padding(.bottom, 2)
+
+                    // Ряд чисел
+                    HStack(spacing: 11) {
+                        ForEach(0..<7, id: \.self) { i in
+                            if let date = week[i] {
+                                numberCell(for: date, weekdayIndex: i)
+                            } else {
+                                Color.clear.frame(maxWidth: .infinity, minHeight: 22)
+                            }
+                        }
+                    }
+                    .frame(height: 20)
+                    .padding(.bottom, 6)
+                }
+            }
+
+            .padding(.bottom, 8)
+        }
+        .padding(.horizontal, 22)
+        .frame(maxWidth: .infinity)
+        .background(Color.calendarBgColor)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(25)
+        .padding(.top, 30)
+    }
+
+    // MARK: - Header
+
+    private var header: some View {
+        HStack {
+            HStack(spacing: 0) {
+                Text(monthShort + " ")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(.primary)
+                Text(yearString)
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(Color(UIColor.systemGray2))
+            }
+            Spacer()
+            HStack(spacing: 6) {
+                Button { changeMonth(by: -1) } label: {
+                    Image("chevronleft")
+                        .frame(width: 21, height: 21)
+                        .background(Color.chevronBgColor)
+                        .cornerRadius(7)
+                }
+                Button { changeMonth(by: 1) } label: {
+                    Image("chevronright")
+                        .frame(width: 21, height: 21)
+                        .background(Color.chevronBgColor)
+                        .cornerRadius(7)
+                }
+            }
+        }
+    }
+
+    // MARK: - Circle cell
+
+    private func circleCell(for date: Date) -> some View {
+        let isToday = calendar.isDateInToday(date)
+        let isPast = date < Calendar.current.startOfDay(for: Date())
+        let status = dayStatus?(date) ?? .none
+
+        return Button {
+            onDateTap(date)
+        } label: {
+            ZStack {
+                if isToday && status == .completed {
+                    // Сегодня + все выполнены
+                    Image("todayCircle")
+                } else if (isToday || isPast) && status == .completed {
+                    // Прошлый день — все выполнены
+                    Image("todayCircle")
+                } else if (isToday || isPast) && status == .missed {
+                    // Прошлый день — не все выполнены → X
+                    ZStack {
+                        Circle()
+                            .fill(Color(UIColor.systemGray4))
+                            .frame(width: 28, height: 28)
+                        Image(systemName: "xmark")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(Color(UIColor.systemGray2))
+                    }
+                } else {
+                    // Пустой кружок (будущее или нет данных)
+                    Circle()
+                        .fill(Color(UIColor.systemGray5))
+                        .frame(width: 28, height: 28)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 28)
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Number cell
+
+    private func numberCell(for date: Date, weekdayIndex: Int) -> some View {
+        let isMonday = weekdayIndex == 0
+        let isCurrentMonth = calendar.isDate(date, equalTo: displayMonth, toGranularity: .month)
+
+        let dayNum = calendar.component(.day, from: date)
+        return Text("\(dayNum)")
+            .font(.bold(13))
+            .foregroundStyle(isCurrentMonth ? (isMonday ? .primary : Color(UIColor.systemGray)) : Color(UIColor.systemGray3))
+            .frame(maxWidth: .infinity, minHeight: 22)
+    }
+
+    // MARK: - Helpers
+
+    private var monthShort: String {
+        let f = DateFormatter(); f.dateFormat = "MMM"; return f.string(from: displayMonth)
+    }
+    private var yearString: String {
+        let f = DateFormatter(); f.dateFormat = "yyyy"; return f.string(from: displayMonth)
+    }
+
+    private func changeMonth(by value: Int) {
+        guard let d = calendar.date(byAdding: .month, value: value, to: displayMonth) else { return }
+        withAnimation(.easeInOut(duration: 0.2)) { displayMonth = d }
+    }
+
+    /// Возвращает массив недель, каждая — 7-элементный массив опциональных дат
+    private func weeks() -> [[Date?]] {
+        guard let interval = calendar.dateInterval(of: .month, for: displayMonth) else { return [] }
+
+        let firstDay = interval.start
+        let weekday = calendar.component(.weekday, from: firstDay) // 1=Sun
+        let offset = (weekday + 5) % 7 // offset from Monday: Mon=0, Sun=6
+
+        var allDates: [Date?] = Array(repeating: nil, count: offset)
+        var current = firstDay
+        while current < interval.end {
+            allDates.append(current)
+            current = calendar.date(byAdding: .day, value: 1, to: current)!
+        }
+        while allDates.count % 7 != 0 { allDates.append(nil) }
+
+        return stride(from: 0, to: allDates.count, by: 7).map {
+            Array(allDates[$0..<min($0+7, allDates.count)])
+        }
+    }
+}
+
+// MARK: - Preview
+
+#Preview {
+    MonthlyCalendarView(
+        displayMonth: .constant(Date()),
+        selectedDate: Date(),
+        onDateTap: { _ in }
+    )
+    .padding(20)
+    .background(Color.white)
+}
