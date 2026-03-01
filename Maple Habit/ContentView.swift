@@ -6,6 +6,7 @@ struct ContentView: View {
     @State private var isExpanded = false
     @State private var dragOffset: CGFloat = 0
     @State private var isShowingDatePicker = false
+    @State private var isShowingAddHabit = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -49,11 +50,18 @@ struct ContentView: View {
         }
         // TabBar
         .overlay(alignment: .bottom) {
-            TabBarView()
+            TabBarView(onAddHabit: { isShowingAddHabit = true })
                 .background(Color.white)
                 .ignoresSafeArea(edges: .bottom)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $isShowingAddHabit) {
+            AddHabitView(isPresented: $isShowingAddHabit) { habit in
+                viewModel.addHabit(habit)
+            }
+            .presentationDetents([.large])
+            .presentationDragIndicator(.hidden)
+        }
         .sheet(isPresented: $isShowingDatePicker) {
             DatePickerSheetView(
                 isPresented: $isShowingDatePicker,
