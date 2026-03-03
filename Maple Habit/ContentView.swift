@@ -6,7 +6,13 @@ struct ContentView: View {
     @State private var isExpanded = false
     @State private var dragOffset: CGFloat = 0
     @State private var isShowingDatePicker = false
+    @State private var isShowingSettings = false
     @State private var isShowingAddHabit = false
+    @State private var habitToEdit: HabitModel? = nil
+    @State private var selectedHabitForDetail: HabitModel? = nil
+    @State private var isShowingAILanding = false
+    @State private var isShowingAIChat = false
+    @State private var isShowingStatistics = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -30,7 +36,12 @@ struct ContentView: View {
                 HabitListView(
                     viewModel: viewModel,
                     onDragChanged: handleDragChanged,
-                    onDragEnded: handleDragEnded
+                    onDragEnded: handleDragEnded,
+                    onSelect: { habit in
+                        withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) {
+                            selectedHabitForDetail = habit
+                        }
+                    }
                 )
                 .background(Color.white)
                 .clipShape(
@@ -50,14 +61,34 @@ struct ContentView: View {
         }
         // TabBar
         .overlay(alignment: .bottom) {
-            TabBarView(onAddHabit: { isShowingAddHabit = true })
-                .background(Color.white)
-                .ignoresSafeArea(edges: .bottom)
+            TabBarView(
+                onAddHabit: {
+                    habitToEdit = nil
+                    isShowingAddHabit = true
+                },
+                onStatsTap: {
+                    isShowingStatistics = true
+                },
+                onSettingsTap: {
+                    isShowingSettings = true
+                },
+                onAITap: {
+                    withAnimation {
+                        isShowingAILanding = true
+                    }
+                }
+            )
+            .background(Color.white)
+            .ignoresSafeArea(edges: .bottom)
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $isShowingAddHabit) {
-            AddHabitView(isPresented: $isShowingAddHabit) { habit in
-                viewModel.addHabit(habit)
+            AddHabitView(isPresented: $isShowingAddHabit, editingHabit: habitToEdit) { habit in
+                if habitToEdit != nil {
+                    viewModel.updateHabit(habit)
+                } else {
+                    viewModel.addHabit(habit)
+                }
             }
             .presentationDetents([.large])
             .presentationDragIndicator(.hidden)
@@ -75,6 +106,70 @@ struct ContentView: View {
             )
             .presentationDetents([.large])
             .presentationDragIndicator(.hidden)
+        }
+        .sheet(isPresented: $isShowingSettings) {
+            SettingsView(isPresented: $isShowingSettings, onReset: {
+                viewModel.resetAllProgress()
+            }, onExport: {
+                viewModel.exportData()
+            }, onImport: { data in
+                viewModel.importData(from: data)
+            })
+        }
+        .sheet(isPresented: $isShowingAIChat) {
+            AIChatView(isPresented: $isShowingAIChat)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.hidden)
+        }
+        .sheet(isPresented: $isShowingStatistics) {
+            StatisticsView(viewModel: viewModel)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.hidden)
+        }
+        .overlay {
+            if let selectedHabit = selectedHabitForDetail {
+                ZStack {
+                    Color.black.opacity(0.4)
+                        .ignoresSafeArea()
+                        .onTapGesture {
+                            withAnimation {
+                                selectedHabitForDetail = nil
+                            }
+                        }
+
+                    VStack {
+                        Spacer()
+                        HabitDetailView(
+                            habit: selectedHabit,
+                            isPresented: Binding(
+                                get: { selectedHabitForDetail != nil },
+                                set: { newValue in
+                                    if !newValue {
+                                        withAnimation { selectedHabitForDetail = nil }
+                                    }
+                                }
+                            ),
+                            onEdit: {
+                                habitToEdit = selectedHabit
+                                isShowingAddHabit = true
+                                withAnimation { selectedHabitForDetail = nil }
+                            },
+                            dayStatus: { viewModel.dayStatus(for: $0) },
+                            isHabitCompleted: { date in viewModel.isHabitCompleted(selectedHabit, on: date) }
+                        )
+                        .padding(.bottom, UIApplication.shared.windows.first?.safeAreaInsets.bottom ?? 0)
+                    }
+                    .transition(.move(edge: .bottom))
+                }
+                .zIndex(100)
+            }
+            
+            if isShowingAILanding {
+                AILandingView(isPresented: $isShowingAILanding) {
+                    isShowingAIChat = true
+                }
+                .zIndex(200)
+            }
         }
     }
 

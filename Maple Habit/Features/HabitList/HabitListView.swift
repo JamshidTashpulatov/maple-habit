@@ -5,6 +5,7 @@ struct HabitListView: View {
 
     var onDragChanged: ((CGFloat) -> Void)?
     var onDragEnded: ((CGFloat, CGFloat) -> Void)?
+    var onSelect: ((HabitModel) -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -13,10 +14,16 @@ struct HabitListView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
+                    let today = Calendar.current.startOfDay(for: Date())
+                    let target = Calendar.current.startOfDay(for: viewModel.selectedDate)
+                    let isPast = target < today
+                    
                     ForEach(viewModel.habits) { habit in
                         HabitRowView(
                             habit: habit,
-                            onToggle: { viewModel.toggle(habit) }
+                            onToggle: { viewModel.toggle(habit) },
+                            onSelect: { onSelect?(habit) },
+                            isPastDate: isPast
                         )
                         dashedDivider
                     }

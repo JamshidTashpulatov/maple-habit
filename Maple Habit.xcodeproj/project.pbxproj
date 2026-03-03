@@ -6,10 +6,6 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		A392C70B2F50EFEE00478F1C /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = A392C70A2F50EFEE00478F1C /* ComposableArchitecture */; };
-/* End PBXBuildFile section */
-
 /* Begin PBXFileReference section */
 		A392C6F72F50E85000478F1C /* Maple Habit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Maple Habit.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -27,7 +23,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A392C70B2F50EFEE00478F1C /* ComposableArchitecture in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -70,7 +65,6 @@
 			);
 			name = "Maple Habit";
 			packageProductDependencies = (
-				A392C70A2F50EFEE00478F1C /* ComposableArchitecture */,
 			);
 			productName = "Maple Habit";
 			productReference = A392C6F72F50E85000478F1C /* Maple Habit.app */;
@@ -373,14 +367,6 @@
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		A392C70A2F50EFEE00478F1C /* ComposableArchitecture */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A392C7092F50EFEE00478F1C /* XCRemoteSwiftPackageReference "swift-composable-architecture" */;
-			productName = ComposableArchitecture;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A392C6EF2F50E85000478F1C /* Project object */;
 }

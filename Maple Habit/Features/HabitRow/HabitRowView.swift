@@ -3,7 +3,9 @@ import SwiftUI
 struct HabitRowView: View {
     let habit: HabitModel
     let onToggle: () -> Void
+    var onSelect: (() -> Void)? = nil
     var onEdit: (() -> Void)? = nil
+    var isPastDate: Bool = false
 
     @State private var swipeOffset: CGFloat = 0
 
@@ -52,7 +54,7 @@ struct HabitRowView: View {
             .gesture(swipeGesture)
         }
         .contentShape(Rectangle())
-        .opacity(habit.isScheduledToday ? 1 : 0.4)
+        .opacity(isPastDate ? 0.6 : (habit.isScheduledToday ? 1 : 0.4))
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: swipeOffset)
     }
 
@@ -72,6 +74,8 @@ struct HabitRowView: View {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                     swipeOffset = 0
                 }
+            } else {
+                onSelect?()
             }
         }
     }
@@ -125,8 +129,8 @@ struct HabitRowView: View {
                 if x > 0 {
                     // Свайп вправо → edit
                     swipeOffset = min(x, actionWidth)
-                } else {
-                    // Свайп влево → checkmark
+                } else if !isPastDate {
+                    // Свайп влево → checkmark (только если не прошедший день)
                     swipeOffset = max(x, -actionWidth)
                 }
             }
@@ -147,21 +151,38 @@ struct HabitRowView: View {
     // MARK: - Subviews
 
     private var iconView: some View {
-        Image(systemName: habit.iconName)
-            .font(.system(size: 24, weight: .semibold))
-            .foregroundStyle(isSwiped ? Color(UIColor.systemGray3) : (habit.isScheduledToday ? habit.iconColor : .gray))
+        Image(habit.iconName)
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 24, height: 24)
+            .foregroundStyle(isSwiped ? Color(UIColor.systemGray3) : (isPastDate ? Color(UIColor.systemGray3) : (habit.isScheduledToday ? habit.iconColor : .gray)))
     }
 
     private var labelsView: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(habit.title)
-                .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(isSwiped ? Color(UIColor.systemGray2) : (habit.isScheduledToday ? .primary : Color.habitTitleColor))
-                .kerning(-0.23)
+            HStack(spacing: 6) {
+                Text(habit.title)
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(isSwiped || isPastDate ? Color(UIColor.systemGray2) : (habit.isScheduledToday ? .primary : Color.habitTitleColor))
+                    .kerning(-0.23)
+                
+                if isPastDate {
+                    Image("lock")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color(UIColor.systemGray3))
+                        
+                    if habit.isCompleted {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(Color(UIColor.systemGray3))
+                    }
+                }
+            }
 
             Text(habit.subtitle)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(isSwiped ? Color(UIColor.systemGray3) : Color.habitTitleColor.opacity(0.3))
+                .foregroundStyle(isSwiped || isPastDate ? Color(UIColor.systemGray3) : Color.habitTitleColor.opacity(0.3))
                 .kerning(-0.23)
         }
     }
@@ -169,20 +190,20 @@ struct HabitRowView: View {
     private var toggleButton: some View {
         Button(action: onToggle) {
             ZStack {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(habit.isCompleted
-                          ? Color.green.opacity(0.15)
-                          : Color(UIColor.systemGray6))
-                    .frame(width: 32, height: 32)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color(UIColor.systemGray6).opacity(0.6))
+                    .frame(width: 40, height: 40)
 
-                Image(systemName: "checkmark")
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(habit.isCompleted ? .green : Color(UIColor.systemGray3))
+                if habit.isCompleted {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(isPastDate ? Color(UIColor.systemGray3) : Color.primary)
+                }
             }
         }
         .buttonStyle(.plain)
         .animation(.easeInOut(duration: 0.2), value: habit.isCompleted)
-        .disabled(!habit.isScheduledToday)
+        .disabled(!habit.isScheduledToday || isPastDate)
         .opacity(isSwiped ? 0 : 1)
     }
 }
@@ -193,14 +214,16 @@ struct HabitRowView: View {
     VStack(spacing: 0) {
         HabitRowView(
             habit: HabitModel(title: "Go to bed", subtitle: "Get 8hrs of sleep",
-                              iconName: "moon.fill", iconColor: .orange, isCompleted: false),
-            onToggle: {}
+                              iconName: "icon-moon", iconColor: .orange, isCompleted: false),
+            onToggle: {},
+            isPastDate: false
         )
         Divider().padding(.horizontal, 20)
         HabitRowView(
             habit: HabitModel(title: "Water Plants", subtitle: "35 Mins",
-                              iconName: "leaf.fill", iconColor: .green, isCompleted: true),
-            onToggle: {}
+                              iconName: "icon-leaf", iconColor: .green, isCompleted: true),
+            onToggle: {},
+            isPastDate: true
         )
     }
     .background(Color.white)

@@ -3,14 +3,17 @@ import SwiftUI
 /// Нижняя панель таббара: статистика, настройки, AI и кнопка "+"
 struct TabBarView: View {
     var onAddHabit: (() -> Void)? = nil
+    var onStatsTap: (() -> Void)? = nil
+    var onSettingsTap: (() -> Void)? = nil
+    var onAITap: (() -> Void)? = nil
 
     var body: some View {
         HStack(alignment: .center) {
             // Левая группа иконок
             HStack(spacing: 18) {
-                tabButton(icon: "chart", label: "Stats")
-                tabButton(icon: "settings", label: "Settings")
-                tabButton(icon: "ai", label: "AI")
+                tabButton(icon: "chart", label: "Stats") { onStatsTap?() }
+                tabButton(icon: "settings", label: "Settings") { onSettingsTap?() }
+                tabButton(icon: "ai", label: "AI") { onAITap?() }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -25,7 +28,7 @@ struct TabBarView: View {
             } label: {
                 ZStack {
                     Rectangle()
-                        .fill(Color.plusButtonColor)
+                        .fill(Color.grayButtonColor)
                         .frame(width: 85, height: 46)
                         .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
                         .cornerRadius(37.15)
@@ -43,9 +46,9 @@ struct TabBarView: View {
     // MARK: - Helpers
 
     @ViewBuilder
-    private func tabButton(icon: String, label: String) -> some View {
+    private func tabButton(icon: String, label: String, action: @escaping () -> Void) -> some View {
         Button {
-            // TODO: navigation
+            action()
         } label: {
             Image(icon)
                 .frame(width: 22, height: 22)
