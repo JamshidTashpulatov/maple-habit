@@ -316,7 +316,7 @@ struct MiniMonthView: View {
         return days
     }
     
-    let columns = Array(repeating: GridItem(.fixed(8), spacing: 4), count: 7)
+    let columns = Array(repeating: GridItem(.fixed(14), spacing: 6), count: 7)
     let weekdays = ["S", "M", "T", "W", "T", "F", "S"]
     
     var body: some View {
@@ -325,25 +325,25 @@ struct MiniMonthView: View {
                 .font(.system(size: 12, weight: .bold))
                 .foregroundColor(.black)
             
-            HStack(spacing: 4) {
+            HStack(spacing: 6) {
                 ForEach(0..<weekdays.count, id: \.self) { index in
                     Text(weekdays[index])
                         .font(.system(size: 8, weight: .bold))
                         .foregroundColor(.gray)
-                        .frame(width: 8)
+                        .frame(width: 14)
                 }
             }
             
-            LazyVGrid(columns: columns, spacing: 4) {
+            LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(0..<daysInMonth.count, id: \.self) { index in
                     if let date = daysInMonth[index] {
                         let isCompleted = viewModel.isHabitCompleted(habit, on: date)
                         
                         RoundedRectangle(cornerRadius: 2, style: .continuous)
                             .fill(isCompleted ? habit.iconColor : Color.circleGrayColor)
-                            .frame(width: 8, height: 8)
+                            .frame(width: 14, height: 14)
                     } else {
-                        Color.clear.frame(width: 8, height: 8)
+                        Color.clear.frame(width: 14, height: 14)
                     }
                 }
             }
