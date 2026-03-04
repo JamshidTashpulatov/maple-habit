@@ -6,6 +6,8 @@ struct StatisticHabitCard: View {
     @ObservedObject var viewModel: HabitListViewModel
     @Binding var date: Date
     
+    @State private var showShareView = false
+    
     var daysFinished: Int {
         viewModel.totalCompletedDays(for: habit)
     }
@@ -77,17 +79,20 @@ struct StatisticHabitCard: View {
             // Timeframe specific views
             switch timeframe {
             case .weekly:
-                WeeklyStatView(habit: habit, viewModel: viewModel, date: $date)
+                WeeklyStatView(habit: habit, viewModel: viewModel, date: $date, showShareView: $showShareView)
             case .monthly:
-                MonthlyStatView(habit: habit, viewModel: viewModel, date: $date)
+                MonthlyStatView(habit: habit, viewModel: viewModel, date: $date, showShareView: $showShareView)
             case .yearly:
-                YearlyStatView(habit: habit, viewModel: viewModel, date: $date)
+                YearlyStatView(habit: habit, viewModel: viewModel, date: $date, showShareView: $showShareView)
             }
         }
         .padding(24)
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
         .shadow(color: Color.black.opacity(0.04), radius: 20, y: 10)
+        .fullScreenCover(isPresented: $showShareView) {
+            HabitStatsShareView(habit: habit, viewModel: viewModel)
+        }
     }
 }
 
@@ -97,6 +102,7 @@ struct WeeklyStatView: View {
     let habit: HabitModel
     @ObservedObject var viewModel: HabitListViewModel
     @Binding var date: Date
+    @Binding var showShareView: Bool
     
     var weekDays: [Date] {
         let currentWeekStart = Calendar.current.date(from: Calendar.current.dateComponents([.yearForWeekOfYear, .weekOfYear], from: date)) ?? date
@@ -152,10 +158,15 @@ struct WeeklyStatView: View {
             }
             .padding(.top, 16)
             
-            Text("Habits Stats")
-                .font(.system(size: 13, weight: .bold))
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.top, 9)
+            Button(action: {
+                showShareView = true
+            }) {
+                Text("Habits Stats")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(.black)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+            .padding(.top, 9)
         }
     }
 }
@@ -164,6 +175,7 @@ struct MonthlyStatView: View {
     let habit: HabitModel
     @ObservedObject var viewModel: HabitListViewModel
     @Binding var date: Date
+    @Binding var showShareView: Bool
     
     var displayedMonth: String {
         let formatter = DateFormatter()
@@ -243,10 +255,15 @@ struct MonthlyStatView: View {
             Divider()
                 .padding(.top, 24)
             
-            Text("Habits Stats")
-                .font(.system(size: 13, weight: .bold))
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.top, 9)
+            Button(action: {
+                showShareView = true
+            }) {
+                Text("Habits Stats")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(.black)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+            .padding(.top, 9)
         }
     }
 }
@@ -255,6 +272,7 @@ struct YearlyStatView: View {
     let habit: HabitModel
     @ObservedObject var viewModel: HabitListViewModel
     @Binding var date: Date
+    @Binding var showShareView: Bool
     
     var displayedYear: String {
         let formatter = DateFormatter()
@@ -296,10 +314,15 @@ struct YearlyStatView: View {
             Divider()
                 .padding(.top, 22)
             
-            Text("Habits Stats")
-                .font(.system(size: 13, weight: .bold))
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.top, 9)
+            Button(action: {
+                showShareView = true
+            }) {
+                Text("Habits Stats")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(.black)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+            .padding(.top, 9)
         }
     }
 }
