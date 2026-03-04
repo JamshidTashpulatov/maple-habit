@@ -218,12 +218,10 @@ struct MonthlyStatView: View {
                 ForEach(0..<daysInMonth.count, id: \.self) { index in
                     if let date = daysInMonth[index] {
                         let isCompleted = viewModel.isHabitCompleted(habit, on: date)
-                        let isScheduled = viewModel.isHabitScheduled(habit, on: date)
-                        let isFuture = Calendar.current.startOfDay(for: date) > Calendar.current.startOfDay(for: Date())
                         
                         ZStack {
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(isCompleted ? habit.iconColor : (isScheduled && !isFuture ? Color.circleGrayColor : Color.circleGrayColor.opacity(0.5)))
+                                .fill(isCompleted ? habit.iconColor : Color.circleGrayColor)
                                 .frame(width: 22, height: 22)
                             
                             if isCompleted {
@@ -338,11 +336,9 @@ struct MiniMonthView: View {
                 ForEach(0..<daysInMonth.count, id: \.self) { index in
                     if let date = daysInMonth[index] {
                         let isCompleted = viewModel.isHabitCompleted(habit, on: date)
-                        let isScheduled = viewModel.isHabitScheduled(habit, on: date)
-                        let isFuture = Calendar.current.startOfDay(for: date) > Calendar.current.startOfDay(for: Date())
                         
                         RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .fill(isCompleted ? habit.iconColor : (isScheduled && !isFuture ? Color(UIColor.systemGray5) : Color(UIColor.systemGray6).opacity(0.5)))
+                            .fill(isCompleted ? habit.iconColor : Color.circleGrayColor)
                             .frame(width: 8, height: 8)
                     } else {
                         Color.clear.frame(width: 8, height: 8)
