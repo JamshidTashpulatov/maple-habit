@@ -62,6 +62,7 @@ extension Color {
     static let grayiconColor = Color(hex: "8E8E8E")
     static let moonColor = Color(hex: "50D2FF")
     static let circleGrayColor = Color(hex: "#EFEFEF")
+    static let grayColor3 = Color(hex: "F5F5F5")
 
     
     // Buttons
@@ -76,7 +77,7 @@ extension Color {
 
     
     // Tab Bar
-    static let grayButtonColor = Color(hex: "F5F5F5")
+    
     
     //Habit View
     static let habitTitleColor = Color(hex: "191919")

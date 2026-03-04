@@ -28,7 +28,7 @@ struct TabBarView: View {
             } label: {
                 ZStack {
                     Rectangle()
-                        .fill(Color.grayButtonColor)
+                        .fill(Color.grayColor3)
                         .frame(width: 85, height: 46)
                         .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
                         .cornerRadius(37.15)

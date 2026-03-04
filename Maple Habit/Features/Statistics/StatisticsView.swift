@@ -28,16 +28,15 @@ struct StatisticsView: View {
                         }
                     }) {
                         Text(timeframe.rawValue)
-                            .font(.system(size: 14, weight: selectedTimeframe == timeframe ? .bold : .regular))
-                            .foregroundColor(selectedTimeframe == timeframe ? .black : .gray)
+                            .font(.system(size: 16, weight: selectedTimeframe == timeframe ? .bold : .medium))
+                            .foregroundColor(selectedTimeframe == timeframe ? .black : Color.black.opacity(0.5))
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
+                            .padding(.vertical, 12)
                             .background(
-                                GeometryReader { geo in
+                                ZStack {
                                     if selectedTimeframe == timeframe {
                                         Capsule()
                                             .fill(Color.white)
-                                            .shadow(color: .black.opacity(0.05), radius: 5, y: 2)
                                     }
                                 }
                             )
@@ -45,10 +44,8 @@ struct StatisticsView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(4)
-            .background(Color(UIColor.systemGray6))
-            .clipShape(Capsule())
             .padding(.horizontal, 24)
+            .padding(.top, 8)
             .padding(.bottom, 24)
             
             ScrollView {
@@ -65,7 +62,7 @@ struct StatisticsView: View {
                 .padding(.bottom, 40)
             }
         }
-        .background(Color.white)
+        .background(Color.grayColor3)
     }
 }
 

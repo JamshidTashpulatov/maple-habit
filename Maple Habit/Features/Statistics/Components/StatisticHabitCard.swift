@@ -239,11 +239,13 @@ struct MonthlyStatView: View {
                     }
                 }
             }
+            Divider()
+                .padding(.top, 24)
             
             Text("Habits Stats")
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: 13, weight: .bold))
                 .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.top, 8)
+                .padding(.top, 9)
         }
     }
 }
@@ -282,7 +284,7 @@ struct YearlyStatView: View {
                 .padding(.top, 22)
             
             Text("Habits Stats")
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: 13, weight: .bold))
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, 9)
         }

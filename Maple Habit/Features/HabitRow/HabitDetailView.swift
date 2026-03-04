@@ -41,7 +41,7 @@ struct HabitDetailView: View {
                 } label: {
                     ZStack {
                         Circle()
-                            .fill(Color.grayButtonColor)
+                            .fill(Color.grayColor3)
                             .frame(width: 35, height: 35)
                         Image("pencil")
                             .resizable()
