@@ -223,7 +223,7 @@ struct MonthlyStatView: View {
                         
                         ZStack {
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(isCompleted ? habit.iconColor : (isScheduled && !isFuture ? Color(UIColor.systemGray5) : Color(UIColor.systemGray6).opacity(0.5)))
+                                .fill(isCompleted ? habit.iconColor : (isScheduled && !isFuture ? Color.circleGrayColor : Color.circleGrayColor.opacity(0.5)))
                                 .frame(width: 22, height: 22)
                             
                             if isCompleted {
