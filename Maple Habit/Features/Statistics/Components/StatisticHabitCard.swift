@@ -119,7 +119,7 @@ struct WeeklyStatView: View {
                     }) { Image("stats-chevronleft") }
                     Button(action: {
                         withAnimation { weekStartDate = Calendar.current.date(byAdding: .weekOfYear, value: 1, to: weekStartDate) ?? weekStartDate }
-                    }) { Image("stats-chevronleft") }
+                    }) { Image("stats-chevronright") }
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)

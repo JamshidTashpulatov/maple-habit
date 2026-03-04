@@ -28,9 +28,9 @@ struct StatisticsView: View {
                         }
                     }) {
                         Text(timeframe.rawValue)
-                            .font(.system(size: 16, weight: selectedTimeframe == timeframe ? .bold : .medium))
+                            .font(.system(size: 14, weight: selectedTimeframe == timeframe ? .semibold : .medium))
                             .foregroundColor(selectedTimeframe == timeframe ? .black : Color.black.opacity(0.5))
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: 94)
                             .padding(.vertical, 12)
                             .background(
                                 ZStack {
@@ -44,8 +44,9 @@ struct StatisticsView: View {
                     .buttonStyle(.plain)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 24)
-            .padding(.top, 8)
+            .padding(.top, 10)
             .padding(.bottom, 24)
             
             ScrollView {
