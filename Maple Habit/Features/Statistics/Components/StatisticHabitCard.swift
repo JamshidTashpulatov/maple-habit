@@ -326,8 +326,8 @@ struct MiniMonthView: View {
                 .foregroundColor(.black)
             
             HStack(spacing: 4) {
-                ForEach(weekdays, id: \.self) { day in
-                    Text(day)
+                ForEach(0..<weekdays.count, id: \.self) { index in
+                    Text(weekdays[index])
                         .font(.system(size: 8, weight: .bold))
                         .foregroundColor(.gray)
                         .frame(width: 8)
