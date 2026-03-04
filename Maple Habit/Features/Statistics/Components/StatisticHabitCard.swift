@@ -96,6 +96,7 @@ struct WeeklyStatView: View {
     @ObservedObject var viewModel: HabitListViewModel
     
     @State private var weekStartDate: Date = Calendar.current.date(from: Calendar.current.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date())) ?? Date()
+    @State private var showDatePicker = false
     
     var weekDays: [Date] {
         (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: weekStartDate) }
@@ -145,8 +146,38 @@ struct WeeklyStatView: View {
                     }
                 }
             }
-            Divider()
-                .padding(.top, 20)
+            ZStack {
+                Divider()
+                
+                Button(action: {
+                    showDatePicker = true
+                }) {
+                    HStack(spacing: 6) {
+                        Text(displayedMonth)
+                            .font(.system(size: 14, weight: .semibold))
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 12, weight: .semibold))
+                    }
+                    .foregroundColor(.black)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .background(
+                        Capsule()
+                            .fill(Color.white)
+                            .shadow(color: .black.opacity(0.06), radius: 8, y: 4)
+                    )
+                }
+                .sheet(isPresented: $showDatePicker) {
+                    CustomDatePickerSheet(selectedDate: Binding(
+                        get: { weekStartDate },
+                        set: { newDate in
+                            weekStartDate = Calendar.current.date(from: Calendar.current.dateComponents([.yearForWeekOfYear, .weekOfYear], from: newDate)) ?? newDate
+                        }
+                    ))
+                }
+            }
+            .padding(.top, 16)
+            
             Text("Habits Stats")
                 .font(.system(size: 13, weight: .bold))
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -352,10 +383,128 @@ struct MiniMonthView: View {
 }
 
 
+
+// MARK: - Custom Date Picker Sheet
+struct CustomDatePickerSheet: View {
+    @Binding var selectedDate: Date
+    @Environment(\.dismiss) var dismiss
+    
+    @State private var currentMonth: Date
+    
+    init(selectedDate: Binding<Date>) {
+        self._selectedDate = selectedDate
+        let comps = Calendar.current.dateComponents([.year, .month], from: selectedDate.wrappedValue)
+        self._currentMonth = State(initialValue: Calendar.current.date(from: comps) ?? selectedDate.wrappedValue)
+    }
+    
+    var displayedMonthYear: String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMMM yyyy"
+        return formatter.string(from: currentMonth)
+    }
+    
+    var daysInMonth: [Date?] {
+        var cal = Calendar.current
+        cal.firstWeekday = 2 // Monday
+        let weekday = cal.component(.weekday, from: currentMonth)
+        let offset = (weekday + 5) % 7
+        
+        guard let range = cal.range(of: .day, in: .month, for: currentMonth) else { return [] }
+        var days: [Date?] = Array(repeating: nil, count: offset)
+        for day in range {
+            if let date = cal.date(byAdding: .day, value: day - 1, to: currentMonth) {
+                days.append(date)
+            }
+        }
+        while days.count % 7 != 0 { days.append(nil) }
+        return days
+    }
+    
+    let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
+    let weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+    
+    var body: some View {
+        VStack(spacing: 24) {
+            Capsule()
+                .fill(Color.dragIndicatorColor)
+                .frame(width: 40, height: 4)
+                .padding(.top, 16)
+            
+            HStack {
+                Button(action: {
+                    withAnimation { currentMonth = Calendar.current.date(byAdding: .month, value: -1, to: currentMonth) ?? currentMonth }
+                }) {
+                    ZStack {
+                        Circle().strokeBorder(Color.gray.opacity(0.3), lineWidth: 1)
+                            .frame(width: 32, height: 32)
+                        Image(systemName: "chevron.left").font(.system(size: 14)).foregroundColor(.gray)
+                    }
+                }
+                
+                Spacer()
+                
+                Text(displayedMonthYear)
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundColor(.black)
+                
+                Spacer()
+                
+                Button(action: {
+                    withAnimation { currentMonth = Calendar.current.date(byAdding: .month, value: 1, to: currentMonth) ?? currentMonth }
+                }) {
+                    ZStack {
+                        Circle().strokeBorder(Color.gray.opacity(0.3), lineWidth: 1)
+                            .frame(width: 32, height: 32)
+                        Image(systemName: "chevron.right").font(.system(size: 14)).foregroundColor(.gray)
+                    }
+                }
+            }
+            .padding(.horizontal, 24)
+            
+            VStack(spacing: 16) {
+                HStack {
+                    ForEach(weekdays, id: \.self) { day in
+                        Text(day)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(.gray)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                
+                LazyVGrid(columns: columns, spacing: 16) {
+                    ForEach(0..<daysInMonth.count, id: \.self) { index in
+                        if let date = daysInMonth[index] {
+                            let isSelected = Calendar.current.isDate(date, inSameDayAs: selectedDate)
+                            Text("\(Calendar.current.component(.day, from: date))")
+                                .font(.system(size: 15, weight: isSelected ? .bold : .medium))
+                                .foregroundColor(isSelected ? .white : .black)
+                                .frame(width: 36, height: 36)
+                                .background(
+                                    Circle().fill(isSelected ? Color.black : Color.clear)
+                                )
+                                .onTapGesture {
+                                    selectedDate = date
+                                    dismiss()
+                                }
+                        } else {
+                            Color.clear.frame(width: 36, height: 36)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 24)
+            
+            Spacer()
+        }
+        .background(Color.white)
+        .presentationDetents([.height(440)])
+    }
+}
+
 #Preview {
     StatisticHabitCard(
         habit: HabitListViewModel.sample.habits[0],
-        timeframe: .monthly,
+        timeframe: .weekly,
         viewModel: .sample
     )
 }
