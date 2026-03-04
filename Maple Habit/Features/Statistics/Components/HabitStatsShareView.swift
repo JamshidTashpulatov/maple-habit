@@ -40,7 +40,8 @@ struct HabitStatsShareView: View {
         ZStack {
             // Background
             if viewState == .main {
-                selectedColor.ignoresSafeArea()
+                LinearGradient(colors: [selectedColor.opacity(0.8), selectedColor, selectedColor, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea()
             } else {
                 Color.white.ignoresSafeArea()
             }
@@ -132,43 +133,48 @@ struct HabitStatsShareView: View {
         ZStack {
             // Card background (used when scaled down, to cut off rays)
             if viewState != .main {
-                selectedColor
+                LinearGradient(colors: [selectedColor.opacity(0.8), selectedColor, selectedColor, .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)
                     .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
             }
             
             // Rays Background
             GeometryReader { geo in
-                let center = CGPoint(x: geo.size.width / 2, y: geo.size.height / 3)
-                StarburstShape(rays: 24)
-                    .fill(Color.white.opacity(0.15))
-                    .rotationEffect(.degrees(15))
-                    // position center at the top third
+                let size = max(geo.size.width, geo.size.height) * 2
+                let centerY = geo.size.height * 0.4
+                StarburstShape(rays: 28)
+                    .fill(Color.white.opacity(0.12))
+                    .frame(width: size, height: size)
+                    .position(x: geo.size.width / 2, y: centerY)
             }
             .clipShape(RoundedRectangle(cornerRadius: viewState == .main ? 0 : 40, style: .continuous))
             
             VStack {
-                Spacer().frame(height: 60)
+                Spacer()
                 
                 // Title Area
-                Text("Building habit for")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundColor(.white)
-                
-                Text3D(text: "\(daysFinished)", depth: 8)
-                
-                Text("Days")
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundColor(.white)
+                VStack(spacing: 0) {
+                    Text("Building habit for")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundColor(.white)
+                    
+                    Text3D(text: "\(daysFinished)", color: selectedColor, depth: 8)
+                        .padding(.vertical, 0)
+                    
+                    Text("Days")
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundColor(.white)
+                        .offset(y: -12)
+                }
                 
                 Spacer()
                 
                 // Stats glassmorphic cards
                 VStack(spacing: 12) {
                     // Consistency Strength
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 12) {
                         HStack {
                             Image(systemName: "dumbbell.fill")
-                            Text("Consistency Strength")
+                            Text("Consistency strength")
                             Spacer()
                             Text("Weak") // Or derived from percentage
                         }
@@ -185,47 +191,55 @@ struct HabitStatsShareView: View {
                         
                         // Fake progress bar segments
                         HStack(spacing: 8) {
-                            Capsule().fill(Color.white.opacity(consistencyPercentage > 20 ? 0.3 : 0.1)).frame(height: 24)
-                            Capsule().fill(Color.white.opacity(consistencyPercentage > 50 ? 0.3 : 0.1)).frame(height: 24)
-                            Capsule().fill(Color.white.opacity(consistencyPercentage > 75 ? 0.3 : 0.1)).frame(height: 24)
-                            Capsule().fill(Color.white.opacity(consistencyPercentage >= 90 ? 0.3 : 0.1)).frame(height: 24)
-                            Capsule().fill(Color.white.opacity(consistencyPercentage == 100 ? 0.3 : 0.1)).frame(height: 24)
+                            ForEach(0..<5) { i in
+                                Capsule()
+                                    .fill(Color.white.opacity(consistencyPercentage > (i * 20) ? 0.4 : 0.1))
+                                    .frame(height: 16)
+                            }
                         }
                     }
-                    .padding(24)
-                    .background(Color.black.opacity(0.15))
+                    .padding(20)
+                    .background(Color.black.opacity(0.2))
                     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     
                     // Longest Streaks & Best Month
                     HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Image(systemName: "flame.fill")
-                                Text("Longest Streaks")
-                            }.font(.system(size: 13, weight: .bold)).foregroundColor(.white)
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "flame.fill").font(.system(size: 13))
+                                Text("Longest streaks")
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                            }
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(.white)
                             
                             Text("\(longestStreak)")
                                 .font(.system(size: 32, weight: .heavy))
                                 .foregroundColor(.white)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(24)
-                        .background(Color.black.opacity(0.15))
+                        .padding(20)
+                        .background(Color.black.opacity(0.2))
                         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                         
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Image(systemName: "calendar")
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "calendar").font(.system(size: 13))
                                 Text("Best month")
-                            }.font(.system(size: 13, weight: .bold)).foregroundColor(.white)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                            }
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(.white)
                             
                             Text("\(bestMonthDays)")
                                 .font(.system(size: 32, weight: .heavy))
                                 .foregroundColor(.white)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(24)
-                        .background(Color.black.opacity(0.15))
+                        .padding(20)
+                        .background(Color.black.opacity(0.2))
                         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     }
                 }
@@ -277,8 +291,8 @@ struct HabitStatsShareView: View {
             // Color picker
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 16) {
-                    Image("color-wheel") // placeholder icon
-                        .resizable()
+                    Circle()
+                        .fill(AngularGradient(gradient: Gradient(colors: [.red, .yellow, .green, .blue, .purple, .red]), center: .center))
                         .frame(width: 40, height: 40)
                     
                     let colors: [Color] = [.green, .black, .red, .blue, .green.opacity(0.7), .pink]
@@ -340,8 +354,8 @@ struct StarburstShape: Shape {
     
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        let center = CGPoint(x: rect.midX, y: rect.midY - rect.height / 4) // adjust center up
-        let maxRadius = max(rect.width, rect.height) * 1.5
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let maxRadius = max(rect.width, rect.height)
         
         let angleStep = .pi * 2.0 / Double(rays)
         
@@ -355,7 +369,10 @@ struct StarburstShape: Shape {
                     x: center.x + CGFloat(cos(startAngle)) * maxRadius,
                     y: center.y + CGFloat(sin(startAngle)) * maxRadius
                 ))
-                path.addArc(center: center, radius: maxRadius, startAngle: .radians(startAngle), endAngle: .radians(endAngle), clockwise: false)
+                path.addLine(to: CGPoint(
+                    x: center.x + CGFloat(cos(endAngle)) * maxRadius,
+                    y: center.y + CGFloat(sin(endAngle)) * maxRadius
+                ))
                 path.closeSubpath()
             }
         }
@@ -366,6 +383,7 @@ struct StarburstShape: Shape {
 
 struct Text3D: View {
     let text: String
+    let color: Color
     let depth: Int
     
     var body: some View {
@@ -374,19 +392,23 @@ struct Text3D: View {
             ForEach(1...depth, id: \.self) { i in
                 Text(text)
                     .font(.system(size: 110, weight: .heavy))
-                    .foregroundColor(Color.black.opacity(0.3))
+                    .foregroundColor(color)
+                    .brightness(-0.3)
                     .offset(y: CGFloat(i * 2))
             }
             
             // Front text
             Text(text)
                 .font(.system(size: 110, weight: .heavy))
-                .foregroundColor(Color(hex: "346E1D")) // dark shade placeholder
+                .foregroundColor(color)
+                .brightness(-0.1)
                 .overlay(
                     Text(text)
                         .font(.system(size: 110, weight: .heavy))
-                        .foregroundColor(Color(hex: "448529")) // top light shade
-                        .offset(y: -4)
+                        .foregroundColor(color)
+                        .brightness(0.1)
+                        .offset(y: -3)
+                        .mask(Text(text).font(.system(size: 110, weight: .heavy)))
                 )
         }
     }
