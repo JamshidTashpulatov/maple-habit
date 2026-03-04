@@ -61,7 +61,7 @@ extension Color {
     static let grayDeviderColor = Color(hex: "0000000").opacity(0.05)
     static let grayiconColor = Color(hex: "8E8E8E")
     static let moonColor = Color(hex: "50D2FF")
-    static let circleGrayColor = Color(hex: "EFEFEF")
+    static let circleGrayColor = Color(hex: "#EFEFEF")
 
     
     // Buttons

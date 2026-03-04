@@ -119,7 +119,7 @@ struct WeeklyStatView: View {
                     }) { Image("stats-chevronleft") }
                     Button(action: {
                         withAnimation { weekStartDate = Calendar.current.date(byAdding: .weekOfYear, value: 1, to: weekStartDate) ?? weekStartDate }
-                    }) { Image("stats-chevronright") }
+                    }) { Image("stats-chevronleft") }
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
@@ -194,30 +194,27 @@ struct MonthlyStatView: View {
         return days
     }
     
-    let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 7)
+    let columns = Array(repeating: GridItem(.flexible(), spacing: 11), count: 7)
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Text(displayedMonth)
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: 16, weight: .bold))
                 Spacer()
-                HStack(spacing: 12) {
+                HStack(spacing: 6) {
                     Button(action: {
                         withAnimation { monthStartDate = Calendar.current.date(byAdding: .month, value: -1, to: monthStartDate) ?? monthStartDate }
-                    }) { Image(systemName: "chevron.left").font(.system(size: 12, weight: .bold)) }
+                    }) { Image("stats-chevronleft") }
                     Button(action: {
                         withAnimation { monthStartDate = Calendar.current.date(byAdding: .month, value: 1, to: monthStartDate) ?? monthStartDate }
-                    }) { Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)) }
+                    }) { Image("stats-chevronright") }
                 }
-                .foregroundColor(.black)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
-                .background(Color(UIColor.systemGray6))
-                .clipShape(Capsule())
             }
             
-            LazyVGrid(columns: columns, spacing: 8) {
+            LazyVGrid(columns: columns, spacing: 11) {
                 ForEach(0..<daysInMonth.count, id: \.self) { index in
                     if let date = daysInMonth[index] {
                         let isCompleted = viewModel.isHabitCompleted(habit, on: date)
@@ -227,7 +224,7 @@ struct MonthlyStatView: View {
                         ZStack {
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
                                 .fill(isCompleted ? habit.iconColor : (isScheduled && !isFuture ? Color(UIColor.systemGray5) : Color(UIColor.systemGray6).opacity(0.5)))
-                                .aspectRatio(1, contentMode: .fit)
+                                .frame(width: 22, height: 22)
                             
                             if isCompleted {
                                 Image("leaf") // placeholder
@@ -235,11 +232,12 @@ struct MonthlyStatView: View {
                                     .renderingMode(.template)
                                     .foregroundColor(.white)
                                     .padding(4)
+                                    .frame(width: 18, height: 18)
                             }
                         }
                     } else {
                         Color.clear
-                            .aspectRatio(1, contentMode: .fit)
+                            .frame(width: 22, height: 22)
                     }
                 }
             }
@@ -359,7 +357,7 @@ struct MiniMonthView: View {
 #Preview {
     StatisticHabitCard(
         habit: HabitListViewModel.sample.habits[0],
-        timeframe: .yearly,
+        timeframe: .monthly,
         viewModel: .sample
     )
 }
