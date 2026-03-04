@@ -4,6 +4,18 @@ struct StatisticsView: View {
     @ObservedObject var viewModel: HabitListViewModel
     
     @State private var selectedTimeframe: StatisticsTimeframe = .monthly
+    @State private var globalDate: Date = Date()
+    @State private var showDatePicker = false
+    
+    var pickerButtonTitle: String {
+        let formatter = DateFormatter()
+        if selectedTimeframe == .yearly {
+            formatter.dateFormat = "yyyy"
+        } else {
+            formatter.dateFormat = "MMMM"
+        }
+        return formatter.string(from: globalDate)
+    }
     
     var body: some View {
         VStack(spacing: 0) {
@@ -55,15 +67,40 @@ struct StatisticsView: View {
                         StatisticHabitCard(
                             habit: habit,
                             timeframe: selectedTimeframe,
-                            viewModel: viewModel
+                            viewModel: viewModel,
+                            date: $globalDate
                         )
                     }
                 }
                 .padding(.horizontal, 24)
-                .padding(.bottom, 40)
+                .padding(.bottom, 80) // Add padding so scroll doesn't hide behind button
             }
         }
         .background(Color.grayColor3)
+        .overlay(alignment: .bottom) {
+            Button(action: {
+                showDatePicker = true
+            }) {
+                HStack(spacing: 6) {
+                    Text(pickerButtonTitle)
+                        .font(.system(size: 14, weight: .semibold))
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 12, weight: .semibold))
+                }
+                .foregroundColor(.black)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(
+                    Capsule()
+                        .fill(Color.white)
+                        .shadow(color: .black.opacity(0.06), radius: 8, y: 4)
+                )
+            }
+            .padding(.bottom, 32)
+        }
+        .sheet(isPresented: $showDatePicker) {
+            CustomDatePickerSheet(selectedDate: $globalDate)
+        }
     }
 }
 

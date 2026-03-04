@@ -4,6 +4,7 @@ struct StatisticHabitCard: View {
     let habit: HabitModel
     let timeframe: StatisticsTimeframe
     @ObservedObject var viewModel: HabitListViewModel
+    @Binding var date: Date
     
     var daysFinished: Int {
         viewModel.totalCompletedDays(for: habit)
@@ -74,12 +75,13 @@ struct StatisticHabitCard: View {
                 .padding(.vertical, 4)
             
             // Timeframe specific views
-            if timeframe == .weekly {
-                WeeklyStatView(habit: habit, viewModel: viewModel)
-            } else if timeframe == .monthly {
-                MonthlyStatView(habit: habit, viewModel: viewModel)
-            } else {
-                YearlyStatView(habit: habit, viewModel: viewModel)
+            switch timeframe {
+            case .weekly:
+                WeeklyStatView(habit: habit, viewModel: viewModel, date: $date)
+            case .monthly:
+                MonthlyStatView(habit: habit, viewModel: viewModel, date: $date)
+            case .yearly:
+                YearlyStatView(habit: habit, viewModel: viewModel, date: $date)
             }
         }
         .padding(24)
@@ -94,18 +96,17 @@ struct StatisticHabitCard: View {
 struct WeeklyStatView: View {
     let habit: HabitModel
     @ObservedObject var viewModel: HabitListViewModel
-    
-    @State private var weekStartDate: Date = Calendar.current.date(from: Calendar.current.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date())) ?? Date()
-    @State private var showDatePicker = false
+    @Binding var date: Date
     
     var weekDays: [Date] {
-        (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: weekStartDate) }
+        let currentWeekStart = Calendar.current.date(from: Calendar.current.dateComponents([.yearForWeekOfYear, .weekOfYear], from: date)) ?? date
+        return (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: currentWeekStart) }
     }
     
     var displayedMonth: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "MMMM"
-        return formatter.string(from: weekStartDate)
+        return formatter.string(from: date)
     }
     
     var body: some View {
@@ -116,10 +117,10 @@ struct WeeklyStatView: View {
                 Spacer()
                 HStack(spacing: 6) {
                     Button(action: {
-                        withAnimation { weekStartDate = Calendar.current.date(byAdding: .weekOfYear, value: -1, to: weekStartDate) ?? weekStartDate }
+                        withAnimation { date = Calendar.current.date(byAdding: .weekOfYear, value: -1, to: date) ?? date }
                     }) { Image("stats-chevronleft") }
                     Button(action: {
-                        withAnimation { weekStartDate = Calendar.current.date(byAdding: .weekOfYear, value: 1, to: weekStartDate) ?? weekStartDate }
+                        withAnimation { date = Calendar.current.date(byAdding: .weekOfYear, value: 1, to: date) ?? date }
                     }) { Image("stats-chevronright") }
                 }
                 .padding(.horizontal, 8)
@@ -148,33 +149,6 @@ struct WeeklyStatView: View {
             }
             ZStack {
                 Divider()
-                
-                Button(action: {
-                    showDatePicker = true
-                }) {
-                    HStack(spacing: 6) {
-                        Text(displayedMonth)
-                            .font(.system(size: 14, weight: .semibold))
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 12, weight: .semibold))
-                    }
-                    .foregroundColor(.black)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
-                    .background(
-                        Capsule()
-                            .fill(Color.white)
-                            .shadow(color: .black.opacity(0.06), radius: 8, y: 4)
-                    )
-                }
-                .sheet(isPresented: $showDatePicker) {
-                    CustomDatePickerSheet(selectedDate: Binding(
-                        get: { weekStartDate },
-                        set: { newDate in
-                            weekStartDate = Calendar.current.date(from: Calendar.current.dateComponents([.yearForWeekOfYear, .weekOfYear], from: newDate)) ?? newDate
-                        }
-                    ))
-                }
             }
             .padding(.top, 16)
             
@@ -189,31 +163,27 @@ struct WeeklyStatView: View {
 struct MonthlyStatView: View {
     let habit: HabitModel
     @ObservedObject var viewModel: HabitListViewModel
-    
-    @State private var monthStartDate: Date = {
-        let components = Calendar.current.dateComponents([.year, .month], from: Date())
-        return Calendar.current.date(from: components) ?? Date()
-    }()
+    @Binding var date: Date
     
     var displayedMonth: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "MMMM"
-        return formatter.string(from: monthStartDate)
+        return formatter.string(from: date)
     }
     
     var daysInMonth: [Date?] {
-        let currentMonth = Calendar.current.component(.month, from: monthStartDate)
-        let firstWeekday = Calendar.current.component(.weekday, from: monthStartDate)
+        let currentMonthStart = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: date)) ?? date
+        let firstWeekday = Calendar.current.component(.weekday, from: currentMonthStart)
         // Adjust depending on whether week starts on Sunday(1) or Monday(2).
         // Let's assume standard Calendar (Sunday=1).
         let offset = firstWeekday - 1
         
-        guard let range = Calendar.current.range(of: .day, in: .month, for: monthStartDate) else { return [] }
+        guard let range = Calendar.current.range(of: .day, in: .month, for: currentMonthStart) else { return [] }
         
         var days: [Date?] = Array(repeating: nil, count: offset)
         for day in range {
-            if let date = Calendar.current.date(byAdding: .day, value: day - 1, to: monthStartDate) {
-                days.append(date)
+            if let d = Calendar.current.date(byAdding: .day, value: day - 1, to: currentMonthStart) {
+                days.append(d)
             }
         }
         
@@ -235,10 +205,10 @@ struct MonthlyStatView: View {
                 Spacer()
                 HStack(spacing: 6) {
                     Button(action: {
-                        withAnimation { monthStartDate = Calendar.current.date(byAdding: .month, value: -1, to: monthStartDate) ?? monthStartDate }
+                        withAnimation { date = Calendar.current.date(byAdding: .month, value: -1, to: date) ?? date }
                     }) { Image("stats-chevronleft") }
                     Button(action: {
-                        withAnimation { monthStartDate = Calendar.current.date(byAdding: .month, value: 1, to: monthStartDate) ?? monthStartDate }
+                        withAnimation { date = Calendar.current.date(byAdding: .month, value: 1, to: date) ?? date }
                     }) { Image("stats-chevronright") }
                 }
                 .padding(.horizontal, 8)
@@ -284,24 +254,36 @@ struct MonthlyStatView: View {
 struct YearlyStatView: View {
     let habit: HabitModel
     @ObservedObject var viewModel: HabitListViewModel
-    
-    @State private var yearDate: Date = {
-        let components = Calendar.current.dateComponents([.year], from: Date())
-        return Calendar.current.date(from: components) ?? Date()
-    }()
+    @Binding var date: Date
     
     var displayedYear: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy"
-        return formatter.string(from: yearDate)
+        return formatter.string(from: date)
     }
     
     var monthsInYear: [Date] {
-        (0..<12).compactMap { Calendar.current.date(byAdding: .month, value: $0, to: yearDate) }
+        let startOfYear = Calendar.current.date(from: Calendar.current.dateComponents([.year], from: date)) ?? date
+        return (0..<12).compactMap { Calendar.current.date(byAdding: .month, value: $0, to: startOfYear) }
     }
     
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text(displayedYear)
+                    .font(.system(size: 16, weight: .bold))
+                Spacer()
+                HStack(spacing: 6) {
+                    Button(action: {
+                        withAnimation { date = Calendar.current.date(byAdding: .year, value: -1, to: date) ?? date }
+                    }) { Image("stats-chevronleft") }
+                    Button(action: {
+                        withAnimation { date = Calendar.current.date(byAdding: .year, value: 1, to: date) ?? date }
+                    }) { Image("stats-chevronright") }
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+            }
             
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 24) {
@@ -505,6 +487,7 @@ struct CustomDatePickerSheet: View {
     StatisticHabitCard(
         habit: HabitListViewModel.sample.habits[0],
         timeframe: .weekly,
-        viewModel: .sample
+        viewModel: .sample,
+        date: .constant(Date())
     )
 }
