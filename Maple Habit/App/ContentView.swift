@@ -1,0 +1,221 @@
+import SwiftUI
+
+struct ContentView: View {
+    @ObservedObject var viewModel: HabitListViewModel
+
+    @AppStorage("hasSeenAILanding") private var hasSeenAILanding = false
+    @State private var isExpanded = false
+    @State private var dragOffset: CGFloat = 0
+    @State private var isShowingDatePicker = false
+    @State private var isShowingSettings = false
+    @State private var isShowingAddHabit = false
+    @State private var habitToEdit: HabitModel? = nil
+    @State private var selectedHabitForDetail: HabitModel? = nil
+    @State private var isShowingAILanding = false
+    @State private var isShowingAIChat = false
+    @State private var isShowingStatistics = false
+    @State private var habitToTrack: HabitModel? = nil
+
+    var body: some View {
+        ZStack(alignment: .top) {
+
+            // Фон на весь экран
+            Image("background")
+                .resizable()
+                .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                HeaderView(
+                    habitCount: viewModel.habits.count,
+                    streakCount: viewModel.completedCount,
+                    selectedDate: viewModel.selectedDate,
+                    isExpanded: isExpanded,
+                    onDateTap: { viewModel.selectDate($0) },
+                    onCalendarTap: { isShowingDatePicker = true },
+                    dayStatus: { viewModel.dayStatus(for: $0) }
+                )
+
+                HabitListView(
+                    viewModel: viewModel,
+                    onDragChanged: handleDragChanged,
+                    onDragEnded: handleDragEnded,
+                    onSelect: { habit in
+                        withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) {
+                            selectedHabitForDetail = habit
+                        }
+                    },
+                    onTrack: { habit in
+                        habitToTrack = habit
+                    }
+                )
+                .background(Color.white)
+                .clipShape(
+                    UnevenRoundedRectangle(
+                        topLeadingRadius: 24,
+                        bottomLeadingRadius: 0,
+                        bottomTrailingRadius: 0,
+                        topTrailingRadius: 24
+                    )
+                )
+                .frame(maxHeight: .infinity, alignment: .top)
+                .offset(y: dragOffset)
+            }
+            .ignoresSafeArea(edges: .bottom)
+            .animation(.spring(response: 0.45, dampingFraction: 0.82), value: isExpanded)
+            .animation(.interactiveSpring(response: 0.3), value: dragOffset)
+        }
+        // TabBar
+        .overlay(alignment: .bottom) {
+            TabBarView(
+                onAddHabit: {
+                    habitToEdit = nil
+                    isShowingAddHabit = true
+                },
+                onStatsTap: {
+                    isShowingStatistics = true
+                },
+                onSettingsTap: {
+                    isShowingSettings = true
+                },
+                onAITap: {
+                    if hasSeenAILanding {
+                        isShowingAIChat = true
+                    } else {
+                        withAnimation {
+                            isShowingAILanding = true
+                        }
+                    }
+                }
+            )
+            .background(Color.white)
+            .ignoresSafeArea(edges: .bottom)
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $isShowingAddHabit) {
+            AddHabitView(isPresented: $isShowingAddHabit, editingHabit: habitToEdit) { habit in
+                if habitToEdit != nil {
+                    viewModel.updateHabit(habit)
+                } else {
+                    viewModel.addHabit(habit)
+                }
+            }
+            .presentationDetents([.large])
+            .presentationDragIndicator(.hidden)
+        }
+        .sheet(isPresented: $isShowingDatePicker) {
+            DatePickerSheetView(
+                isPresented: $isShowingDatePicker,
+                selectedDate: Binding(
+                    get: { viewModel.selectedDate },
+                    set: { viewModel.selectDate($0) }
+                ),
+                habitCount: viewModel.habits.count,
+                streakCount: viewModel.completedCount,
+                dayStatus: { viewModel.dayStatus(for: $0) }
+            )
+            .presentationDetents([.large])
+            .presentationDragIndicator(.hidden)
+        }
+        .sheet(isPresented: $isShowingSettings) {
+            SettingsView(isPresented: $isShowingSettings, onReset: {
+                viewModel.resetAllProgress()
+            }, onExport: {
+                viewModel.exportData()
+            }, onImport: { data in
+                viewModel.importData(from: data)
+            })
+        }
+        .sheet(isPresented: $isShowingAIChat) {
+            AIChatView(isPresented: $isShowingAIChat)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.hidden)
+        }
+        .sheet(isPresented: $isShowingStatistics) {
+            StatisticsView(viewModel: viewModel)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.hidden)
+        }
+        .overlay {
+            if let selectedHabit = selectedHabitForDetail {
+                OverlaySheet(
+                    isPresented: Binding(
+                        get: { selectedHabitForDetail != nil },
+                        set: { newValue in
+                            if !newValue {
+                                withAnimation { selectedHabitForDetail = nil }
+                            }
+                        }
+                    ),
+                    horizontalPadding: 0
+                ) {
+                    let streaks = viewModel.calculateStreaks(for: selectedHabit)
+                    HabitDetailView(
+                        habit: selectedHabit,
+                        isPresented: Binding(
+                            get: { selectedHabitForDetail != nil },
+                            set: { newValue in
+                                if !newValue {
+                                    withAnimation { selectedHabitForDetail = nil }
+                                }
+                            }
+                        ),
+                        onEdit: {
+                            habitToEdit = selectedHabit
+                            isShowingAddHabit = true
+                            withAnimation { selectedHabitForDetail = nil }
+                        },
+                        dayStatus: { viewModel.dayStatus(for: $0) },
+                        isHabitCompleted: { date in viewModel.isHabitCompleted(selectedHabit, on: date) },
+                        onToggle: { viewModel.toggle(selectedHabit) },
+                        onTrack: { habitToTrack = selectedHabit },
+                        currentStreak: streaks.current,
+                        bestStreak: streaks.best,
+                        totalLogs: viewModel.totalCompletedDays(for: selectedHabit)
+                    )
+                    .padding(.bottom, UIApplication.shared.windows.first?.safeAreaInsets.bottom ?? 0)
+                }
+                .zIndex(100)
+            }
+            
+            if isShowingAILanding {
+                AILandingView(isPresented: $isShowingAILanding) {
+                    hasSeenAILanding = true
+                    isShowingAIChat = true
+                }
+                .zIndex(200)
+            }
+        }
+        .fullScreenCover(item: $habitToTrack) { habit in
+            HabitTrackerView(habit: habit) {
+                viewModel.toggle(habit)
+            }
+        }
+    }
+
+    // MARK: - Drag handlers
+
+    private func handleDragChanged(_ translation: CGFloat) {
+        if isExpanded {
+            dragOffset = max(0, translation)
+        } else {
+            dragOffset = min(0, translation)
+        }
+    }
+
+    private func handleDragEnded(_ translation: CGFloat, velocity: CGFloat) {
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
+            if !isExpanded && (translation < -60 || velocity < -150) {
+                isExpanded = true
+            } else if isExpanded && (translation > 60 || velocity > 150) {
+                isExpanded = false
+            }
+            dragOffset = 0
+        }
+    }
+}
+
+// MARK: - Preview
+
+#Preview {
+    ContentView(viewModel: .sample)
+}

@@ -1,0 +1,91 @@
+import SwiftUI
+
+struct HabitListView: View {
+    @ObservedObject var viewModel: HabitListViewModel
+
+    var onDragChanged: ((CGFloat) -> Void)?
+    var onDragEnded: ((CGFloat, CGFloat) -> Void)?
+    var onSelect: ((HabitModel) -> Void)?
+    var onTrack: ((HabitModel) -> Void)?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            dashedDivider
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    let today = Calendar.current.startOfDay(for: Date())
+                    let target = Calendar.current.startOfDay(for: viewModel.selectedDate)
+                    let isPast = target < today
+                    let isFuture = target > today
+                    
+                    ForEach(viewModel.habits) { habit in
+                        HabitRowView(
+                            habit: habit,
+                            onToggle: { 
+                                if habit.type != .boolean && !habit.isCompleted {
+                                    onTrack?(habit)
+                                } else {
+                                    viewModel.toggle(habit) 
+                                }
+                            },
+                            onSelect: { onSelect?(habit) },
+                            isPastDate: isPast,
+                            isFutureDate: isFuture
+                        )
+                        dashedDivider
+                    }
+                }
+                .padding(.bottom, 100)
+            }
+        }
+    }
+
+    // MARK: - Header (drag handle)
+
+    private var header: some View {
+        Text("Your habits")
+            .font(.system(size: 20, weight: .semibold))
+            .padding(.horizontal, 20)
+            .padding(.top, 31)
+            .padding(.bottom, 26)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 8)
+                    .onChanged { value in
+                        onDragChanged?(value.translation.height)
+                    }
+                    .onEnded { value in
+                        onDragEnded?(
+                            value.translation.height,
+                            value.predictedEndTranslation.height
+                        )
+                    }
+            )
+    }
+
+    // MARK: - Dashed Divider
+
+    private var dashedDivider: some View {
+        GeometryReader { geo in
+            Path { path in
+                path.move(to: CGPoint(x: 20, y: 0.5))
+                path.addLine(to: CGPoint(x: geo.size.width - 20, y: 0.5))
+            }
+            .stroke(
+                Color(UIColor.systemGray4),
+                style: StrokeStyle(lineWidth: 1, dash: [6, 4])
+            )
+        }
+        .frame(height: 1)
+    }
+}
+
+// MARK: - Preview
+
+#Preview {
+    HabitListView(viewModel: .sample)
+        .background(Color.white)
+}
