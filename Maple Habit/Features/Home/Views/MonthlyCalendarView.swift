@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Месячный календарь: заголовок Jan/2026, чередующиеся ряды кружков и чисел
 struct MonthlyCalendarView: View {
     @Binding var displayMonth: Date
     let selectedDate: Date
@@ -9,7 +8,7 @@ struct MonthlyCalendarView: View {
 
     private let calendar: Calendar = {
         var cal = Calendar(identifier: .gregorian)
-        cal.firstWeekday = 2 // Понедельник
+        cal.firstWeekday = 2 
         return cal
     }()
 
@@ -18,11 +17,10 @@ struct MonthlyCalendarView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-                
+
                 .padding(.top, 18)
                 .padding(.bottom, 14)
 
-            // Заголовки дней недели
             HStack(spacing: 11) {
                 ForEach(weekdayLabels, id: \.self) { label in
                     Text(label)
@@ -32,10 +30,9 @@ struct MonthlyCalendarView: View {
             }
             .padding(.bottom, 6)
 
-            // Недели: кружки-ряд + цифры-ряд
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(weeks(), id: \.self) { week in
-                    // Ряд кружков
+
                     HStack(spacing: 11) {
                         ForEach(0..<7, id: \.self) { i in
                             if let date = week[i] {
@@ -48,7 +45,6 @@ struct MonthlyCalendarView: View {
                     .frame(height: 28)
                     .padding(.bottom, 2)
 
-                    // Ряд чисел
                     HStack(spacing: 11) {
                         ForEach(0..<7, id: \.self) { i in
                             if let date = week[i] {
@@ -115,13 +111,13 @@ struct MonthlyCalendarView: View {
         } label: {
             ZStack {
                 if isToday && status == .completed {
-                    // Сегодня + все выполнены
+
                     Image("todayCircle")
                 } else if (isToday || isPast) && status == .completed {
-                    // Прошлый день — все выполнены
+
                     Image("todayCircle")
                 } else if (isToday || isPast) && status == .missed {
-                    // Прошлый день — не все выполнены → X
+
                     ZStack {
                         Circle()
                             .fill(Color(UIColor.systemGray4))
@@ -131,7 +127,7 @@ struct MonthlyCalendarView: View {
                             .foregroundStyle(Color(UIColor.systemGray2))
                     }
                 } else {
-                    // Пустой кружок (будущее или нет данных)
+
                     Circle()
                         .fill(Color(UIColor.systemGray5))
                         .frame(width: 28, height: 28)
@@ -169,13 +165,12 @@ struct MonthlyCalendarView: View {
         withAnimation(.easeInOut(duration: 0.2)) { displayMonth = d }
     }
 
-    /// Возвращает массив недель, каждая — 7-элементный массив опциональных дат
     private func weeks() -> [[Date?]] {
         guard let interval = calendar.dateInterval(of: .month, for: displayMonth) else { return [] }
 
         let firstDay = interval.start
-        let weekday = calendar.component(.weekday, from: firstDay) // 1=Sun
-        let offset = (weekday + 5) % 7 // offset from Monday: Mon=0, Sun=6
+        let weekday = calendar.component(.weekday, from: firstDay) 
+        let offset = (weekday + 5) % 7 
 
         var allDates: [Date?] = Array(repeating: nil, count: offset)
         var current = firstDay

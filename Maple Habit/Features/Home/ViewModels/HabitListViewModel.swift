@@ -1,12 +1,11 @@
 import SwiftUI
 import Combine
 
-/// Статус выполнения привычек за день
 enum DayStatus {
-    case completed  // Все выполнены → зелёный кружок
-    case partial    // Часть выполнена → жёлтый пунктир
-    case missed     // Ни одна не выполнена → пустой кружок
-    case none       // Нет данных (будущее)
+    case completed  
+    case partial    
+    case missed     
+    case none       
 }
 
 final class HabitListViewModel: ObservableObject {
@@ -16,11 +15,14 @@ final class HabitListViewModel: ObservableObject {
     @Published var habits: [HabitModel]
     @Published var selectedDate: Date = Date()
 
-    /// [dateKey: Set<HabitID>] — какие habits выполнены в каждый день
     private var completedHabitsByDate: [String: Set<UUID>] = [:]
 
+    private var partialProgressByDate: [String: [UUID: Double]] = [:]
+
+    private var failedHabitsByDate: [String: Set<UUID>] = [:]
+
     private let storage: HabitStorageProtocol
-    
+
     // MARK: - Init
 
     init(habits: [HabitModel] = [], storage: HabitStorageProtocol = HabitStorage()) {
@@ -38,8 +40,7 @@ final class HabitListViewModel: ObservableObject {
     func toggle(_ habit: HabitModel) {
         let today = Calendar.current.startOfDay(for: Date())
         let target = Calendar.current.startOfDay(for: selectedDate)
-        
-        // Нельзя менять статус в прошедшие и будущие дни
+
         if target != today {
             return
         }
@@ -54,13 +55,43 @@ final class HabitListViewModel: ObservableObject {
             completedHabitsByDate[key]!.remove(habit.id)
         } else {
             completedHabitsByDate[key]!.insert(habit.id)
+
+            failedHabitsByDate[key]?.remove(habit.id)
+            partialProgressByDate[key]?.removeValue(forKey: habit.id)
         }
 
-        // Обновляем isCompleted для текущего отображения
         if let index = habits.firstIndex(where: { $0.id == habit.id }) {
             habits[index].isCompleted = completedHabitsByDate[key]!.contains(habit.id)
         }
-        
+
+        objectWillChange.send()
+        saveData()
+    }
+
+    func savePartialProgress(_ habit: HabitModel, progress: Double) {
+        let key = dateKey(selectedDate)
+        if partialProgressByDate[key] == nil {
+            partialProgressByDate[key] = [:]
+        }
+        partialProgressByDate[key]![habit.id] = progress
+
+        failedHabitsByDate[key]?.remove(habit.id)
+
+        objectWillChange.send()
+        saveData()
+    }
+
+    func failHabit(_ habit: HabitModel, on date: Date) {
+        let key = dateKey(date)
+        if failedHabitsByDate[key] == nil {
+            failedHabitsByDate[key] = []
+        }
+        failedHabitsByDate[key]!.insert(habit.id)
+
+        completedHabitsByDate[key]?.remove(habit.id)
+        partialProgressByDate[key]?.removeValue(forKey: habit.id)
+
+        objectWillChange.send()
         saveData()
     }
 
@@ -79,7 +110,6 @@ final class HabitListViewModel: ObservableObject {
     func selectDate(_ date: Date) {
         selectedDate = date
 
-        // Загружаем состояние habits для выбранной даты
         let key = dateKey(date)
         let completed = completedHabitsByDate[key] ?? []
         for i in habits.indices {
@@ -89,51 +119,60 @@ final class HabitListViewModel: ObservableObject {
     }
 
     // MARK: - Statistics
-    
+
     func totalCompletedDays(for habit: HabitModel) -> Int {
         return HabitStatsService.totalCompletedDays(for: habit, completedHabitsByDate: completedHabitsByDate)
     }
-    
-    /// Calculate current and best streak for a habit
+
     func calculateStreaks(for habit: HabitModel) -> (current: Int, best: Int) {
         return HabitStatsService.calculateStreaks(for: habit, completedHabitsByDate: completedHabitsByDate)
     }
-    
-    /// Calculate percentage based on days scheduled since creation until today
+
     func completionPercentage(for habit: HabitModel) -> Int {
         return HabitStatsService.completionPercentage(for: habit, completedHabitsByDate: completedHabitsByDate)
     }
-    
+
     // MARK: - Computed
 
     var completedCount: Int {
         habits.filter(\.isCompleted).count
     }
 
-    /// Статус дня для отображения в календаре
     func dayStatus(for date: Date) -> DayStatus {
         return HabitStatsService.dayStatus(for: date, habits: habits, completedHabitsByDate: completedHabitsByDate)
     }
 
-    /// Проверка, выполнена ли конкретная привычка в заданный день
     func isHabitCompleted(_ habit: HabitModel, on date: Date) -> Bool {
         return HabitStatsService.isHabitCompleted(habit, on: date, completedHabitsByDate: completedHabitsByDate)
     }
 
-    /// Проверка, запланирована ли привычка на конкретный день
+    func partialProgress(for habit: HabitModel, on date: Date) -> Double {
+        let key = dateKey(date)
+        return partialProgressByDate[key]?[habit.id] ?? 0.0
+    }
+
+    func isHabitMissed(_ habit: HabitModel, on date: Date) -> Bool {
+        return HabitStatsService.isHabitMissed(habit, on: date, completedHabitsByDate: completedHabitsByDate)
+    }
+
+    func isHabitFailed(_ habit: HabitModel, on date: Date) -> Bool {
+        let key = dateKey(date)
+        return failedHabitsByDate[key]?.contains(habit.id) ?? false
+    }
+
     func isHabitScheduled(_ habit: HabitModel, on date: Date) -> Bool {
         return HabitStatsService.isHabitScheduled(habit, on: date)
     }
 
     // MARK: - App Progress Management
-    
+
     func exportData() -> Data? {
-        let export = HabitProgressData(habits: habits, completedHabitsByDate: completedHabitsByDate)
+        let export = HabitProgressData(habits: habits, completedHabitsByDate: completedHabitsByDate, partialProgressByDate: partialProgressByDate, failedHabitsByDate: failedHabitsByDate)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         return try? encoder.encode(export)
     }
-    
+
     func importData(from data: Data) {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
@@ -141,31 +180,37 @@ final class HabitListViewModel: ObservableObject {
             DispatchQueue.main.async {
                 self.habits = imported.habits
                 self.completedHabitsByDate = imported.completedHabitsByDate
+                self.partialProgressByDate = imported.partialProgressByDate ?? [:]
+                self.failedHabitsByDate = imported.failedHabitsByDate ?? [:]
                 self.selectDate(self.selectedDate)
             }
         }
     }
-    
+
     func resetAllProgress() {
         habits.removeAll()
         completedHabitsByDate.removeAll()
+        partialProgressByDate.removeAll()
+        failedHabitsByDate.removeAll()
         selectDate(selectedDate)
         saveData()
     }
-    
+
     // MARK: - Persistence (via Storage)
-    
+
     private func saveData() {
-        let progress = HabitProgressData(habits: habits, completedHabitsByDate: completedHabitsByDate)
+        let progress = HabitProgressData(habits: habits, completedHabitsByDate: completedHabitsByDate, partialProgressByDate: partialProgressByDate, failedHabitsByDate: failedHabitsByDate)
         storage.saveData(progress)
     }
-    
+
     private func loadData() {
         if let data = storage.loadData() {
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 self.habits = data.habits
                 self.completedHabitsByDate = data.completedHabitsByDate
+                self.partialProgressByDate = data.partialProgressByDate ?? [:]
+                self.failedHabitsByDate = data.failedHabitsByDate ?? [:]
                 self.selectDate(self.selectedDate)
             }
         }

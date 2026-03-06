@@ -3,29 +3,26 @@ import SwiftUI
 struct StreakPickerView: View {
     @Binding var isPresented: Bool
     @Binding var selectedTab: StreakType
-    
-    // Daily
+
     let weekDays = ["M", "T", "W", "TH", "F", "S", "S"]
     @Binding var selectedWeekDays: Set<Int>
-    
-    // Monthly
+
     let monthDays = Array(1...31)
     @Binding var selectedMonthDays: Set<Int>
-    
-    // Intervals
+
     @Binding var intervalDays: Int
-    
+
     var body: some View {
         VStack(spacing: 0) {
             DragIndicator()
                 .padding(.top, 16)
                 .padding(.bottom, 12)
-            
+
             Text("Streak")
                 .font(.system(size: 16, weight: .bold))
                 .foregroundColor(.black)
                 .padding(.bottom, 24)
-            
+
             SegmentedPicker(
                 options: StreakType.allCases,
                 selected: $selectedTab,
@@ -33,14 +30,13 @@ struct StreakPickerView: View {
             )
             .padding(.horizontal, 24)
             .padding(.bottom, 32)
-            
-            // Content
+
             if selectedTab == .daily {
                 Text("Select the days for your habit.")
                     .font(.system(size: 12, weight: .regular))
                     .foregroundColor(Color(UIColor.systemGray))
                     .padding(.bottom, 24)
-                
+
                 HStack(spacing: 12) {
                     ForEach(0..<weekDays.count, id: \.self) { index in
                         Button {
@@ -66,13 +62,13 @@ struct StreakPickerView: View {
                     }
                 }
                 .padding(.bottom, 48)
-                
+
             } else if selectedTab == .monthly {
                 Text("Select the days for your habit.")
                     .font(.system(size: 12, weight: .regular))
                     .foregroundColor(Color(UIColor.systemGray))
                     .padding(.bottom, 24)
-                
+
                 let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 7)
                 LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(monthDays, id: \.self) { day in
@@ -100,13 +96,13 @@ struct StreakPickerView: View {
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 48)
-                
-            } else { // intervals
+
+            } else { 
                 Text("Select day intervals your habit.")
                     .font(.system(size: 12, weight: .regular))
                     .foregroundColor(Color(UIColor.systemGray))
                     .padding(.bottom, 32)
-                
+
                 StepperControl(
                     value: $intervalDays,
                     step: 1,
@@ -115,7 +111,7 @@ struct StreakPickerView: View {
                 )
                 .padding(.bottom, 48)
             }
-            
+
             FullWidthButton(title: "Save") {
                 isPresented = false
             }

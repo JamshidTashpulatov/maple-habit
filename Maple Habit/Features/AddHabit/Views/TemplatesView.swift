@@ -8,8 +8,7 @@ struct HabitTemplate: Identifiable {
     let subtitle: String
     let iconName: String
     let iconColor: Color
-    
-    // Преднастройки для AddHabit
+
     let measurement: HabitMeasurement
     let targetValue: Int
 }
@@ -19,7 +18,7 @@ let predefinedTemplates: [HabitTemplate] = [
         title: "Sleep",
         subtitle: "Get 8hrs of sleep",
         iconName: "icon-moon",
-        iconColor: Color.presetSkyBlue, // Голубой
+        iconColor: Color.presetSkyBlue, 
         measurement: .timer,
         targetValue: 8
     ),
@@ -27,7 +26,7 @@ let predefinedTemplates: [HabitTemplate] = [
         title: "Wish a birthday",
         subtitle: "5 Mins",
         iconName: "icon-cake",
-        iconColor: Color.presetRed, // Красный
+        iconColor: Color.presetRed, 
         measurement: .timer,
         targetValue: 5
     ),
@@ -35,7 +34,7 @@ let predefinedTemplates: [HabitTemplate] = [
         title: "Water Plants",
         subtitle: "35 Mins",
         iconName: "icon-leaf",
-        iconColor: Color.presetGreen, // Зеленый
+        iconColor: Color.presetGreen, 
         measurement: .timer,
         targetValue: 35
     ),
@@ -43,15 +42,15 @@ let predefinedTemplates: [HabitTemplate] = [
         title: "Walk",
         subtitle: "35 for a 45 Mins walk",
         iconName: "icon-shoes",
-        iconColor: Color.presetBlue, // Синий
+        iconColor: Color.presetBlue, 
         measurement: .timer,
         targetValue: 45
     ),
     HabitTemplate(
         title: "Workout",
         subtitle: "15 Mins",
-        iconName: "icon-dumbbell", // Пока системный или кастомный
-        iconColor: Color.presetBlack, // Черный
+        iconName: "icon-dumbbell", 
+        iconColor: Color.presetBlack, 
         measurement: .timer,
         targetValue: 15
     ),
@@ -66,8 +65,8 @@ let predefinedTemplates: [HabitTemplate] = [
     HabitTemplate(
         title: "Read",
         subtitle: "10 Mins",
-        iconName: "icon-notebook", // Пока системный 
-        iconColor: Color.presetPurple, // Фиолетовый
+        iconName: "icon-notebook", 
+        iconColor: Color.presetPurple, 
         measurement: .timer,
         targetValue: 10
     ),
@@ -75,7 +74,7 @@ let predefinedTemplates: [HabitTemplate] = [
         title: "Stay home",
         subtitle: "35 Mins",
         iconName: "icon-home",
-        iconColor: Color.presetYellow, // Желтый
+        iconColor: Color.presetYellow, 
         measurement: .timer,
         targetValue: 35
     )
@@ -90,13 +89,12 @@ struct TemplatesView: View {
             DragIndicator()
                 .padding(.top, 16)
                 .padding(.bottom, 12)
-            
-            // Заголовок и крестик
+
             ZStack {
                 Text("Habits templates")
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(.black)
-                
+
                 HStack {
                     CloseButton {
                         isPresented = false
@@ -106,8 +104,7 @@ struct TemplatesView: View {
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
-            
-            // Список
+
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 32) {
                     ForEach(predefinedTemplates) { template in
@@ -115,7 +112,7 @@ struct TemplatesView: View {
                             onSelect(template)
                         } label: {
                             HStack(spacing: 16) {
-                                // Иконка
+
                                 let isSystem = template.iconName.contains(".")
                                 Group {
                                     if isSystem {
@@ -131,18 +128,17 @@ struct TemplatesView: View {
                                 }
                                 .foregroundColor(Color(UIColor.systemGray2))
                                 .frame(width: 24, height: 24)
-                                
-                                // Тексты
+
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(template.title)
                                         .font(.system(size: 16, weight: .bold))
                                         .foregroundColor(.black)
-                                    
+
                                     Text(template.subtitle)
                                         .font(.system(size: 14, weight: .regular))
                                         .foregroundColor(Color(UIColor.systemGray))
                                 }
-                                
+
                                 Spacer()
                             }
                             .contentShape(Rectangle())
@@ -156,7 +152,7 @@ struct TemplatesView: View {
         }
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
-        .padding(.top, 60) // Отступ сверху для эффекта карточки
+        .padding(.top, 60) 
         .ignoresSafeArea(edges: .bottom)
         .frame(maxHeight: .infinity, alignment: .bottom)
         .background(Color.overlayColor.ignoresSafeArea())

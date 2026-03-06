@@ -8,7 +8,7 @@ enum HabitType: String, CaseIterable, Codable {
     case distance = "Distance"
     case steps = "Steps"
     case reps = "Reps"
-    
+
     var unit: String {
         switch self {
         case .boolean: return ""
@@ -31,14 +31,12 @@ struct HabitModel: Identifiable, Codable {
     var isCompleted: Bool
     var isScheduledToday: Bool
     var createdAt: Date = Date()
-    
-    // Tracking Type
+
     var type: HabitType = .boolean
-    var goalValue: Double = 0 // e.g., 30 for 30 min, 10000 for steps
-    
-    // Streak scheduling
+    var goalValue: Double = 0 
+
     var streakType: StreakType = .daily
-    var streakWeekDays: Set<Int> = [0,1,2,3,4,5,6]   // 0 = Monday
+    var streakWeekDays: Set<Int> = [0,1,2,3,4,5,6]   
     var streakMonthDays: Set<Int> = []
     var streakInterval: Int = 2
     init(
@@ -65,24 +63,24 @@ struct HabitModel: Identifiable, Codable {
         self.isCompleted = isCompleted
         self.isScheduledToday = isScheduledToday
         self.createdAt = createdAt
-        
+
         self.type = type
         self.goalValue = goalValue
-        
+
         self.streakType = streakType
         self.streakWeekDays = streakWeekDays
         self.streakMonthDays = streakMonthDays
         self.streakInterval = streakInterval
     }
-    
+
     // MARK: - Codable Conformance
-    
+
     enum CodingKeys: String, CodingKey {
         case id, title, subtitle, iconName, iconColorHex, isCompleted, isScheduledToday, createdAt
         case type, goalValue
         case streakType, streakWeekDays, streakMonthDays, streakInterval
     }
-    
+
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.id = try container.decode(UUID.self, forKey: .id)
@@ -94,16 +92,16 @@ struct HabitModel: Identifiable, Codable {
         self.isCompleted = try container.decode(Bool.self, forKey: .isCompleted)
         self.isScheduledToday = try container.decode(Bool.self, forKey: .isScheduledToday)
         self.createdAt = try container.decode(Date.self, forKey: .createdAt)
-        
+
         self.type = try container.decodeIfPresent(HabitType.self, forKey: .type) ?? .boolean
         self.goalValue = try container.decodeIfPresent(Double.self, forKey: .goalValue) ?? 0
-        
+
         self.streakType = try container.decode(StreakType.self, forKey: .streakType)
         self.streakWeekDays = try container.decode(Set<Int>.self, forKey: .streakWeekDays)
         self.streakMonthDays = try container.decode(Set<Int>.self, forKey: .streakMonthDays)
         self.streakInterval = try container.decode(Int.self, forKey: .streakInterval)
     }
-    
+
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(id, forKey: .id)
@@ -114,10 +112,10 @@ struct HabitModel: Identifiable, Codable {
         try container.encode(isCompleted, forKey: .isCompleted)
         try container.encode(isScheduledToday, forKey: .isScheduledToday)
         try container.encode(createdAt, forKey: .createdAt)
-        
+
         try container.encode(type, forKey: .type)
         try container.encode(goalValue, forKey: .goalValue)
-        
+
         try container.encode(streakType, forKey: .streakType)
         try container.encode(streakWeekDays, forKey: .streakWeekDays)
         try container.encode(streakMonthDays, forKey: .streakMonthDays)

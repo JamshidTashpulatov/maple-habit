@@ -2,11 +2,11 @@ import SwiftUI
 
 struct StatisticsView: View {
     @ObservedObject var viewModel: HabitListViewModel
-    
+
     @State private var selectedTimeframe: StatisticsTimeframe = .monthly
     @State private var globalDate: Date = Date()
     @State private var showDatePicker = false
-    
+
     var pickerButtonTitle: String {
         let formatter = DateFormatter()
         if selectedTimeframe == .yearly {
@@ -16,19 +16,19 @@ struct StatisticsView: View {
         }
         return formatter.string(from: globalDate)
     }
-    
+
     var body: some View {
         VStack(spacing: 0) {
-            // Drag Indicator for Sheet
+
             DragIndicator()
                 .padding(.top, 16)
                 .padding(.bottom, 24)
-            
+
             Text("Statistics")
                 .font(.system(size: 20, weight: .bold))
                 .foregroundColor(.black)
                 .padding(.bottom, 24)
-            
+
             SegmentedPicker(
                 options: StatisticsTimeframe.allCases,
                 selected: $selectedTimeframe,
@@ -37,7 +37,7 @@ struct StatisticsView: View {
             .padding(.horizontal, 24)
             .padding(.top, 10)
             .padding(.bottom, 24)
-            
+
             ScrollView {
                 LazyVStack(spacing: 24) {
                     ForEach(viewModel.habits) { habit in
@@ -50,7 +50,7 @@ struct StatisticsView: View {
                     }
                 }
                 .padding(.horizontal, 24)
-                .padding(.bottom, 80) // Add padding so scroll doesn't hide behind button
+                .padding(.bottom, 80) 
             }
         }
         .background(Color.grayColor3)

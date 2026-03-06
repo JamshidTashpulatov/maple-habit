@@ -4,18 +4,18 @@ struct DailyTargetPickerView: View {
     @Binding var targetValue: Int
     let measurement: HabitMeasurement
     @Binding var isPresented: Bool
-    
+
     var body: some View {
         VStack(spacing: 0) {
             DragIndicator()
                 .padding(.top, 16)
                 .padding(.bottom, 12)
-            
+
             Text("Daily target")
                 .font(.system(size: 16, weight: .bold))
                 .foregroundColor(.black)
                 .padding(.bottom, 48)
-            
+
             StepperControl(
                 value: $targetValue,
                 step: 5,
@@ -23,7 +23,7 @@ struct DailyTargetPickerView: View {
                 minValue: 5
             )
             .padding(.bottom, 64)
-            
+
             FullWidthButton(title: "Save") {
                 isPresented = false
             }

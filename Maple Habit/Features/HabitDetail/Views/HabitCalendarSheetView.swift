@@ -4,9 +4,9 @@ struct HabitCalendarSheetView: View {
     let habit: HabitModel
     let currentStreak: Int
     var dayStatus: ((Date) -> DayStatus)? = nil
-    
+
     @State private var displayMonth = Date()
-    
+
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 0) {
@@ -15,11 +15,10 @@ struct HabitCalendarSheetView: View {
                     .foregroundColor(.black)
                     .padding(.top, 22)
                     .padding(.bottom, 11)
-                
-                // Streak Badge
+
                 StreakBadge(streakCount: currentStreak)
                 .padding(.bottom, 11)
-                
+
                 HStack {
                     Text("On your")
                         .build(color: .black.opacity(0.5), font: .medium(23))
@@ -49,7 +48,7 @@ struct HabitCalendarSheetView: View {
                         .build(color: .black.opacity(0.5), font: .medium(23))
                         .kerning(-0.6)
                 }
-                
+
                 MonthlyCalendarView(
                     displayMonth: $displayMonth,
                     selectedDate: Date(),
@@ -61,7 +60,7 @@ struct HabitCalendarSheetView: View {
         }
         .background(Color.white)
         .presentationDragIndicator(.visible)
-        
+
     }
 }
 

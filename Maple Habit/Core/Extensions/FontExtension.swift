@@ -1,9 +1,4 @@
-//
-//  FontExtension.swift
-//  Maple Habit
-//
-//  Created by Marsel Khasanov on 28/02/26.
-//
+
 
 import SwiftUI
 

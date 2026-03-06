@@ -15,14 +15,13 @@ for case let file as String in enumerator {
         print("Failed to load \(file)")
         continue
     }
-    
+
     guard let tiffData = image.tiffRepresentation,
           let bitmapRep = NSBitmapImageRep(data: tiffData) else {
         print("Failed to get representation for \(file)")
         continue
     }
-    
-    // Create new bitmap without alpha
+
     guard let newRep = NSBitmapImageRep(
         bitmapDataPlanes: nil,
         pixelsWide: bitmapRep.pixelsWide,
@@ -38,25 +37,25 @@ for case let file as String in enumerator {
         print("Failed to create new rep for \(file)")
         continue
     }
-    
+
     NSGraphicsContext.saveGraphicsState()
     guard let ctx = NSGraphicsContext(bitmapImageRep: newRep) else {
         print("Failed to get graphics context for \(file)")
         continue
     }
     NSGraphicsContext.current = ctx
-    
+
     NSColor.white.setFill()
     let rect = NSRect(x: 0, y: 0, width: CGFloat(bitmapRep.pixelsWide), height: CGFloat(bitmapRep.pixelsHigh))
     rect.fill()
-    
+
     image.draw(in: rect,
                from: NSZeroRect,
                operation: .sourceOver,
                fraction: 1.0)
-               
+
     NSGraphicsContext.restoreGraphicsState()
-    
+
     if let pngData = newRep.representation(using: .png, properties: [:]) {
         try? pngData.write(to: URL(fileURLWithPath: path))
         print("Processed \(file)")

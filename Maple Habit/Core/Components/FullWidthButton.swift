@@ -1,11 +1,11 @@
 import SwiftUI
 
 enum FullWidthButtonStyle {
-    case primary    // black bg, white text
-    case secondary  // gray bg, black text
-    case green      // green bg, green text
-    case destructive // red bg, white text
-    
+    case primary
+    case secondary
+    case green
+    case destructive 
+
     var backgroundColor: Color {
         switch self {
         case .primary: return .black
@@ -14,7 +14,7 @@ enum FullWidthButtonStyle {
         case .destructive: return .destructiveRedColor
         }
     }
-    
+
     var foregroundColor: Color {
         switch self {
         case .primary: return .white
@@ -31,7 +31,7 @@ struct FullWidthButton: View {
     var height: CGFloat = 56
     var cornerRadius: CGFloat = 28
     var action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
             Text(title)

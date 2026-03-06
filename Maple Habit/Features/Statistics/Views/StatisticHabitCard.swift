@@ -5,34 +5,34 @@ struct StatisticHabitCard: View {
     let timeframe: StatisticsTimeframe
     @ObservedObject var viewModel: HabitListViewModel
     @Binding var date: Date
-    
+
     @State private var showShareView = false
-    
+
     var daysFinished: Int {
         viewModel.totalCompletedDays(for: habit)
     }
-    
+
     var completionPercentage: Int {
         viewModel.completionPercentage(for: habit)
     }
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            // Header
+
             HStack(spacing: 7) {
-                // Icon
+
                 ZStack {
                     Image(habit.iconName)
                         .renderingMode(.template)
                         .foregroundStyle(habit.iconColor)
                         .frame(width: 28, height: 28)
                 }
-                
+
                 VStack(alignment: .leading, spacing: 4) {
                     Text(habit.title)
                         .font(.system(size: 20, weight: .bold))
                         .foregroundColor(.black)
-                    
+
                     if !habit.subtitle.isEmpty {
                         Text(habit.subtitle)
                             .font(.system(size: 15, weight: .medium))
@@ -41,8 +41,7 @@ struct StatisticHabitCard: View {
                 }
                 Spacer()
             }
-            
-            // Stats
+
             HStack(spacing: 24) {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
@@ -57,7 +56,7 @@ struct StatisticHabitCard: View {
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(.black.opacity(0.5))
                 }
-                
+
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
                         Text("\(completionPercentage)")
@@ -72,11 +71,10 @@ struct StatisticHabitCard: View {
                         .foregroundColor(.black.opacity(0.5))
                 }
             }
-            
+
             Divider()
                 .padding(.vertical, 4)
-            
-            // Timeframe specific views
+
             switch timeframe {
             case .weekly:
                 WeeklyStatView(habit: habit, viewModel: viewModel, date: $date, showShareView: $showShareView)
@@ -103,18 +101,18 @@ struct WeeklyStatView: View {
     @ObservedObject var viewModel: HabitListViewModel
     @Binding var date: Date
     @Binding var showShareView: Bool
-    
+
     var weekDays: [Date] {
         let currentWeekStart = Calendar.current.date(from: Calendar.current.dateComponents([.yearForWeekOfYear, .weekOfYear], from: date)) ?? date
         return (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: currentWeekStart) }
     }
-    
+
     var displayedMonth: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "MMMM"
         return formatter.string(from: date)
     }
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             StatNavigationHeader(
@@ -122,7 +120,7 @@ struct WeeklyStatView: View {
                 onPrev: { withAnimation { date = Calendar.current.date(byAdding: .weekOfYear, value: -1, to: date) ?? date } },
                 onNext: { withAnimation { date = Calendar.current.date(byAdding: .weekOfYear, value: 1, to: date) ?? date } }
             )
-            
+
             HStack(spacing: 8) {
                 ForEach(weekDays, id: \.self) { date in
                     let isCompleted = viewModel.isHabitCompleted(habit, on: date)
@@ -131,10 +129,9 @@ struct WeeklyStatView: View {
                             .fill(isCompleted ? habit.iconColor : Color.circleGrayColor)
                             .frame(maxWidth: .infinity)
                             .aspectRatio(1, contentMode: .fit)
-                        
-                        // the leaf icon if completed
+
                         if isCompleted {
-                            Image("leaf") // Use exact image name if available, or just a generic icon
+                            Image("leaf") 
                                 .resizable()
                                 .renderingMode(.template)
                                 .foregroundColor(.white)
@@ -143,7 +140,7 @@ struct WeeklyStatView: View {
                     }
                 }
             }
-            
+
             StatsLinkButton {
                 showShareView = true
             }
@@ -156,39 +153,37 @@ struct MonthlyStatView: View {
     @ObservedObject var viewModel: HabitListViewModel
     @Binding var date: Date
     @Binding var showShareView: Bool
-    
+
     var displayedMonth: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "MMMM"
         return formatter.string(from: date)
     }
-    
+
     var daysInMonth: [Date?] {
         let currentMonthStart = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: date)) ?? date
         let firstWeekday = Calendar.current.component(.weekday, from: currentMonthStart)
-        // Adjust depending on whether week starts on Sunday(1) or Monday(2).
-        // Let's assume standard Calendar (Sunday=1).
+
         let offset = firstWeekday - 1
-        
+
         guard let range = Calendar.current.range(of: .day, in: .month, for: currentMonthStart) else { return [] }
-        
+
         var days: [Date?] = Array(repeating: nil, count: offset)
         for day in range {
             if let d = Calendar.current.date(byAdding: .day, value: day - 1, to: currentMonthStart) {
                 days.append(d)
             }
         }
-        
-        // Pad to multiple of 7
+
         while days.count % 7 != 0 {
             days.append(nil)
         }
-        
+
         return days
     }
-    
+
     let columns = Array(repeating: GridItem(.flexible(), spacing: 11), count: 7)
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             StatNavigationHeader(
@@ -196,19 +191,19 @@ struct MonthlyStatView: View {
                 onPrev: { withAnimation { date = Calendar.current.date(byAdding: .month, value: -1, to: date) ?? date } },
                 onNext: { withAnimation { date = Calendar.current.date(byAdding: .month, value: 1, to: date) ?? date } }
             )
-            
+
             LazyVGrid(columns: columns, spacing: 11) {
                 ForEach(0..<daysInMonth.count, id: \.self) { index in
                     if let date = daysInMonth[index] {
                         let isCompleted = viewModel.isHabitCompleted(habit, on: date)
-                        
+
                         ZStack {
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
                                 .fill(isCompleted ? habit.iconColor : Color.circleGrayColor)
                                 .frame(width: 22, height: 22)
-                            
+
                             if isCompleted {
-                                Image("leaf") // placeholder
+                                Image("leaf") 
                                     .resizable()
                                     .renderingMode(.template)
                                     .foregroundColor(.white)
@@ -222,7 +217,7 @@ struct MonthlyStatView: View {
                     }
                 }
             }
-            
+
             StatsLinkButton {
                 showShareView = true
             }
@@ -235,18 +230,18 @@ struct YearlyStatView: View {
     @ObservedObject var viewModel: HabitListViewModel
     @Binding var date: Date
     @Binding var showShareView: Bool
-    
+
     var displayedYear: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy"
         return formatter.string(from: date)
     }
-    
+
     var monthsInYear: [Date] {
         let startOfYear = Calendar.current.date(from: Calendar.current.dateComponents([.year], from: date)) ?? date
         return (0..<12).compactMap { Calendar.current.date(byAdding: .month, value: $0, to: startOfYear) }
     }
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             StatNavigationHeader(
@@ -254,7 +249,7 @@ struct YearlyStatView: View {
                 onPrev: { withAnimation { date = Calendar.current.date(byAdding: .year, value: -1, to: date) ?? date } },
                 onNext: { withAnimation { date = Calendar.current.date(byAdding: .year, value: 1, to: date) ?? date } }
             )
-            
+
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 24) {
                     ForEach(monthsInYear, id: \.self) { monthDate in
@@ -262,8 +257,7 @@ struct YearlyStatView: View {
                     }
                 }
             }
-            
-            
+
             StatsLinkButton {
                 showShareView = true
             }
@@ -275,13 +269,13 @@ struct MiniMonthView: View {
     let habit: HabitModel
     @ObservedObject var viewModel: HabitListViewModel
     let monthDate: Date
-    
+
     var displayedMonthName: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "MMMM"
         return formatter.string(from: monthDate)
     }
-    
+
     var daysInMonth: [Date?] {
         let firstWeekday = Calendar.current.component(.weekday, from: monthDate)
         let offset = firstWeekday - 1
@@ -295,16 +289,16 @@ struct MiniMonthView: View {
         while days.count % 7 != 0 { days.append(nil) }
         return days
     }
-    
+
     let columns = Array(repeating: GridItem(.fixed(14), spacing: 6), count: 7)
     let weekdays = ["S", "M", "T", "W", "T", "F", "S"]
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(displayedMonthName)
                 .font(.system(size: 12, weight: .bold))
                 .foregroundColor(.black)
-            
+
             HStack(spacing: 6) {
                 ForEach(0..<weekdays.count, id: \.self) { index in
                     Text(weekdays[index])
@@ -313,12 +307,12 @@ struct MiniMonthView: View {
                         .frame(width: 14)
                 }
             }
-            
+
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(0..<daysInMonth.count, id: \.self) { index in
                     if let date = daysInMonth[index] {
                         let isCompleted = viewModel.isHabitCompleted(habit, on: date)
-                        
+
                         RoundedRectangle(cornerRadius: 2, style: .continuous)
                             .fill(isCompleted ? habit.iconColor : Color.circleGrayColor)
                             .frame(width: 14, height: 14)
@@ -331,33 +325,31 @@ struct MiniMonthView: View {
     }
 }
 
-
-
 // MARK: - Custom Date Picker Sheet
 struct CustomDatePickerSheet: View {
     @Binding var selectedDate: Date
     @Environment(\.dismiss) var dismiss
-    
+
     @State private var currentMonth: Date
-    
+
     init(selectedDate: Binding<Date>) {
         self._selectedDate = selectedDate
         let comps = Calendar.current.dateComponents([.year, .month], from: selectedDate.wrappedValue)
         self._currentMonth = State(initialValue: Calendar.current.date(from: comps) ?? selectedDate.wrappedValue)
     }
-    
+
     var displayedMonthYear: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "MMMM yyyy"
         return formatter.string(from: currentMonth)
     }
-    
+
     var daysInMonth: [Date?] {
         var cal = Calendar.current
-        cal.firstWeekday = 2 // Monday
+        cal.firstWeekday = 2 
         let weekday = cal.component(.weekday, from: currentMonth)
         let offset = (weekday + 5) % 7
-        
+
         guard let range = cal.range(of: .day, in: .month, for: currentMonth) else { return [] }
         var days: [Date?] = Array(repeating: nil, count: offset)
         for day in range {
@@ -368,22 +360,22 @@ struct CustomDatePickerSheet: View {
         while days.count % 7 != 0 { days.append(nil) }
         return days
     }
-    
+
     let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
     let weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
-    
+
     var body: some View {
         VStack(spacing: 24) {
             DragIndicator()
                 .padding(.top, 16)
-            
+
             StatNavigationHeader(
                 title: displayedMonthYear,
                 onPrev: { withAnimation { currentMonth = Calendar.current.date(byAdding: .month, value: -1, to: currentMonth) ?? currentMonth } },
                 onNext: { withAnimation { currentMonth = Calendar.current.date(byAdding: .month, value: 1, to: currentMonth) ?? currentMonth } }
             )
             .padding(.horizontal, 24)
-            
+
             VStack(spacing: 16) {
                 HStack {
                     ForEach(weekdays, id: \.self) { day in
@@ -393,7 +385,7 @@ struct CustomDatePickerSheet: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
-                
+
                 LazyVGrid(columns: columns, spacing: 16) {
                     ForEach(0..<daysInMonth.count, id: \.self) { index in
                         if let date = daysInMonth[index] {
@@ -416,7 +408,7 @@ struct CustomDatePickerSheet: View {
                 }
             }
             .padding(.horizontal, 24)
-            
+
             Spacer()
         }
         .background(Color.white)

@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Тёмный хедер: логотип + дата, текст с привычками и стриками, полоска календаря
-struct HeaderView: View {
+struct HeaderView: View, Equatable {
     let habitCount: Int
     let streakCount: Int
     let selectedDate: Date
@@ -10,13 +9,19 @@ struct HeaderView: View {
     var onCalendarTap: (() -> Void)? = nil
     var dayStatus: ((Date) -> DayStatus)? = nil
 
+    static func == (lhs: HeaderView, rhs: HeaderView) -> Bool {
+        lhs.habitCount == rhs.habitCount &&
+        lhs.streakCount == rhs.streakCount &&
+        lhs.selectedDate == rhs.selectedDate &&
+        lhs.isExpanded == rhs.isExpanded
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             topBar
                 .padding(.bottom, 24)
 
-            // Скрываются при expanded — остаётся только topBar
-            if !isExpanded {
+            VStack(alignment: .leading, spacing: 0) {
                 statsText
 
                 CalendarStripView(
@@ -26,6 +31,9 @@ struct HeaderView: View {
                 )
                 .frame(height: 150)
             }
+            .frame(height: isExpanded ? 0 : nil, alignment: .top)
+            .opacity(isExpanded ? 0 : 1)
+            .clipped()
         }
         .padding(.top, 8)
         .padding(.bottom, isExpanded ? 8 : 20)
@@ -35,14 +43,13 @@ struct HeaderView: View {
 
     private var topBar: some View {
         HStack {
-            // Logo
+
             ZStack {
                Image("greenstreak")
             }
 
             Spacer()
 
-            // Date button
             Button {
                 onCalendarTap?()
             } label: {

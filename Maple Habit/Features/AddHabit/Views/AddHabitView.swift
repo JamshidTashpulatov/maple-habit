@@ -18,22 +18,17 @@ struct AddHabitView: View {
     @State private var showTemplates = false
     @State private var step: Int = 1
     @FocusState private var isTitleFocused: Bool
-    @State private var selectedMeasurement: HabitMeasurement = .timer // Выбранное значение
-    @State private var targetValue: Int = 30 // Значение Daily target
+    @State private var selectedMeasurement: HabitMeasurement = .timer 
+    @State private var targetValue: Int = 30 
     @State private var selectedCategory: HabitCategory? = nil
 
-    // Данные для Streak
     @State private var streakType: StreakType = .daily
     @State private var streakWeekDays: Set<Int> = [0,1,2,3,4,5,6]
     @State private var streakMonthDays: Set<Int> = []
     @State private var streakInterval: Int = 2
-    
-    // Данные для Reminder
+
     @State private var isReminderEnabled: Bool = false
     @State private var reminderTime: ReminderTime = .min30
-
-
-
 
     var body: some View {
         ZStack {
@@ -98,12 +93,15 @@ struct AddHabitView: View {
                                     .foregroundStyle(.white)
                             }
 
-                            // Карандаш
                             ZStack {
                                 Circle()
                                     .fill(.white)
                                     .frame(width: 27, height: 27)
                                 Image("pencil")
+                                    .resizable()
+                                    .renderingMode(.template)
+                                    .foregroundStyle(Color.grayiconColor)
+                                    .frame(width: 13, height: 13)
                             }
                             .offset(x: 4, y: 4)
                         }
@@ -120,8 +118,7 @@ struct AddHabitView: View {
                         .tint(Color.tintGreenColor)
                         .padding(.horizontal, 24)
                         .padding(.bottom, 63)
-                        
-                    // See templates
+
                     Button {
                         isTitleFocused = false
                         withAnimation {
@@ -136,14 +133,13 @@ struct AddHabitView: View {
                     // MARK: Color picker row
                     ColorPickerRow(selectedColor: $selectedColor, presets: Color.habitColorPresets)
                         .padding(.horizontal, 24)
-                    
+
                     Spacer()
                 } else {
-                    // STEP 2: Details Flow
+
                     VStack(spacing: 0) {
                         Spacer().frame(height: 24)
-                        
-                        // Big Icon without pencil
+
                         ZStack {
                             Circle()
                                 .fill(
@@ -164,19 +160,19 @@ struct AddHabitView: View {
                                 .foregroundStyle(.white)
                         }
                         .padding(.bottom, 24)
-                        
-                        // Title and edit button
+
                         HStack(spacing: 12) {
                             Text(title)
                                 .font(.system(size: 24, weight: .bold))
                                 .foregroundColor(.primary)
-                            
+
                             Button {
                                 withAnimation { step = 1 }
                             } label: {
                                 Image("pencil")
-                                    .frame(width: 27, height: 27)
-                                    .background(Color.white)
+                                    .renderingMode(.template)
+                                    .foregroundStyle(Color.grayiconColor)
+                                    .frame(width: 30, height: 30)
                                     .overlay(
                                         Circle().stroke(Color.colorStrokeColor, lineWidth: 1)
                                     )
@@ -184,22 +180,21 @@ struct AddHabitView: View {
                             }
                         }
                         .padding(.bottom, 32)
-                        
-                        // Settings Pill list
+
                         VStack(spacing: 12) {
-                            // Measurement Row
+
                             HStack(spacing: 12) {
                                 Image(systemName: "ruler.fill")
                                     .font(.system(size: 18, weight: .bold))
                                     .foregroundColor(Color(UIColor.systemGray2))
                                     .frame(width: 24, height: 24)
-                                
+
                                 Text("Measurement")
                                     .font(.system(size: 16, weight: .bold))
                                     .foregroundColor(.black)
-                                
+
                                 Spacer()
-                                
+
                                 Menu {
                                     ForEach(HabitMeasurement.allCases) { measurement in
                                         Button {
@@ -218,7 +213,7 @@ struct AddHabitView: View {
                                         Text(selectedMeasurement.rawValue)
                                             .font(.system(size: 16))
                                             .foregroundColor(Color(UIColor.systemGray))
-                                        
+
                                         Image(systemName: "chevron.right")
                                             .font(.system(size: 14, weight: .semibold))
                                             .foregroundColor(Color(UIColor.systemGray3))
@@ -230,7 +225,7 @@ struct AddHabitView: View {
                             .frame(height: 56)
                             .background(Color.addViewSettingsRowColor)
                             .clipShape(Capsule())
-                            
+
                             Button {
                                 showTargetPicker = true
                             } label: {
@@ -243,7 +238,7 @@ struct AddHabitView: View {
                                 )
                             }
                             .buttonStyle(PlainButtonStyle())
-                            
+
                             Button {
                                 showStreakPicker = true
                             } label: {
@@ -259,8 +254,7 @@ struct AddHabitView: View {
                         }
                         .padding(.horizontal, 20)
                         .padding(.bottom, 24)
-                        
-                        // Box 2: Reminder
+
                         VStack(spacing: 16) {
                             HStack {
                                 Text("Set reminder")
@@ -272,20 +266,20 @@ struct AddHabitView: View {
                                     .tint(Color.tintGreenColor)
                             }
                             .padding(.horizontal, 24)
-                            
+
                             if isReminderEnabled {
                                 HStack(spacing: 12) {
                                     Image(systemName: "hourglass")
                                         .font(.system(size: 18, weight: .bold))
                                         .foregroundColor(Color(UIColor.systemGray2))
                                         .frame(width: 24, height: 24)
-                                    
+
                                     Text("Remind me")
                                         .font(.system(size: 16, weight: .bold))
                                         .foregroundColor(.black)
-                                    
+
                                     Spacer()
-                                    
+
                                     Menu {
                                         ForEach(ReminderTime.allCases) { time in
                                             Button {
@@ -300,7 +294,7 @@ struct AddHabitView: View {
                                             Text("\(reminderTime.rawValue) before")
                                                 .font(.system(size: 16))
                                                 .foregroundColor(Color(UIColor.systemGray))
-                                            
+
                                             Image(systemName: "chevron.right")
                                                 .font(.system(size: 14, weight: .semibold))
                                                 .foregroundColor(Color(UIColor.systemGray3))
@@ -316,11 +310,9 @@ struct AddHabitView: View {
                                 .padding(.horizontal, 24)
                             }
                         }
-                        
-                        
+
                         Spacer()
-                        
-                        // Continue Button
+
                         FullWidthButton(title: "Continue", style: .primary) {
                             saveHabit()
                         }
@@ -329,9 +321,8 @@ struct AddHabitView: View {
                     }
                 }
             }
-            .disabled(showIconSelector || showTargetPicker || showStreakPicker || showCategoryPicker) // Блокируем фон, если открыт попап
+            .disabled(showIconSelector || showTargetPicker || showStreakPicker || showCategoryPicker) 
 
-            // Собственный попап Icon Selector
             if showIconSelector {
                 OverlaySheet(isPresented: $showIconSelector) {
                     IconSelectorView(
@@ -342,8 +333,7 @@ struct AddHabitView: View {
                 }
                 .zIndex(1)
             }
-            
-            // Собственный попап Daily Target
+
             if showTargetPicker {
                 OverlaySheet(isPresented: $showTargetPicker) {
                     DailyTargetPickerView(
@@ -354,8 +344,7 @@ struct AddHabitView: View {
                 }
                 .zIndex(2)
             }
-            
-            // Собственный попап Streak
+
             if showStreakPicker {
                 OverlaySheet(isPresented: $showStreakPicker) {
                     StreakPickerView(
@@ -368,7 +357,7 @@ struct AddHabitView: View {
                 }
                 .zIndex(3)
             }
-            
+
             if showCategoryPicker {
                 OverlaySheet(isPresented: $showCategoryPicker) {
                     CategoryPickerView(
@@ -378,23 +367,21 @@ struct AddHabitView: View {
                 }
                 .zIndex(4)
             }
-            
-            // Templates Full View
+
             if showTemplates {
                 TemplatesView(
                     isPresented: $showTemplates,
                     onSelect: { template in
-                        // Применяем шаблон
+
                         self.title = template.title
                         self.selectedIcon = template.iconName
                         self.selectedColor = template.iconColor
                         self.selectedMeasurement = template.measurement
                         self.targetValue = template.targetValue
-                        
-                        // Переходим на шаг 2 и закрываем
+
                         withAnimation {
                             self.showTemplates = false
-                            // Даем чуть времени окну закрыться перед переходом на шаг 2
+
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                                 withAnimation {
                                     self.step = 2
@@ -421,15 +408,14 @@ struct AddHabitView: View {
                 streakWeekDays = habit.streakWeekDays
                 streakMonthDays = habit.streakMonthDays
                 streakInterval = habit.streakInterval
-                
-                // Map HabitType back to HabitMeasurement if possible
+
                 if habit.type == .timer { selectedMeasurement = .timer }
                 else if habit.type == .count { selectedMeasurement = .count }
                 else if habit.type == .volume { selectedMeasurement = .volume }
                 else if habit.type == .distance { selectedMeasurement = .distance }
                 else if habit.type == .steps { selectedMeasurement = .steps }
                 else if habit.type == .reps { selectedMeasurement = .repsSets }
-                
+
                 targetValue = Int(habit.goalValue)
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
@@ -438,9 +424,9 @@ struct AddHabitView: View {
         }
         .fullScreenCover(isPresented: $showLogScreen) {
             LogHabitView(isPresented: $showLogScreen, habitColor: selectedColor) {
-                // При вызове onComplete из LogHabitView, сохраняем и закрываем всё
+
                 let generatedSubtitle = "\(targetValue) \(selectedMeasurement == .timer ? "Mins" : selectedMeasurement.rawValue)"
-                
+
                 onSave(HabitModel(
                     id: editingHabit?.id ?? UUID(),
                     title: title,
@@ -448,7 +434,7 @@ struct AddHabitView: View {
                     iconName: selectedIcon,
                     iconColor: selectedColor,
                     isCompleted: editingHabit?.isCompleted ?? false,
-                    isScheduledToday: true, // Will be dynamically computed later
+                    isScheduledToday: true, 
                     type: selectedMeasurement.toHabitType,
                     goalValue: Double(targetValue),
                     streakType: streakType,
@@ -481,13 +467,9 @@ struct AddHabitView: View {
     }
 }
 
-
 // MARK: - Preview
 
 #Preview {
     AddHabitView(isPresented: .constant(true), onSave: { _ in })
 }
-
-
-
 

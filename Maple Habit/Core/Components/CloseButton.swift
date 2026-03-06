@@ -4,12 +4,12 @@ struct CloseButton: View {
     var size: CGFloat = 44
     var style: CloseButtonStyle = .shadow
     var action: () -> Void
-    
+
     enum CloseButtonStyle {
-        case shadow  // white bg with shadow (AddHabit, Templates)
-        case flat    // gray bg without shadow (HabitTracker)
+        case shadow
+        case flat
     }
-    
+
     var body: some View {
         Button(action: action) {
             Image(systemName: "xmark")
@@ -25,7 +25,6 @@ struct CloseButton: View {
     }
 }
 
-// Conditional modifier helper
 extension View {
     @ViewBuilder
     func `if`<Content: View>(_ condition: Bool, transform: (Self) -> Content) -> some View {

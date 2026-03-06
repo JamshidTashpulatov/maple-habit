@@ -7,19 +7,17 @@ struct AIChatView: View {
 
     @State private var inputText: String = ""
 
-    // Sidebar & Toast State
     @State private var isShowingSidebar: Bool = false
     @State private var toastMessage: String? = nil
     @State private var toastOpacity: Double = 0
 
-    // Keyboard Focus
     @FocusState private var isInputFocused: Bool
 
     var body: some View {
         ZStack(alignment: .leading) {
-            // Main Chat Content
+
             VStack(spacing: 0) {
-                // Top Bar
+
                 VStack(spacing: 0) {
                     DragIndicator()
                         .padding(.top, 16)
@@ -53,7 +51,6 @@ struct AIChatView: View {
                 }
                 .background(Color.white)
 
-                // Chat Area
                 ScrollViewReader { proxy in
                     ScrollView {
                         VStack(spacing: 24) {
@@ -92,7 +89,6 @@ struct AIChatView: View {
                     }
                 }
 
-                // Bottom Input
                 HStack(spacing: 12) {
                     TextField("Send a message", text: $inputText)
                         .font(.system(size: 15))
@@ -116,7 +112,6 @@ struct AIChatView: View {
             }
             .background(Color.white)
 
-            // Sidebar Overlay
             if isShowingSidebar {
                 Color.overlayColor
                     .ignoresSafeArea()
@@ -150,7 +145,6 @@ struct AIChatView: View {
                 .zIndex(11)
             }
 
-            // Toast Overlay
             if let toast = toastMessage {
                 VStack {
                     Spacer()
@@ -166,7 +160,6 @@ struct AIChatView: View {
                 .allowsHitTesting(false)
             }
 
-            // Error Toast
             if let errorMsg = viewModel.errorMessage {
                 VStack {
                     Spacer()
@@ -188,13 +181,13 @@ struct AIChatView: View {
         }
         .onAppear {
             Task {
-                // Load session list for sidebar
+
                 await viewModel.loadSessions()
-                // Auto-start a new session if no sessions exist yet
+
                 if viewModel.sessions.isEmpty {
                     await viewModel.startNewSession()
                 } else if viewModel.currentSessionId == nil {
-                    // Resume the most recent session
+
                     await viewModel.openSession(viewModel.sessions[0])
                 }
             }
@@ -277,18 +270,16 @@ struct AIMessageBubble: View {
         }
     }
 
-    /// Parses markdown (**bold**, ### headers) into styled SwiftUI Text
     private func parseMarkdown(_ input: String) -> Text {
-        // 1. Strip markdown header markers (###, ##, #) — just show the text as bold
+
         var cleaned = input
-        // Replace "### text" at the start of lines with just the text (will be caught by ** if present, or shown plain)
+
         cleaned = cleaned.replacingOccurrences(
             of: "(?m)^#{1,3}\\s+",
             with: "",
             options: .regularExpression
         )
 
-        // 2. Parse **bold** markers (supports content with newlines inside)
         let pattern = "\\*\\*([\\s\\S]+?)\\*\\*"
         guard let regex = try? NSRegularExpression(pattern: pattern) else {
             return Text(cleaned)
@@ -308,20 +299,17 @@ struct AIMessageBubble: View {
             let fullRange = match.range
             let contentRange = match.range(at: 1)
 
-            // Text before the bold marker
             if fullRange.location > currentIndex {
                 let beforeRange = NSRange(location: currentIndex, length: fullRange.location - currentIndex)
                 result = result + Text(nsString.substring(with: beforeRange))
             }
 
-            // Bold text
             let boldContent = nsString.substring(with: contentRange)
             result = result + Text(boldContent).bold()
 
             currentIndex = fullRange.location + fullRange.length
         }
 
-        // Remaining text after the last bold marker
         if currentIndex < nsString.length {
             let remaining = nsString.substring(from: currentIndex)
             result = result + Text(remaining)

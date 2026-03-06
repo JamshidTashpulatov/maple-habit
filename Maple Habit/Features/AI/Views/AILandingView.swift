@@ -3,7 +3,7 @@ import SwiftUI
 struct AILandingView: View {
     @Binding var isPresented: Bool
     var onGetStarted: (() -> Void)? = nil
-    
+
     var body: some View {
         ZStack(alignment: .bottom) {
             Color.overlayColor
@@ -13,25 +13,24 @@ struct AILandingView: View {
                         isPresented = false
                     }
                 }
-            
+
             VStack(spacing: 0) {
                 DragIndicator()
                     .padding(.top, 16)
                     .padding(.bottom, 36)
-                
-                // Use gradient placeholder if no exact image is found
+
                 Image("ai-landing-circle")
                     .padding(.bottom, 20)
-                
+
                 Image("ai-landing-text")
                     .padding(.bottom, 8)
-                
+
                 Text("Ask whatever lets help you build your\nhabits to its absolute best")
                     .font(.system(size: 13, weight: .regular))
                     .foregroundColor(Color.black.opacity(0.5))
                     .multilineTextAlignment(.center)
                     .padding(.bottom, 43)
-                
+
                 FullWidthButton(title: "Get Started", style: .primary) {
                     withAnimation {
                         isPresented = false

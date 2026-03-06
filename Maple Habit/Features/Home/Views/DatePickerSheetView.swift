@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Bottom sheet с месячным календарём и статистикой
 struct DatePickerSheetView: View {
     @Binding var isPresented: Bool
     @Binding var selectedDate: Date
@@ -13,7 +12,7 @@ struct DatePickerSheetView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Drag handle
+
             DragIndicator()
                 .padding(.top, 12)
                 .padding(.bottom, 15)
@@ -26,7 +25,6 @@ struct DatePickerSheetView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 35)
 
-            // Статистика
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .center, spacing: 5) {
                     Text("\(habitCount)")
@@ -50,7 +48,7 @@ struct DatePickerSheetView: View {
                         .font(.system(size: 62, weight: .bold))
                         .foregroundStyle(Color.selectedDateColor)
                         .kerning(-1.56)
-                    
+
                     VStack(alignment: .leading, spacing: 0) {
                         Text("streaks this")
                             .font(.system(size: 24, weight: .semibold))
@@ -65,7 +63,6 @@ struct DatePickerSheetView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 24)
 
-            // Месячная сетка
             MonthlyCalendarView(
                 displayMonth: $displayMonth,
                 selectedDate: selectedDate,

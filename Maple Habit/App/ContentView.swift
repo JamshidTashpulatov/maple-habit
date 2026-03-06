@@ -19,7 +19,6 @@ struct ContentView: View {
     var body: some View {
         ZStack(alignment: .top) {
 
-            // Фон на весь экран
             Image("background")
                 .resizable()
                 .ignoresSafeArea()
@@ -34,6 +33,7 @@ struct ContentView: View {
                     onCalendarTap: { isShowingDatePicker = true },
                     dayStatus: { viewModel.dayStatus(for: $0) }
                 )
+                .equatable()
 
                 HabitListView(
                     viewModel: viewModel,
@@ -46,6 +46,10 @@ struct ContentView: View {
                     },
                     onTrack: { habit in
                         habitToTrack = habit
+                    },
+                    onEdit: { habit in
+                        habitToEdit = habit
+                        isShowingAddHabit = true
                     }
                 )
                 .background(Color.white)
@@ -61,10 +65,8 @@ struct ContentView: View {
                 .offset(y: dragOffset)
             }
             .ignoresSafeArea(edges: .bottom)
-            .animation(.spring(response: 0.45, dampingFraction: 0.82), value: isExpanded)
-            .animation(.interactiveSpring(response: 0.3), value: dragOffset)
         }
-        // TabBar
+
         .overlay(alignment: .bottom) {
             TabBarView(
                 onAddHabit: {
@@ -145,8 +147,7 @@ struct ContentView: View {
                                 withAnimation { selectedHabitForDetail = nil }
                             }
                         }
-                    ),
-                    horizontalPadding: 0
+                    )
                 ) {
                     let streaks = viewModel.calculateStreaks(for: selectedHabit)
                     HabitDetailView(
@@ -164,6 +165,9 @@ struct ContentView: View {
                             isShowingAddHabit = true
                             withAnimation { selectedHabitForDetail = nil }
                         },
+                        onFail: {
+                            viewModel.failHabit(selectedHabit, on: viewModel.selectedDate)
+                        },
                         dayStatus: { viewModel.dayStatus(for: $0) },
                         isHabitCompleted: { date in viewModel.isHabitCompleted(selectedHabit, on: date) },
                         onToggle: { viewModel.toggle(selectedHabit) },
@@ -172,11 +176,11 @@ struct ContentView: View {
                         bestStreak: streaks.best,
                         totalLogs: viewModel.totalCompletedDays(for: selectedHabit)
                     )
-                    .padding(.bottom, UIApplication.shared.windows.first?.safeAreaInsets.bottom ?? 0)
+                    .padding(.bottom, (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.windows.first?.safeAreaInsets.bottom ?? 0)
                 }
                 .zIndex(100)
             }
-            
+
             if isShowingAILanding {
                 AILandingView(isPresented: $isShowingAILanding) {
                     hasSeenAILanding = true
@@ -186,9 +190,18 @@ struct ContentView: View {
             }
         }
         .fullScreenCover(item: $habitToTrack) { habit in
-            HabitTrackerView(habit: habit) {
-                viewModel.toggle(habit)
-            }
+            let progress = viewModel.partialProgress(for: habit, on: viewModel.selectedDate)
+            HabitTrackerView(
+                habit: habit,
+                initialProgress: progress,
+                onProgressUpdate: { newProgress in
+                    viewModel.savePartialProgress(habit, progress: newProgress)
+                },
+                onComplete: {
+                    viewModel.toggle(habit)
+                    viewModel.savePartialProgress(habit, progress: habit.goalValue)
+                }
+            )
         }
     }
 

@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// "Habits Stats" link button — used in Weekly/Monthly/YearlyStatView
 struct StatsLinkButton: View {
     var action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
             Text("Habits Stats")

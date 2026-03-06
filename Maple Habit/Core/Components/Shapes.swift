@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Simple horizontal dashed line shape
 struct Line: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
@@ -10,7 +9,6 @@ struct Line: Shape {
     }
 }
 
-/// Rounded polygon shape (e.g. pentagon for streak badge)
 struct RoundedPolygonShape: Shape {
     var sides: Int
     var cornerRadius: CGFloat
@@ -64,21 +62,20 @@ struct RoundedPolygonShape: Shape {
     }
 }
 
-/// Starburst (ray) shape for decorative backgrounds
 struct StarburstShape: Shape {
     var rays: Int
-    
+
     func path(in rect: CGRect) -> Path {
         var path = Path()
         let center = CGPoint(x: rect.midX, y: rect.midY)
         let maxRadius = max(rect.width, rect.height)
         let angleStep = .pi * 2.0 / Double(rays)
-        
+
         for i in 0..<rays {
             if i % 2 == 0 {
                 let startAngle = angleStep * Double(i)
                 let endAngle = angleStep * Double(i + 1)
-                
+
                 path.move(to: center)
                 path.addLine(to: CGPoint(
                     x: center.x + CGFloat(cos(startAngle)) * maxRadius,
@@ -95,7 +92,6 @@ struct StarburstShape: Shape {
     }
 }
 
-/// Wavy circle shape used in LogHabitView
 struct WaveCircleShape: Shape {
     var waves: Int = 24
     var waveHeight: CGFloat = 8
@@ -109,10 +105,10 @@ struct WaveCircleShape: Shape {
             let angle = Angle(degrees: Double(i))
             let waveOffset = waveHeight * sin(Double(waves) * angle.radians)
             let r = radius + waveOffset
-            
+
             let x = center.x + r * cos(angle.radians)
             let y = center.y + r * sin(angle.radians)
-            
+
             if i == 0 {
                 path.move(to: CGPoint(x: x, y: y))
             } else {

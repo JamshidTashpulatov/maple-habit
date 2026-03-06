@@ -3,10 +3,10 @@ import SwiftUI
 struct OverlaySheet<Content: View>: View {
     @Binding var isPresented: Bool
     var alignment: Alignment = .bottom
-    var cornerRadius: CGFloat = 32
+    var cornerRadius: CGFloat = 40
     var horizontalPadding: CGFloat = 20
     @ViewBuilder var content: () -> Content
-    
+
     var body: some View {
         ZStack(alignment: alignment == .bottom ? .bottom : .center) {
             Color.overlayColor
@@ -14,7 +14,7 @@ struct OverlaySheet<Content: View>: View {
                 .onTapGesture {
                     withAnimation { isPresented = false }
                 }
-            
+
             VStack(spacing: 0) {
                 content()
             }

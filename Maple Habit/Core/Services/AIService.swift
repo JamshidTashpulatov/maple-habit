@@ -17,7 +17,7 @@ struct ChatSessionResponse: Codable, Identifiable {
 
 struct BackendMessage: Codable {
     let id: String?
-    let role: String   // "user" | "assistant"
+    let role: String   
     let content: String
     let createdAt: String?
 
@@ -50,8 +50,6 @@ struct HistoryResponse: Codable {
 
 final class AIService {
 
-    // Change to your Mac's LAN IP when testing on a real device.
-    // Use localhost only in the Simulator.
     static let baseURL = "https://maple-habit-backend-production.up.railway.app/api/chat"
 
     // MARK: - Create Session

@@ -11,7 +11,6 @@ struct ColorPickerRow: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
-                // Gradient circle — открывает полноэкранный color picker
                 Button {
                     showColorPicker = true
                 } label: {
@@ -26,12 +25,10 @@ struct ColorPickerRow: View {
                 }
                 .buttonStyle(.plain)
 
-                // Разделитель
                 Rectangle()
                     .fill(Color(UIColor.systemGray4))
                     .frame(width: 1, height: 32)
 
-                // Presets
                 ForEach(presets, id: \.1) { color, _ in
                     let isSelected = selectedColor == color
                     ZStack {

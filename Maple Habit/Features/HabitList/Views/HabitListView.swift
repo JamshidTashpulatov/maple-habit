@@ -7,6 +7,7 @@ struct HabitListView: View {
     var onDragEnded: ((CGFloat, CGFloat) -> Void)?
     var onSelect: ((HabitModel) -> Void)?
     var onTrack: ((HabitModel) -> Void)?
+    var onEdit: ((HabitModel) -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -19,10 +20,11 @@ struct HabitListView: View {
                     let target = Calendar.current.startOfDay(for: viewModel.selectedDate)
                     let isPast = target < today
                     let isFuture = target > today
-                    
+
                     ForEach(viewModel.habits) { habit in
                         HabitRowView(
                             habit: habit,
+                            partialProgress: viewModel.partialProgress(for: habit, on: viewModel.selectedDate),
                             onToggle: { 
                                 if habit.type != .boolean && !habit.isCompleted {
                                     onTrack?(habit)
@@ -31,8 +33,10 @@ struct HabitListView: View {
                                 }
                             },
                             onSelect: { onSelect?(habit) },
+                            onEdit: { onEdit?(habit) },
                             isPastDate: isPast,
-                            isFutureDate: isFuture
+                            isFutureDate: isFuture,
+                            isFailed: viewModel.isHabitFailed(habit, on: viewModel.selectedDate)
                         )
                         dashedDivider
                     }

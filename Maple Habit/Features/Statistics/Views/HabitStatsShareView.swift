@@ -9,45 +9,43 @@ enum HabitStatsViewState {
 struct HabitStatsShareView: View {
     let habit: HabitModel
     let viewModel: HabitListViewModel
-    
+
     @Environment(\.dismiss) var dismiss
-    
+
     @State private var viewState: HabitStatsViewState = .main
     @State private var selectedColor: Color
     @State private var rayOriginY: CGFloat = 0
-    
+
     @State private var showingAlert = false
     @State private var alertMessage = ""
-    
+
     init(habit: HabitModel, viewModel: HabitListViewModel) {
         self.habit = habit
         self.viewModel = viewModel
         self._selectedColor = State(initialValue: habit.iconColor)
     }
-    
-    // Example computed stats
+
     var daysFinished: Int {
         viewModel.totalCompletedDays(for: habit)
     }
     var consistencyPercentage: Int {
-        viewModel.completionPercentage(for: habit) // approximate
+        viewModel.completionPercentage(for: habit) 
     }
     var longestStreak: Int {
-        daysFinished // placeholder since no streak logic exists yet
+        daysFinished 
     }
     var bestMonthDays: Int {
-        // Just placeholder for now
+
         daysFinished
     }
-    
+
     var body: some View {
         ZStack {
-            // Background
+
             if viewState == .main {
                 LinearGradient(colors: [selectedColor.opacity(0.8), selectedColor, selectedColor], startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea()
-                
-                // Full-screen rays — centered on the number
+
                 GeometryReader { geo in
                     let size = max(geo.size.width, geo.size.height) * 2.8
                     let cy = rayOriginY > 0 ? rayOriginY : geo.size.height * 0.32
@@ -60,25 +58,22 @@ struct HabitStatsShareView: View {
             } else {
                 Color.white.ignoresSafeArea()
             }
-            
+
             VStack(spacing: 0) {
-                // Top nav for customize/share
+
                 if viewState != .main {
                     topNavigationBar
                 }
-                
+
                 Spacer()
-                
-                // The Main Card Content
+
                 mainCard
                     .scaleEffect(viewState == .main ? 1.0 : 0.8)
                     .animation(.spring(response: 0.4, dampingFraction: 0.8), value: viewState)
-                
-                
-                // Bottom Controls
+
                 bottomControls
             }
-            
+
             if viewState == .main {
                 VStack {
                     HStack {
@@ -104,9 +99,9 @@ struct HabitStatsShareView: View {
             Alert(title: Text("Success"), message: Text(alertMessage), dismissButton: .default(Text("OK")))
         }
     }
-    
+
     // MARK: - Subviews
-    
+
     private var topNavigationBar: some View {
         HStack {
             Button(action: {
@@ -119,19 +114,19 @@ struct HabitStatsShareView: View {
                     .background(Color.xmarkBgColor)
                     .clipShape(Circle())
             }
-            
+
             Spacer()
-            
+
             Text(viewState == .customize ? "Customize color" : "Share")
                 .font(.system(size: 20, weight: .bold))
                 .foregroundColor(.black)
-            
+
             Spacer()
-            
+
             Button(action: {
-                viewState = .main // or save color
+                viewState = .main 
             }) {
-                Image("checkmark")
+                Image("checkmark-custom")
                     .renderingMode(.template)
                     .foregroundColor(.white)
                     .padding(12)
@@ -140,19 +135,17 @@ struct HabitStatsShareView: View {
             }
         }
         .padding(.horizontal, 24)
-        .padding(.top, 16)
+        .padding(.top, ((UIApplication.shared.connectedScenes.first as? UIWindowScene)?.windows.first?.safeAreaInsets.top ?? 44))
         .transition(.opacity.combined(with: .move(edge: .top)))
     }
-    
-    // The main green component that scales down
+
     private var mainCard: some View {
         ZStack {
-            // Card background (used when scaled down, to cut off rays)
+
             if viewState != .main {
                 LinearGradient(colors: [selectedColor.opacity(0.8), selectedColor, selectedColor], startPoint: .top, endPoint: .bottom)
                     .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
-                
-                // Rays inside card (mini mode)
+
                 GeometryReader { geo in
                     let size = max(geo.size.width, geo.size.height) * 2.5
                     let centerY = geo.size.height * 0.36
@@ -163,16 +156,15 @@ struct HabitStatsShareView: View {
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
             }
-            
+
             VStack {
                 Spacer()
-                
-                // Title Area
+
                 VStack(spacing: 0) {
                     Text("Building habit for")
                         .font(.system(size: 16, weight: .black))
                         .foregroundColor(.white)
-                    
+
                     Text3D(text: "\(daysFinished)", color: selectedColor, depth: 8)
                         .padding(.vertical, 0)
                         .background(
@@ -187,16 +179,15 @@ struct HabitStatsShareView: View {
                                     }
                             }
                         )
-                    
+
                     Text("Days")
                         .font(.system(size: 24, weight: .black))
                         .foregroundColor(.white)
                         .offset(y: -12)
                 }
-                
+
                 Spacer()
-                
-                // Stats glassmorphic cards
+
                 statsCards
             }
         }
@@ -205,11 +196,11 @@ struct HabitStatsShareView: View {
             RoundedRectangle(cornerRadius: viewState == .main ? 0 : 40, style: .continuous)
         )
     }
-    
+
     private var statsCards: some View {
         VStack(spacing: 12) {
             consistencyCard
-            
+
             HStack(spacing: 12) {
                 longestStreakCard
                 bestMonthCard
@@ -228,7 +219,7 @@ struct HabitStatsShareView: View {
             }
         )
     }
-    
+
     private var consistencyCard: some View {
         GlassStatCard(bgColor: selectedColor) {
             VStack(alignment: .leading, spacing: 12) {
@@ -238,12 +229,12 @@ struct HabitStatsShareView: View {
                         .frame(width: 18, height: 18)
                     Text("Consistency strength")
                     Spacer()
-                    Text("Weak") // Or derived from percentage
+                    Text("Weak") 
                         .font(.system(size: 12, weight: .black))
                 }
                 .font(.system(size: 12, weight: .bold))
                 .foregroundColor(.white)
-                
+
                 HStack(alignment: .lastTextBaseline, spacing: 2) {
                     Text("\(consistencyPercentage)")
                         .font(.system(size: 27, weight: .black))
@@ -251,13 +242,12 @@ struct HabitStatsShareView: View {
                         .font(.system(size: 10.5, weight: .black))
                 }
                 .foregroundColor(.white)
-                
-                // Sleek progress bar
+
                 consistencyProgressBar
             }
         }
     }
-    
+
     private var consistencyProgressBar: some View {
         let totalSegments = 14
         let filledCount = Int(CGFloat(max(0, min(100, consistencyPercentage))) / 100.0 * CGFloat(totalSegments))
@@ -265,7 +255,7 @@ struct HabitStatsShareView: View {
         return HStack(spacing: 4) {
             ForEach(0..<totalSegments, id: \.self) { index in
                 if index < filledCount {
-                    // First half: ramp from 0.08 → 1.0; second half: fully solid
+
                     let opacity: CGFloat = index < halfFilled
                         ? (halfFilled > 0 ? 0.08 + (CGFloat(index) / CGFloat(halfFilled)) * 0.92 : 1.0)
                         : 1.0
@@ -280,7 +270,7 @@ struct HabitStatsShareView: View {
             }
         }
     }
-    
+
     private var longestStreakCard: some View {
         GlassStatCard(bgColor: selectedColor) {
             HStack(spacing: 6) {
@@ -292,13 +282,13 @@ struct HabitStatsShareView: View {
                     .minimumScaleFactor(0.8)
             }
             .foregroundColor(.white)
-            
+
             Text("\(longestStreak)")
                 .font(.system(size: 27, weight: .black))
                 .foregroundColor(.white)
         }
     }
-    
+
     private var bestMonthCard: some View {
         GlassStatCard(bgColor: selectedColor) {
             HStack(spacing: 6) {
@@ -310,13 +300,13 @@ struct HabitStatsShareView: View {
                     .minimumScaleFactor(0.8)
             }
             .foregroundStyle(.white)
-            
+
             Text("\(bestMonthDays)")
                 .font(.system(size: 27, weight: .black))
                 .foregroundColor(.white)
         }
     }
-    
+
     @ViewBuilder
     private var bottomControls: some View {
         if viewState == .main {
@@ -327,8 +317,7 @@ struct HabitStatsShareView: View {
             shareBottomControls
         }
     }
-    
-    // Bottom Controls Components
+
     private var mainBottomControls: some View {
         VStack(spacing: 0) {
             HStack(spacing: 16) {
@@ -349,7 +338,7 @@ struct HabitStatsShareView: View {
                     .background(Color.white)
                     .clipShape(Capsule())
                 }
-                
+
                 Button(action: {
                     viewState = .customize
                 }) {
@@ -377,14 +366,14 @@ struct HabitStatsShareView: View {
         )
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
-    
+
     private var customizeBottomControls: some View {
         ColorPickerRow(selectedColor: $selectedColor, presets: Color.habitColorPresets)
             .padding(.horizontal, 24)
             .padding(.bottom, 24)
             .transition(.move(edge: .bottom).combined(with: .opacity))
     }
-    
+
     private let shareOptions: [(String, String, Color)] = [
         ("Download", "download", .green),
         ("Copy Link", "copylink", .gray),
@@ -393,7 +382,7 @@ struct HabitStatsShareView: View {
         ("Telegram", "telegram", .blue),
         ("Whatsapp", "whatsapp", .green)
     ]
-    
+
     private var shareBottomControls: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 24) {
@@ -419,11 +408,11 @@ struct HabitStatsShareView: View {
         .padding(.bottom, 16)
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
-    
+
     @MainActor
     private func handleShareOption(_ optionName: String) {
         guard let image = renderImage() else { return }
-        
+
         switch optionName {
         case "Download":
             UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
@@ -440,18 +429,18 @@ struct HabitStatsShareView: View {
         case "Telegram":
             shareToTelegram(image: image)
         default:
-            // Tiktok, Telegram, etc. where direct image share via URL scheme is not fully supported
+
             presentShareSheet(items: [image, "Check out my habit stats!"])
         }
     }
 
     private func shareToInstagram(image: ImageType) {
-        // NOTE: Instagram Stories URL scheme is specific and often requires the image in the pasteboard
+
         guard let url = URL(string: "instagram-stories://share?source_application=maplehabit") else {
             presentShareSheet(items: [image])
             return
         }
-        
+
         if UIApplication.shared.canOpenURL(url) {
             guard let imageData = image.pngData() else { return }
             let pasteboardItems: [String: Any] = [
@@ -459,23 +448,19 @@ struct HabitStatsShareView: View {
                 "com.instagram.sharedSticker.backgroundTopColor": selectedColor.toHex() ?? "#FFFFFF",
                 "com.instagram.sharedSticker.backgroundBottomColor": selectedColor.toHex() ?? "#FFFFFF"
             ]
-            
+
             UIPasteboard.general.setItems([pasteboardItems], options: [.expirationDate: Date().addingTimeInterval(60 * 5)])
             UIApplication.shared.open(url, options: [:], completionHandler: nil)
         } else {
-            // Fallback to standard share sheet if Instagram is not installed
+
             presentShareSheet(items: [image])
         }
     }
-    
+
     private func shareToWhatsApp(image: ImageType) {
-        // For WhatsApp, we can technically only pass text via URL scheme: whatsapp://send?text=...
-        // To pass an image, we either use UIDocumentInteractionController or standard Activity ViewController.
-        // The most robust way to jump to WhatsApp with an image natively in SwiftUI is Activity ViewController with excluded types,
-        // or by saving to a temp file and using UIDocumentInteractionController.
-        // Let's copy the image to clipboard to make it easy for them to paste, then open WhatsApp.
+
         UIPasteboard.general.image = image
-        
+
         if let url = URL(string: "whatsapp://send?text=Check%20out%20my%20habit%20stats!(Image%20copied%20to%20clipboard)"),
            UIApplication.shared.canOpenURL(url) {
             UIApplication.shared.open(url)
@@ -483,7 +468,7 @@ struct HabitStatsShareView: View {
             presentShareSheet(items: [image])
         }
     }
-    
+
     private func shareToTelegram(image: ImageType) {
         UIPasteboard.general.image = image
         if let url = URL(string: "tg://msg?text=Check%20out%20my%20habit%20stats!(Image%20copied%20to%20clipboard)"),
@@ -493,18 +478,18 @@ struct HabitStatsShareView: View {
             presentShareSheet(items: [image])
         }
     }
-    
+
     typealias ImageType = UIImage
 
     private func presentShareSheet(items: [Any]) {
         guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
               let rootVC = windowScene.windows.first?.rootViewController else { return }
-        
+
         var controller = rootVC
         while let presented = controller.presentedViewController {
             controller = presented
         }
-        
+
         let activityVC = UIActivityViewController(activityItems: items, applicationActivities: nil)
         if let popover = activityVC.popoverPresentationController {
             popover.sourceView = controller.view
@@ -518,7 +503,7 @@ struct HabitStatsShareView: View {
         ZStack {
             LinearGradient(colors: [selectedColor.opacity(0.8), selectedColor, selectedColor], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
-            
+
             GeometryReader { geo in
                 let size = max(geo.size.width, geo.size.height) * 2.8
                 let cy = geo.size.height * 0.32
@@ -528,26 +513,26 @@ struct HabitStatsShareView: View {
                     .position(x: geo.size.width / 2, y: cy)
             }
             .ignoresSafeArea()
-            
+
             VStack {
                 Spacer()
-                
+
                 VStack(spacing: 0) {
                     Text("Building habit for")
                         .font(.system(size: 16, weight: .black))
                         .foregroundColor(.white)
-                    
+
                     Text3D(text: "\(daysFinished)", color: selectedColor, depth: 8)
                         .padding(.vertical, 0)
-                    
+
                     Text("Days")
                         .font(.system(size: 24, weight: .black))
                         .foregroundColor(.white)
                         .offset(y: -12)
                 }
-                
+
                 Spacer()
-                
+
                 statsCards
             }
         }

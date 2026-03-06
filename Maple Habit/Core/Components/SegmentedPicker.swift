@@ -4,7 +4,7 @@ struct SegmentedPicker<T: Hashable>: View {
     let options: [T]
     @Binding var selected: T
     var label: (T) -> String
-    
+
     var body: some View {
         HStack(spacing: 0) {
             ForEach(options, id: \.self) { option in

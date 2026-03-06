@@ -1,20 +1,20 @@
 import SwiftUI
 
-/// Reusable navigation header with title and prev/next buttons
 struct StatNavigationHeader: View {
     let title: String
     var onPrev: () -> Void
     var onNext: () -> Void
-    
+
     var body: some View {
         HStack {
-            Text(title)
-                .font(.system(size: 16, weight: .bold))
-            Spacer()
-            HStack(spacing: 6) {
+            HStack {
                 Button(action: onPrev) {
                     Image("stats-chevronleft")
                 }
+                Spacer()
+                Text(title)
+                    .font(.system(size: 14, weight: .semibold))
+                Spacer()
                 Button(action: onNext) {
                     Image("stats-chevronright")
                 }
@@ -23,4 +23,8 @@ struct StatNavigationHeader: View {
             .padding(.vertical, 4)
         }
     }
+}
+
+#Preview {
+    StatNavigationHeader(title: "hello", onPrev: {}, onNext: {})
 }

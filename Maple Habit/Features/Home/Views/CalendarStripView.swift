@@ -1,12 +1,10 @@
 import SwiftUI
 
-/// Горизонтально скроллируемая полоска дней — «бесконечный» скролл
 struct CalendarStripView: View {
     let selectedDate: Date
     let onDateTap: (Date) -> Void
     var dayStatus: ((Date) -> DayStatus)? = nil
 
-    // 20 лет: -3650 … +3650 дней. LazyHStack рендерит только видимые ячейки.
     private static let startOffset = -3650
     private static let endOffset   =  3650
 
@@ -46,16 +44,16 @@ struct CalendarStripView: View {
         let day = Calendar.current.startOfDay(for: date)
 
         if day == today {
-            // Сегодня — показываем текущий прогресс
+
             if let status = dayStatus?(date) {
                 return mapStatus(status, isToday: true)
             }
             return .today
         } else if day > today {
-            // Будущее — пустой кружок
+
             return .empty
         } else {
-            // Прошлое — берём данные из ViewModel
+
             let status = dayStatus?(date) ?? .none
             return mapStatus(status, isToday: false)
         }
@@ -63,9 +61,9 @@ struct CalendarStripView: View {
 
     private func mapStatus(_ status: DayStatus, isToday: Bool) -> CalendarDayView.CompletionIndicator {
         switch status {
-        case .completed: return .completed  // зелёный с галочкой
-        case .partial:   return .skipped    // жёлтый пунктир с галочкой
-        case .missed:    return .empty      // пустой кружок
+        case .completed: return .completed  
+        case .partial:   return .skipped    
+        case .missed:    return .empty      
         case .none:      return isToday ? .today : .empty
         }
     }

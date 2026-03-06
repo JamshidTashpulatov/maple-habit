@@ -8,7 +8,7 @@ enum ReminderTime: String, CaseIterable, Identifiable {
     case hour1 = "1 Hour"
     case day1 = "1 Day"
     case min20 = "20 Mins"
-    
+
     var id: String { self.rawValue }
 }
 
@@ -20,12 +20,12 @@ enum HabitMeasurement: String, CaseIterable, Identifiable {
     case distance = "Distance"
     case steps = "Steps"
     case repsSets = "Reps / Sets"
-    
+
     var id: String { self.rawValue }
-    
+
     var image: Image {
         switch self {
-        case .timer: return Image("timer") // Используйте свои названия ассетов
+        case .timer: return Image("timer") 
         case .count: return Image("count")
         case .volume: return Image("volume")
         case .distance: return Image("distance")
@@ -33,7 +33,7 @@ enum HabitMeasurement: String, CaseIterable, Identifiable {
         case .repsSets: return Image("reps")
         }
     }
-    
+
     var toHabitType: HabitType {
         switch self {
         case .timer: return .timer
@@ -57,9 +57,9 @@ enum HabitCategory: String, CaseIterable, Identifiable {
     case home = "Home"
     case family = "Family & Relationships"
     case finance = "Finance"
-    
+
     var id: String { self.rawValue }
-    
+
     var iconName: String {
         switch self {
         case .health: return "category_health"

@@ -4,37 +4,35 @@ struct HabitDetailView: View {
     let habit: HabitModel
     @Binding var isPresented: Bool
     var onEdit: (() -> Void)? = nil
+    var onFail: (() -> Void)? = nil
     var dayStatus: ((Date) -> DayStatus)? = nil
     var isHabitCompleted: ((Date) -> Bool)? = nil
     var onToggle: (() -> Void)? = nil
     var onTrack: (() -> Void)? = nil
 
     @State private var showCalendarSheet = false
-    
+
     let currentStreak: Int
     let bestStreak: Int
     let totalLogs: Int
-    
-    // Вычисляем последние 7 дней (включая сегодня)
+
     private var last7Days: [Date] {
         let today = Calendar.current.startOfDay(for: Date())
         return (0..<7).reversed().compactMap { offset in
             Calendar.current.date(byAdding: .day, value: -offset, to: today)
         }
     }
-    
+
     var body: some View {
         VStack(spacing: 0) {
-            // Псевдо-Drag indicator не нужен для попапа по центру
-            
-            // Заголовок и кнопка Edit
+
             HStack {
                 Text(habit.title)
                     .font(.system(size: 20, weight: .bold))
                     .foregroundColor(.black)
-                
+
                 Spacer()
-                
+
                 Button {
                     onEdit?()
                 } label: {
@@ -53,20 +51,18 @@ struct HabitDetailView: View {
             .padding(.top, 24)
             .padding(.horizontal, 24)
             .padding(.bottom, 16)
-            
+
             StreakBadge(streakCount: currentStreak)
             .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
             .zIndex(1)
-            
-            // Серый блок с неделей
+
             VStack(spacing: 0) {
                 Text("Habit Streak")
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(.black)
                     .padding(.top, 70)
                     .padding(.bottom, 22)
-                
-                // Неделя кругляшков
+
                 HStack(spacing: 12) {
                     ForEach(last7Days, id: \.self) { date in
                         let dayNum = Calendar.current.component(.day, from: date)
@@ -74,13 +70,13 @@ struct HabitDetailView: View {
                         let isFuture = date > Calendar.current.startOfDay(for: Date())
                         let isBeforeCreation = date < Calendar.current.startOfDay(for: habit.createdAt)
                         let isMissed = !isDone && !isFuture && !isBeforeCreation
-                        
+
                         VStack(spacing: 8) {
                             ZStack {
                                 Circle()
                                     .fill(isDone ? Color.habitDoneColor : Color.grayCircleColor)
                                     .frame(width: 32, height: 32)
-                                
+
                                 if isDone {
                                     Image("todayCircle")
                                         .resizable()
@@ -93,7 +89,7 @@ struct HabitDetailView: View {
                                         .foregroundStyle(Color.grayxmarkColor)
                                 }
                             }
-                            
+
                             Text("\(dayNum)")
                                 .font(.system(size: 14, weight: .bold))
                                 .foregroundColor(Color.grayColor)
@@ -102,14 +98,14 @@ struct HabitDetailView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 12)
-                
+
                 Line()
                     .stroke(style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
                     .frame(height: 1)
                     .foregroundColor(Color.grayDeviderColor)
                     .padding(.horizontal, 20)
                     .padding(.bottom, 16)
-                
+
                 Button {
                     showCalendarSheet = true
                 } label: {
@@ -124,8 +120,7 @@ struct HabitDetailView: View {
             .padding(.horizontal, 24)
             .padding(.top, -65)
             .padding(.bottom, 32)
-            
-            // Статистика (Best, Ongoing, Total)
+
             HStack {
                 Spacer()
                 StatItemView(value: bestStreak, title: "Best", iconLeft: "detail-laurel-left", iconRight: "detail-laurel-right")
@@ -136,8 +131,7 @@ struct HabitDetailView: View {
                 Spacer()
             }
             .padding(.bottom, 40)
-            
-            // Buttons
+
             HStack(spacing: 16) {
                 Button {
                     isPresented = false
@@ -158,8 +152,9 @@ struct HabitDetailView: View {
                         .background(Color.primaryButtonColor)
                         .cornerRadius(28)
                 }
-                
+
                 Button {
+                    onFail?()
                     isPresented = false
                 } label: {
                     Text("Fail")
@@ -185,7 +180,7 @@ struct HabitDetailView: View {
                     let today = Calendar.current.startOfDay(for: Date())
                     let target = Calendar.current.startOfDay(for: date)
                     let created = Calendar.current.startOfDay(for: habit.createdAt)
-                    
+
                     if target > today { return .none }
                     if target < created { return .none }
                     return .missed

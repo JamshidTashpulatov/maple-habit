@@ -26,7 +26,7 @@ struct IconSelectorView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Header
+
             ZStack {
                 Text("Select icon")
                     .font(.system(size: 16, weight: .semibold))
@@ -51,7 +51,7 @@ struct IconSelectorView: View {
                             .background(Color.checkmarkBgColor)
                             .cornerRadius(100)
                             .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
-                        
+
                     }
                 }
             }
@@ -59,7 +59,6 @@ struct IconSelectorView: View {
             .padding(.top, 20)
             .padding(.bottom, 20)
 
-            // Selected icon preview
             Circle()
                 .fill(
                     LinearGradient(
@@ -80,7 +79,6 @@ struct IconSelectorView: View {
                 }
                 .padding(.bottom, 31)
 
-            // Icon grid
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 16) {
                     ForEach(icons.indices, id: \.self) { row in
@@ -109,17 +107,22 @@ struct IconSelectorView: View {
                     }
                 }
                 .padding(.horizontal, 14)
-                .padding(.bottom, 16)
+                .padding(.vertical, 8)
             }
+            .frame(maxHeight: 340)
 
-            // Color picker row
             ColorPickerRow(selectedColor: $selectedColor, presets: colorPresets.map { ($0, String(describing: $0)) })
                 .padding(.horizontal, 24)
-                .padding(.bottom, 24)
+                .padding(.vertical, 24)
         }
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
         .padding(.horizontal, 20)
-        .padding(.vertical, 40)
+        .padding(.vertical, 20)
     }
+}
+
+#Preview {
+    IconSelectorView(selectedIcon: .constant("icon-moon"), selectedColor: .constant(.black), isPresented: .constant(true))
+        .background(.black)
 }

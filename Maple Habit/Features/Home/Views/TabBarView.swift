@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Нижняя панель таббара: статистика, настройки, AI и кнопка "+"
 struct TabBarView: View {
     var onAddHabit: (() -> Void)? = nil
     var onStatsTap: (() -> Void)? = nil
@@ -9,7 +8,7 @@ struct TabBarView: View {
 
     var body: some View {
         HStack(alignment: .center) {
-            // Левая группа иконок
+
             HStack(spacing: 18) {
                 tabButton(icon: "chart", label: "Stats") { onStatsTap?() }
                 tabButton(icon: "settings", label: "Settings") { onSettingsTap?() }
@@ -22,7 +21,6 @@ struct TabBarView: View {
 
             Spacer()
 
-            // Кнопка "+"
             Button {
                 onAddHabit?()
             } label: {

@@ -15,7 +15,6 @@ final class AIChatViewModel: ObservableObject {
 
     private(set) var currentSessionId: String? = nil
 
-    /// User identifier — stored in UserDefaults so it persists between launches.
     let userId: String = {
         let key = "maple_habit_user_id"
         if let existing = UserDefaults.standard.string(forKey: key) {
@@ -28,7 +27,6 @@ final class AIChatViewModel: ObservableObject {
 
     // MARK: - Session Management
 
-    /// Loads all previous sessions for the sidebar.
     func loadSessions() async {
         do {
             sessions = try await AIService.listSessions(userId: userId)
@@ -37,20 +35,18 @@ final class AIChatViewModel: ObservableObject {
         }
     }
 
-    /// Creates a fresh session and clears the message list.
     func startNewSession() async {
         do {
             let session = try await AIService.createSession(userId: userId)
             currentSessionId = session.id
             messages = []
-            // Prepend to sidebar list
+
             sessions.insert(session, at: 0)
         } catch {
             errorMessage = "Couldn't create a new chat"
         }
     }
 
-    /// Opens an existing session and loads its history.
     func openSession(_ session: ChatSessionResponse) async {
         currentSessionId = session.id
         messages = []
@@ -68,7 +64,6 @@ final class AIChatViewModel: ObservableObject {
         }
     }
 
-    /// Deletes a session from both the backend and the local list.
     func deleteSession(_ session: ChatSessionResponse) async {
         do {
             try await AIService.deleteSession(sessionId: session.id)
@@ -88,17 +83,14 @@ final class AIChatViewModel: ObservableObject {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
 
-        // Ensure we have an active session
         if currentSessionId == nil {
             await startNewSession()
             guard currentSessionId != nil else { return }
         }
 
-        // Optimistically append user message to UI
         let userMsg = ChatMessage(text: trimmed, isUser: true)
         messages.append(userMsg)
 
-        // Show typing indicator
         let typingId = UUID()
         let typingMsg = ChatMessage(id: typingId, text: "", isUser: false, isTypingInfo: true)
         messages.append(typingMsg)
@@ -113,12 +105,10 @@ final class AIChatViewModel: ObservableObject {
                 message: trimmed
             )
 
-            // Remove typing indicator and append real AI response
             messages.removeAll { $0.id == typingId }
             let aiMsg = ChatMessage(text: response.aiMessage.content, isUser: false)
             messages.append(aiMsg)
 
-            // Update session title in sidebar if it was auto-derived
             if let idx = sessions.firstIndex(where: { $0.id == currentSessionId }) {
                 let old = sessions[idx]
                 let updated = ChatSessionResponse(
