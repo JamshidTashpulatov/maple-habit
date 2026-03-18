@@ -248,22 +248,6 @@ final class HabitListViewModel: ObservableObject {
 extension HabitListViewModel {
     static let sample = HabitListViewModel(habits: [
         HabitModel(
-            title: "Read Book",
-            subtitle: "30 Mins",
-            iconName: "book",
-            iconColor: .blue,
-            type: .timer,
-            goalValue: 30
-        ),
-        HabitModel(
-            title: "Drink Water",
-            subtitle: "3 Glasses",
-            iconName: "drop",
-            iconColor: .cyan,
-            type: .count,
-            goalValue: 3
-        ),
-        HabitModel(
             title: "Go to bed",
             subtitle: "Get 8hrs of sleep",
             iconName: "icon-moon",

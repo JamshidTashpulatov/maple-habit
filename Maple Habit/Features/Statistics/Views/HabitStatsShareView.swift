@@ -35,8 +35,17 @@ struct HabitStatsShareView: View {
         daysFinished 
     }
     var bestMonthDays: Int {
-
         daysFinished
+    }
+
+    private var consistencyStrengthLabel: String {
+        switch consistencyPercentage {
+        case 0...20: return "Weak"
+        case 21...50: return "Moderate"
+        case 51...80: return "Strong"
+        case 81...100: return "Elite"
+        default: return "Weak"
+        }
     }
 
     var body: some View {
@@ -229,7 +238,7 @@ struct HabitStatsShareView: View {
                         .frame(width: 18, height: 18)
                     Text("Consistency strength")
                     Spacer()
-                    Text("Weak") 
+                    Text(consistencyStrengthLabel) 
                         .font(.system(size: 12, weight: .black))
                 }
                 .font(.system(size: 12, weight: .bold))

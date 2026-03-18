@@ -175,6 +175,7 @@ struct HabitRowView: View {
                             .font(.system(size: 12, weight: .bold))
                             .foregroundStyle(Color(UIColor.systemGray3))
                     } else if partialProgress > 0 && habit.type != .boolean {
+                    ZStack {
                         Circle()
                             .stroke(
                                 style: StrokeStyle(
@@ -186,6 +187,7 @@ struct HabitRowView: View {
                             .frame(width: 24, height: 24)
 
                         Image("tick_orange")
+                    }
                     }
                 }
             }
@@ -239,5 +241,22 @@ struct HabitRowView: View {
 
 // MARK: - Preview
 
-// MARK: - Preview
-
+#Preview {
+    HabitRowView(
+        habit: HabitModel(
+            title: "Read Book",
+            subtitle: "30 Mins",
+            iconName: "moon",
+            iconColor: .blue,
+            type: .timer,
+            goalValue: 30
+        ),
+        partialProgress: 15,
+        onToggle: {},
+        onSelect: {},
+        onEdit: {},
+        isPastDate: false,
+        isFutureDate: false,
+        isFailed: false
+    )
+}
