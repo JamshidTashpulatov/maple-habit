@@ -53,7 +53,7 @@ struct HabitRowView: View {
             .gesture(swipeGesture)
         }
         .contentShape(Rectangle())
-        .opacity((isPastDate || isFutureDate) ? 0.6 : (habit.isScheduledToday ? 1 : 0.4))
+        .opacity((isPastDate || isFutureDate) ? 0.6 : 1)
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: swipeOffset)
     }
 

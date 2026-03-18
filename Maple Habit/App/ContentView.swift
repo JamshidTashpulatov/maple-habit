@@ -50,6 +50,10 @@ struct ContentView: View {
                     onEdit: { habit in
                         habitToEdit = habit
                         isShowingAddHabit = true
+                    },
+                    onAddHabit: {
+                        habitToEdit = nil
+                        isShowingAddHabit = true
                     }
                 )
                 .background(Color.white)

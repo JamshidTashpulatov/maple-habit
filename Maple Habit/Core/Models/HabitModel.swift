@@ -39,6 +39,9 @@ struct HabitModel: Identifiable, Codable {
     var streakWeekDays: Set<Int> = [0,1,2,3,4,5,6]   
     var streakMonthDays: Set<Int> = []
     var streakInterval: Int = 2
+    
+    var hasReminder: Bool = false
+    var reminderTimeRaw: String? = nil
     init(
         id: UUID = UUID(),
         title: String,
@@ -53,7 +56,9 @@ struct HabitModel: Identifiable, Codable {
         streakType: StreakType = .daily,
         streakWeekDays: Set<Int> = [0,1,2,3,4,5,6],
         streakMonthDays: Set<Int> = [],
-        streakInterval: Int = 2
+        streakInterval: Int = 2,
+        hasReminder: Bool = false,
+        reminderTimeRaw: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -71,6 +76,8 @@ struct HabitModel: Identifiable, Codable {
         self.streakWeekDays = streakWeekDays
         self.streakMonthDays = streakMonthDays
         self.streakInterval = streakInterval
+        self.hasReminder = hasReminder
+        self.reminderTimeRaw = reminderTimeRaw
     }
 
     // MARK: - Codable Conformance
@@ -79,6 +86,7 @@ struct HabitModel: Identifiable, Codable {
         case id, title, subtitle, iconName, iconColorHex, isCompleted, isScheduledToday, createdAt
         case type, goalValue
         case streakType, streakWeekDays, streakMonthDays, streakInterval
+        case hasReminder, reminderTimeRaw
     }
 
     init(from decoder: Decoder) throws {
@@ -100,6 +108,8 @@ struct HabitModel: Identifiable, Codable {
         self.streakWeekDays = try container.decode(Set<Int>.self, forKey: .streakWeekDays)
         self.streakMonthDays = try container.decode(Set<Int>.self, forKey: .streakMonthDays)
         self.streakInterval = try container.decode(Int.self, forKey: .streakInterval)
+        self.hasReminder = try container.decodeIfPresent(Bool.self, forKey: .hasReminder) ?? false
+        self.reminderTimeRaw = try container.decodeIfPresent(String.self, forKey: .reminderTimeRaw)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -120,5 +130,9 @@ struct HabitModel: Identifiable, Codable {
         try container.encode(streakWeekDays, forKey: .streakWeekDays)
         try container.encode(streakMonthDays, forKey: .streakMonthDays)
         try container.encode(streakInterval, forKey: .streakInterval)
+        try container.encode(hasReminder, forKey: .hasReminder)
+        if let rt = reminderTimeRaw {
+            try container.encode(rt, forKey: .reminderTimeRaw)
+        }
     }
 }

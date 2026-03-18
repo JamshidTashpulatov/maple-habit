@@ -10,6 +10,17 @@ enum ReminderTime: String, CaseIterable, Identifiable {
     case min20 = "20 Mins"
 
     var id: String { self.rawValue }
+
+    var timeInterval: TimeInterval {
+        switch self {
+        case .min5: return 5 * 60
+        case .min10: return 10 * 60
+        case .min20: return 20 * 60
+        case .min30: return 30 * 60
+        case .hour1: return 60 * 60
+        case .day1: return 24 * 60 * 60
+        }
+    }
 }
 
 // MARK: - Habit Measurement Enum

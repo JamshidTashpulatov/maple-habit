@@ -8,40 +8,67 @@ struct HabitListView: View {
     var onSelect: ((HabitModel) -> Void)?
     var onTrack: ((HabitModel) -> Void)?
     var onEdit: ((HabitModel) -> Void)?
+    var onAddHabit: (() -> Void)?
+
+    private var scheduledHabits: [HabitModel] {
+        viewModel.habits.filter { $0.isScheduledToday }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header
-            dashedDivider
+            if viewModel.habits.isEmpty {
+                Color.clear
+                    .frame(height: 30)
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 8)
+                            .onChanged { value in
+                                onDragChanged?(value.translation.height)
+                            }
+                            .onEnded { value in
+                                onDragEnded?(
+                                    value.translation.height,
+                                    value.predictedEndTranslation.height
+                                )
+                            }
+                    )
+            } else {
+                header
+                dashedDivider
+            }
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 0) {
-                    let today = Calendar.current.startOfDay(for: Date())
-                    let target = Calendar.current.startOfDay(for: viewModel.selectedDate)
-                    let isPast = target < today
-                    let isFuture = target > today
+                if viewModel.habits.isEmpty {
+                    EmptyStateView(onAddHabit: { onAddHabit?() })
+                } else if !scheduledHabits.isEmpty {
+                    VStack(spacing: 0) {
+                        let today = Calendar.current.startOfDay(for: Date())
+                        let target = Calendar.current.startOfDay(for: viewModel.selectedDate)
+                        let isPast = target < today
+                        let isFuture = target > today
 
-                    ForEach(viewModel.habits) { habit in
-                        HabitRowView(
-                            habit: habit,
-                            partialProgress: viewModel.partialProgress(for: habit, on: viewModel.selectedDate),
-                            onToggle: { 
-                                if habit.type != .boolean && !habit.isCompleted {
-                                    onTrack?(habit)
-                                } else {
-                                    viewModel.toggle(habit) 
-                                }
-                            },
-                            onSelect: { onSelect?(habit) },
-                            onEdit: { onEdit?(habit) },
-                            isPastDate: isPast,
-                            isFutureDate: isFuture,
-                            isFailed: viewModel.isHabitFailed(habit, on: viewModel.selectedDate)
-                        )
-                        dashedDivider
+                        ForEach(scheduledHabits) { habit in
+                            HabitRowView(
+                                habit: habit,
+                                partialProgress: viewModel.partialProgress(for: habit, on: viewModel.selectedDate),
+                                onToggle: { 
+                                    if habit.type != .boolean && !habit.isCompleted {
+                                        onTrack?(habit)
+                                    } else {
+                                        viewModel.toggle(habit) 
+                                    }
+                                },
+                                onSelect: { onSelect?(habit) },
+                                onEdit: { onEdit?(habit) },
+                                isPastDate: isPast,
+                                isFutureDate: isFuture,
+                                isFailed: viewModel.isHabitFailed(habit, on: viewModel.selectedDate)
+                            )
+                            dashedDivider
+                        }
                     }
+                    .padding(.bottom, 100)
                 }
-                .padding(.bottom, 100)
             }
         }
     }

@@ -74,17 +74,9 @@ struct CalendarDayView: View {
             }
 
         case .today:
-            ZStack {
-                Circle()
-                    .stroke(
-                        style: StrokeStyle(
-                            lineWidth: 1.8,
-                            dash: [4, 2]
-                        )
-                    )
-                    .foregroundStyle(Color.white.opacity(0.8))
-                    .frame(width: 24, height: 24)
-            }
+            Circle()
+                .stroke(Color.white.opacity(0.8), style: StrokeStyle(lineWidth: 1.8, dash: [4, 2]))
+                .frame(width: 24, height: 24)
         case .empty:
             Circle()
                 .strokeBorder(Color.white.opacity(0.22), lineWidth: 1.8)

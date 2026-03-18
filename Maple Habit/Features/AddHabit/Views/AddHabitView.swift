@@ -29,6 +29,7 @@ struct AddHabitView: View {
 
     @State private var isReminderEnabled: Bool = false
     @State private var reminderTime: ReminderTime = .min30
+    @AppStorage("defaultReminderTime") private var defaultReminderTimeRaw: String = "30 Mins"
 
     var body: some View {
         ZStack {
@@ -408,6 +409,10 @@ struct AddHabitView: View {
                 streakWeekDays = habit.streakWeekDays
                 streakMonthDays = habit.streakMonthDays
                 streakInterval = habit.streakInterval
+                isReminderEnabled = habit.hasReminder
+                if let rmRaw = habit.reminderTimeRaw, let match = ReminderTime.allCases.first(where: { $0.rawValue == rmRaw }) {
+                    reminderTime = match
+                }
 
                 if habit.type == .timer { selectedMeasurement = .timer }
                 else if habit.type == .count { selectedMeasurement = .count }
@@ -417,6 +422,10 @@ struct AddHabitView: View {
                 else if habit.type == .reps { selectedMeasurement = .repsSets }
 
                 targetValue = Int(habit.goalValue)
+            } else {
+                if let match = ReminderTime.allCases.first(where: { $0.rawValue == defaultReminderTimeRaw }) {
+                    reminderTime = match
+                }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                 isTitleFocused = true
@@ -434,13 +443,15 @@ struct AddHabitView: View {
                     iconName: selectedIcon,
                     iconColor: selectedColor,
                     isCompleted: editingHabit?.isCompleted ?? false,
-                    isScheduledToday: true, 
+                    isScheduledToday: false, 
                     type: selectedMeasurement.toHabitType,
                     goalValue: Double(targetValue),
                     streakType: streakType,
                     streakWeekDays: streakWeekDays,
                     streakMonthDays: streakMonthDays,
-                    streakInterval: streakInterval
+                    streakInterval: streakInterval,
+                    hasReminder: isReminderEnabled,
+                    reminderTimeRaw: isReminderEnabled ? reminderTime.rawValue : nil
                 ))
                 isPresented = false
             }

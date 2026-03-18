@@ -20,10 +20,9 @@ struct SettingsView: View {
     @State private var showImporter: Bool = false
     @State private var exportDoc: HabitTransferDocument?
 
-    @State private var defaultReminderTime: String = "30 Mins"
+    @AppStorage("defaultReminderTime") private var defaultReminderTime: String = "30 Mins"
 
-    @State private var showFeedbackModal: Bool = false
-    @State private var feedbackText: String = ""
+
 
     @State private var showRateAppModal: Bool = false
     @State private var rating: Int = 0
@@ -116,8 +115,8 @@ struct SettingsView: View {
                         icon: "settings-chat",
                         title: "Send feedback"
                     ) {
-                        withAnimation {
-                            showFeedbackModal = true
+                        if let url = URL(string: "mailto:jamshidbektashpulatov@gmail.com?subject=Feedback%20-%20Maple%20Habit") {
+                            UIApplication.shared.open(url)
                         }
                     }
 
@@ -125,7 +124,9 @@ struct SettingsView: View {
                         icon: "settings-promotion",
                         title: "Report a bug"
                     ) {
-
+                        if let url = URL(string: "mailto:jamshidbektashpulatov@gmail.com?subject=Bug%20Report%20-%20Maple%20Habit") {
+                            UIApplication.shared.open(url)
+                        }
                     }
 
                     SettingsRowButton(
@@ -259,64 +260,6 @@ struct SettingsView: View {
                         print("Import error: \(error.localizedDescription)")
                     }
                 }
-            }
-
-            if showFeedbackModal {
-                OverlaySheet(isPresented: $showFeedbackModal, alignment: .center, horizontalPadding: 24) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        HStack(alignment: .top) {
-                            ZStack(alignment: .topLeading) {
-                                if feedbackText.isEmpty {
-                                    Text("Type feedback")
-                                        .font(.system(size: 20, weight: .bold))
-                                        .foregroundColor(Color.black.opacity(0.3))
-                                        .padding(.top, 8)
-                                        .padding(.leading, 4)
-                                }
-                                TextEditor(text: $feedbackText)
-                                    .frame(height: 120)
-                                    .scrollContentBackground(.hidden)
-                                    .background(Color.clear)
-                                    .tint(Color.toggleGreenColor)
-                            }
-
-                            Button {
-                                withAnimation {
-                                    showFeedbackModal = false
-                                    feedbackText = ""
-                                }
-                            } label: {
-                                Image("xmark")
-                                    .renderingMode(.template)
-                                    .foregroundColor(.grayiconColor)
-                                    .frame(width: 33, height: 33)
-                                    .background(Color.black.opacity(0.05))
-                                    .clipShape(Circle())
-                            }
-                        }
-
-                        HStack {
-                            Spacer()
-                            Button {
-                                withAnimation {
-                                    showFeedbackModal = false
-                                    feedbackText = ""
-                                }
-                            } label: {
-                                Text("Submit")
-                                    .font(.system(size: 16, weight: .bold))
-                                    .foregroundColor(.white)
-                                    .padding(.horizontal, 18)
-                                    .padding(.vertical, 10)
-                                    .background(Color.black)
-                                    .clipShape(Capsule())
-                            }
-                        }
-                        .padding(.top, 16)
-                    }
-                    .padding(24)
-                }
-                .zIndex(202)
             }
 
             if showRateAppModal {

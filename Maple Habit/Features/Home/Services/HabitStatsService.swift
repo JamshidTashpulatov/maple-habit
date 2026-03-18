@@ -76,7 +76,7 @@ struct HabitStatsService {
 
         let today = Calendar.current.startOfDay(for: Date())
         let day = Calendar.current.startOfDay(for: date)
-        return day > today ? .none : .missed
+        return day >= today ? .none : .missed
     }
 
     static func isHabitCompleted(_ habit: HabitModel, on date: Date, completedHabitsByDate: [String: Set<UUID>]) -> Bool {

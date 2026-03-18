@@ -76,6 +76,7 @@ extension Color {
     static let tintGreenColor = Color(hex: "8DC63F")
     static let proBadgeColor = Color(hex: "8DC63F")
     static let destructiveRedColor = Color(hex: "EF6B5A")
+    static let addHabitButtonBGColor = Color(hex: "1C1C1C")
 
     // MARK: - Calendar
     static let dashedCircleOrangeColor = Color(hex: "FFD487")

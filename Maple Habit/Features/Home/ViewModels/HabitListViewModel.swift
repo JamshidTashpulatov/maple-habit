@@ -96,14 +96,30 @@ final class HabitListViewModel: ObservableObject {
     }
 
     func addHabit(_ habit: HabitModel) {
-        habits.append(habit)
+        var newHabit = habit
+        newHabit.isScheduledToday = isHabitScheduled(newHabit, on: selectedDate)
+        habits.append(newHabit)
         saveData()
+        scheduleNotifications(for: newHabit)
     }
 
     func updateHabit(_ habit: HabitModel) {
         if let index = habits.firstIndex(where: { $0.id == habit.id }) {
-            habits[index] = habit
+            var updatedHabit = habit
+            updatedHabit.isScheduledToday = isHabitScheduled(updatedHabit, on: selectedDate)
+            habits[index] = updatedHabit
             saveData()
+            scheduleNotifications(for: updatedHabit)
+        }
+    }
+    
+    // MARK: - Notifications
+    
+    private func scheduleNotifications(for habit: HabitModel) {
+        if habit.hasReminder, let raw = habit.reminderTimeRaw, let match = ReminderTime.allCases.first(where: { $0.rawValue == raw }) {
+            NotificationManager.shared.scheduleHabitReminder(for: habit, reminderDuration: match.timeInterval)
+        } else {
+            NotificationManager.shared.cancelHabitReminder(for: habit)
         }
     }
 
@@ -112,9 +128,11 @@ final class HabitListViewModel: ObservableObject {
 
         let key = dateKey(date)
         let completed = completedHabitsByDate[key] ?? []
-        for i in habits.indices {
-            habits[i].isScheduledToday = isHabitScheduled(habits[i], on: date)
-            habits[i].isCompleted = completed.contains(habits[i].id)
+        habits = habits.map { habit in
+            var h = habit
+            h.isScheduledToday = isHabitScheduled(h, on: date)
+            h.isCompleted = completed.contains(h.id)
+            return h
         }
     }
 
@@ -135,7 +153,7 @@ final class HabitListViewModel: ObservableObject {
     // MARK: - Computed
 
     var completedCount: Int {
-        habits.filter(\.isCompleted).count
+        habits.filter { $0.isScheduledToday && $0.isCompleted }.count
     }
 
     func dayStatus(for date: Date) -> DayStatus {
