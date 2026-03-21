@@ -48,7 +48,7 @@ extension Color {
     static let shadowSubtleColor = Color.black.opacity(0.04)
 
     // MARK: - Text
-    static let secondaryTextColor = Color(hex: "3C3C4399")
+    static let secondaryTextColor = Color(hex: "3C3C43")
     static let secondaryGrayColor = Color(hex: "1919194D")
     static let habitTitleColor = Color(hex: "191919")
 
@@ -76,7 +76,7 @@ extension Color {
     static let tintGreenColor = Color(hex: "8DC63F")
     static let proBadgeColor = Color(hex: "8DC63F")
     static let destructiveRedColor = Color(hex: "EF6B5A")
-    static let addHabitButtonBGColor = Color(hex: "1C1C1C")
+    static let blackButtonBGColor = Color(hex: "1C1C1C")
 
     // MARK: - Calendar
     static let dashedCircleOrangeColor = Color(hex: "FFD487")
@@ -128,4 +128,8 @@ extension Color {
 
     // MARK: - AI Chat
     static let ratingStarColor = Color(hex: "C3FD40")
+    
+    // MARK: - Onboarding
+    static let grayButtonColor = Color(hex: "787880")
+    static let checkmarkButtonBGColor = Color(hex: "E1E1E1")
 }

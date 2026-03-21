@@ -32,7 +32,7 @@ struct EmptyStateView: View {
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 55)
-                    .background(Color.addHabitButtonBGColor)
+                    .background(Color.blackButtonBGColor)
                     .cornerRadius(41)
             }
             .padding(.top, 8)

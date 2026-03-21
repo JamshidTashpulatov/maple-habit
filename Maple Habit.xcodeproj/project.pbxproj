@@ -67,6 +67,14 @@
 		0FB9E1C12F5EAC6000DEEAEC /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FB9E1C02F5EAC6000DEEAEC /* SceneDelegate.swift */; };
 		0FB9E1C32F5EACD800DEEAEC /* UINavigationExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FB9E1C22F5EACD800DEEAEC /* UINavigationExtension.swift */; };
 		1069EE532F69D101004BFBCE /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1069EE522F69D101004BFBCE /* EmptyStateView.swift */; };
+		10BFB2402F6EC557006A9516 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BFB2412F6EC557006A9516 /* OnboardingView.swift */; };
+		10BFB2432F6EC8EB006A9516 /* PersonalizationModal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BFB2412F6EC8EB006A9516 /* PersonalizationModal.swift */; };
+		10BFB2442F6EC8EB006A9516 /* OnboardingMovingButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BFB2402F6EC8EB006A9516 /* OnboardingMovingButton.swift */; };
+		10BFB24A2F6EDA43006A9516 /* PersonalizationFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BFB2452F6EDA43006A9516 /* PersonalizationFlowView.swift */; };
+		10BFB24B2F6EDA43006A9516 /* ProcessingHabitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BFB2482F6EDA43006A9516 /* ProcessingHabitsView.swift */; };
+		10BFB24C2F6EDA43006A9516 /* PersonalizationSuccessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BFB2462F6EDA43006A9516 /* PersonalizationSuccessView.swift */; };
+		10BFB24D2F6EDA43006A9516 /* PersonalizationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BFB2472F6EDA43006A9516 /* PersonalizationViewModel.swift */; };
+		10BFB24F2F6F5118006A9516 /* GifView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BFB24E2F6F5118006A9516 /* GifView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -130,6 +138,14 @@
 		0FB9E1C02F5EAC6000DEEAEC /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		0FB9E1C22F5EACD800DEEAEC /* UINavigationExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UINavigationExtension.swift; sourceTree = "<group>"; };
 		1069EE522F69D101004BFBCE /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
+		10BFB2402F6EC8EB006A9516 /* OnboardingMovingButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingMovingButton.swift; sourceTree = "<group>"; };
+		10BFB2412F6EC557006A9516 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		10BFB2412F6EC8EB006A9516 /* PersonalizationModal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalizationModal.swift; sourceTree = "<group>"; };
+		10BFB2452F6EDA43006A9516 /* PersonalizationFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalizationFlowView.swift; sourceTree = "<group>"; };
+		10BFB2462F6EDA43006A9516 /* PersonalizationSuccessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalizationSuccessView.swift; sourceTree = "<group>"; };
+		10BFB2472F6EDA43006A9516 /* PersonalizationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalizationViewModel.swift; sourceTree = "<group>"; };
+		10BFB2482F6EDA43006A9516 /* ProcessingHabitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessingHabitsView.swift; sourceTree = "<group>"; };
+		10BFB24E2F6F5118006A9516 /* GifView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GifView.swift; sourceTree = "<group>"; };
 		A392C6F72F50E85000478F1C /* Maple Habit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Maple Habit.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -157,6 +173,7 @@
 		0FB9E1472F5EAB9E00DEEAEC /* Components */ = {
 			isa = PBXGroup;
 			children = (
+				10BFB24E2F6F5118006A9516 /* GifView.swift */,
 				0FB9E1352F5EAB9E00DEEAEC /* CircleIconButton.swift */,
 				0FB9E1362F5EAB9E00DEEAEC /* CloseButton.swift */,
 				0FB9E1372F5EAB9E00DEEAEC /* Color+Presets.swift */,
@@ -389,6 +406,7 @@
 		0FB9E1822F5EAB9E00DEEAEC /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				10BFB23F2F6EC557006A9516 /* Onboarding */,
 				0FB9E15D2F5EAB9E00DEEAEC /* AddHabit */,
 				0FB9E1632F5EAB9E00DEEAEC /* AI */,
 				0FB9E1692F5EAB9E00DEEAEC /* HabitDetail */,
@@ -409,6 +427,36 @@
 				0FB9E1832F5EAB9E00DEEAEC /* Assets.xcassets */,
 			);
 			path = "Maple Habit";
+			sourceTree = "<group>";
+		};
+		10BFB23F2F6EC557006A9516 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				10BFB2492F6EDA43006A9516 /* PersonalizationFlow */,
+				10BFB2422F6EC8EB006A9516 /* Components */,
+				10BFB2412F6EC557006A9516 /* OnboardingView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		10BFB2422F6EC8EB006A9516 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				10BFB2402F6EC8EB006A9516 /* OnboardingMovingButton.swift */,
+				10BFB2412F6EC8EB006A9516 /* PersonalizationModal.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		10BFB2492F6EDA43006A9516 /* PersonalizationFlow */ = {
+			isa = PBXGroup;
+			children = (
+				10BFB2452F6EDA43006A9516 /* PersonalizationFlowView.swift */,
+				10BFB2462F6EDA43006A9516 /* PersonalizationSuccessView.swift */,
+				10BFB2472F6EDA43006A9516 /* PersonalizationViewModel.swift */,
+				10BFB2482F6EDA43006A9516 /* ProcessingHabitsView.swift */,
+			);
+			path = PersonalizationFlow;
 			sourceTree = "<group>";
 		};
 		A392C6EE2F50E85000478F1C = {
@@ -528,9 +576,15 @@
 				0FB9E19C2F5EAB9E00DEEAEC /* HabitModel.swift in Sources */,
 				0FB9E19D2F5EAB9E00DEEAEC /* HabitTransferDocument.swift in Sources */,
 				0FB9E19E2F5EAB9E00DEEAEC /* StatisticsTimeframe.swift in Sources */,
+				10BFB2432F6EC8EB006A9516 /* PersonalizationModal.swift in Sources */,
+				10BFB2442F6EC8EB006A9516 /* OnboardingMovingButton.swift in Sources */,
 				0FB9E19F2F5EAB9E00DEEAEC /* AIService.swift in Sources */,
 				0FB9E1A02F5EAB9E00DEEAEC /* AddHabitConfiguration.swift in Sources */,
 				0FB9E1A12F5EAB9E00DEEAEC /* AddHabitView.swift in Sources */,
+				10BFB24A2F6EDA43006A9516 /* PersonalizationFlowView.swift in Sources */,
+				10BFB24B2F6EDA43006A9516 /* ProcessingHabitsView.swift in Sources */,
+				10BFB24C2F6EDA43006A9516 /* PersonalizationSuccessView.swift in Sources */,
+				10BFB24D2F6EDA43006A9516 /* PersonalizationViewModel.swift in Sources */,
 				0FB9E1A22F5EAB9E00DEEAEC /* CategoryPickerView.swift in Sources */,
 				0FB9E1A32F5EAB9E00DEEAEC /* DailyTargetPickerView.swift in Sources */,
 				0FB9E1A42F5EAB9E00DEEAEC /* IconSelectorView.swift in Sources */,
@@ -544,6 +598,7 @@
 				0FB9E1AC2F5EAB9E00DEEAEC /* HabitDetailView.swift in Sources */,
 				0FB9E1C12F5EAC6000DEEAEC /* SceneDelegate.swift in Sources */,
 				0FB9E1AD2F5EAB9E00DEEAEC /* HabitRowView.swift in Sources */,
+				10BFB24F2F6F5118006A9516 /* GifView.swift in Sources */,
 				0FB9E1AE2F5EAB9E00DEEAEC /* HabitTrackerView.swift in Sources */,
 				0FB9E1AF2F5EAB9E00DEEAEC /* HabitListView.swift in Sources */,
 				0FB9E1B02F5EAB9E00DEEAEC /* HabitStatsService.swift in Sources */,
@@ -560,6 +615,7 @@
 				0FB9E1BA2F5EAB9E00DEEAEC /* HabitStatsShareView.swift in Sources */,
 				0FB9E1BB2F5EAB9E00DEEAEC /* StatisticHabitCard.swift in Sources */,
 				0FB9E1BC2F5EAB9E00DEEAEC /* StatisticsView.swift in Sources */,
+				10BFB2402F6EC557006A9516 /* OnboardingView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

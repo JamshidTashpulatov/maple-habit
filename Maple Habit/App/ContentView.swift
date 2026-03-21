@@ -15,6 +15,8 @@ struct ContentView: View {
     @State private var isShowingAIChat = false
     @State private var isShowingStatistics = false
     @State private var habitToTrack: HabitModel? = nil
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+    @State private var isShowingOnboarding = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -97,6 +99,14 @@ struct ContentView: View {
             .ignoresSafeArea(edges: .bottom)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .fullScreenCover(isPresented: $isShowingOnboarding) {
+            OnboardingView(isPresented: $isShowingOnboarding)
+        }
+        .onAppear {
+            if !hasCompletedOnboarding {
+                isShowingOnboarding = true
+            }
+        }
         .sheet(isPresented: $isShowingAddHabit) {
             AddHabitView(isPresented: $isShowingAddHabit, editingHabit: habitToEdit) { habit in
                 if habitToEdit != nil {
