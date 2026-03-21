@@ -107,6 +107,12 @@ struct ContentView: View {
                 isShowingOnboarding = true
             }
         }
+        .onChange(of: isShowingOnboarding) { newValue in
+            if newValue == false {
+                // Refresh data when onboarding is dismissed
+                viewModel.refresh()
+            }
+        }
         .sheet(isPresented: $isShowingAddHabit) {
             AddHabitView(isPresented: $isShowingAddHabit, editingHabit: habitToEdit) { habit in
                 if habitToEdit != nil {

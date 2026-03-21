@@ -1,9 +1,10 @@
 import SwiftUI
 
 struct ProcessingHabitsView: View {
-    let onComplete: () -> Void
+    @ObservedObject var viewModel: PersonalizationViewModel
     @State private var progress: Double = 0
     @State private var phase = 0 // For text variation
+    @State private var timer: Timer?
     
     let phases = [
         "Analyzing your vibe...",
@@ -46,28 +47,22 @@ struct ProcessingHabitsView: View {
         .onAppear {
             startGeneration()
         }
+        .onDisappear {
+            timer?.invalidate()
+        }
     }
     
     func startGeneration() {
-        // Simple progress simulation
-        withAnimation(.linear(duration: 3.5)) {
-            progress = 1.0
-        }
-        
-        // Cycle through phases
-        Timer.scheduledTimer(withTimeInterval: 0.8, repeats: true) { timer in
+        // Start phase animation
+        timer = Timer.scheduledTimer(withTimeInterval: 1.2, repeats: true) { _ in
             withAnimation {
-                if phase < phases.count - 1 {
-                    phase += 1
-                } else {
-                    timer.invalidate()
-                    onComplete()
-                }
+                phase = (phase + 1) % phases.count
             }
         }
+        
+        // Trigger real generation
+        Task {
+            await viewModel.generateHabits()
+        }
     }
-}
-
-#Preview {
-    ProcessingHabitsView(onComplete: {})
 }

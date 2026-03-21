@@ -26,8 +26,24 @@ enum PersonalizationStep: Equatable {
 class PersonalizationViewModel: ObservableObject {
     @Published var currentStep: PersonalizationStep = .question(0)
     @Published var selections: [Int: PersonalizationOption] = [:] // Question index : Selected option
+    @Published var generatedHabits: [HabitModel] = []
+    @Published var isLoading = false
+    @Published var error: Error?
+
+    private let storage: HabitStorageProtocol = HabitStorage()
+    
+    let userId: String = {
+        let key = "maple_habit_user_id"
+        if let existing = UserDefaults.standard.string(forKey: key) {
+            return existing
+        }
+        let newId = UUID().uuidString
+        UserDefaults.standard.set(newId, forKey: key)
+        return newId
+    }()
     
     let questions: [PersonalizationQuestion] = [
+        // ... (questions remain the same)
         PersonalizationQuestion(
             title: "How do you feel lately?",
             options: [
@@ -86,6 +102,66 @@ class PersonalizationViewModel: ObservableObject {
             currentStep = .success
         case .success:
             break
+        }
+    }
+    
+    @MainActor
+    func generateHabits() async {
+        isLoading = true
+        error = nil
+        
+        // Map selections to quiz results for backend
+        var quizResults: [String: String] = [:]
+        for (index, option) in selections {
+            let questionTitle = questions[index].title
+            quizResults[questionTitle] = option.text
+        }
+        
+        do {
+            print("Requesting habits from API for quiz: \(quizResults)")
+            let habits = try await AIService.generateHabits(userId: userId, quizResults: quizResults)
+            print("Successfully received \(habits.count) habits from API")
+            
+            self.generatedHabits = habits
+            saveHabitsToStorage(habits)
+            
+            // Advance to success step
+            print("Advancing to success step")
+            withAnimation {
+                currentStep = .success
+            }
+        } catch {
+            self.error = error
+            print("❌ Failed to generate habits: \(error)")
+            // Fallback to success anyway for now, or show error
+            withAnimation {
+                currentStep = .success
+            }
+        }
+        
+        isLoading = false
+    }
+    
+    private func saveHabitsToStorage(_ newHabits: [HabitModel]) {
+        if let existingData = storage.loadData() {
+            var allHabits = existingData.habits
+            allHabits.append(contentsOf: newHabits)
+            
+            let updatedData = HabitProgressData(
+                habits: allHabits,
+                completedHabitsByDate: existingData.completedHabitsByDate,
+                partialProgressByDate: existingData.partialProgressByDate,
+                failedHabitsByDate: existingData.failedHabitsByDate
+            )
+            storage.saveData(updatedData)
+        } else {
+            let data = HabitProgressData(
+                habits: newHabits,
+                completedHabitsByDate: [:],
+                partialProgressByDate: [:],
+                failedHabitsByDate: [:]
+            )
+            storage.saveData(data)
         }
     }
     

@@ -103,13 +103,17 @@ final class HabitStorage: HabitStorageProtocol {
 
     func saveData(_ progress: HabitProgressData) {
         context.perform {
+            print("💾 Saving \(progress.habits.count) habits to CoreData...")
             // Upsert Habits
             let habitRequest = NSFetchRequest<NSManagedObject>(entityName: "HabitEntity")
             let existingHabits = (try? self.context.fetch(habitRequest)) ?? []
+            print("Found \(existingHabits.count) existing habits in DB")
             var habitMap = Dictionary(uniqueKeysWithValues: existingHabits.compactMap { ($0.value(forKey: "id") as? UUID, $0) })
             
             for habit in progress.habits {
                 let entity = habitMap[habit.id] ?? NSEntityDescription.insertNewObject(forEntityName: "HabitEntity", into: self.context)
+                
+                print("Setting values for habit: \(habit.title) (\(habit.id))")
                 entity.setValue(habit.id, forKey: "id")
                 entity.setValue(habit.title, forKey: "title")
                 entity.setValue(habit.subtitle, forKey: "subtitle")
@@ -179,8 +183,9 @@ final class HabitStorage: HabitStorageProtocol {
             
             do {
                 try self.context.save()
+                print("✅ CoreData context saved successfully")
             } catch {
-                print("Failed to save to CoreData: \(error.localizedDescription)")
+                print("❌ Failed to save to CoreData: \(error.localizedDescription)")
             }
         }
     }

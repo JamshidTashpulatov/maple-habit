@@ -82,10 +82,8 @@ struct PersonalizationFlowView: View {
             VStack {
                 Spacer()
                 if viewModel.currentStep == .processing {
-                    ProcessingHabitsView {
-                        withAnimation { viewModel.nextStep() }
-                    }
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    ProcessingHabitsView(viewModel: viewModel)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if viewModel.currentStep == .success {
                     PersonalizationSuccessView {
                         onCompletion()

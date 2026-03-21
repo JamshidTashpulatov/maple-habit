@@ -221,6 +221,10 @@ final class HabitListViewModel: ObservableObject {
         storage.saveData(progress)
     }
 
+    func refresh() {
+        loadData()
+    }
+
     private func loadData() {
         if let data = storage.loadData() {
             DispatchQueue.main.async { [weak self] in

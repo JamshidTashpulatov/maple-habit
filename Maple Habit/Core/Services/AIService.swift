@@ -114,4 +114,33 @@ final class AIService {
 
         return try JSONDecoder().decode(SendMessageResponse.self, from: data)
     }
+
+    // MARK: - Generate Habits
+
+    static func generateHabits(userId: String, quizResults: [String: String]) async throws -> [HabitModel] {
+        let url = URL(string: "https://maple-habit-backend-production.up.railway.app/api/habits/generate")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: [
+            "userId": userId,
+            "quizResults": quizResults
+        ])
+        request.timeoutInterval = 45 // AI generation might take longer
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+
+        if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode != 200 {
+            throw URLError(.badServerResponse)
+        }
+
+        struct HabitsResponse: Codable {
+            let habits: [HabitModel]
+        }
+
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let decoded = try decoder.decode(HabitsResponse.self, from: data)
+        return decoded.habits
+    }
 }
