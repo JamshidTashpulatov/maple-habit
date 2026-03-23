@@ -41,6 +41,7 @@ extension Color {
 
 extension Color {
 
+    static let dashColor = Color(hex: "E6E6E6")
     // MARK: - Overlays
     static let overlayColor = Color.black.opacity(0.4)
     static let shadowLightColor = Color.black.opacity(0.05)
@@ -57,6 +58,7 @@ extension Color {
     static let grayColor = Color(hex: "B9B9B9")
     static let grayColor2 = Color(hex: "F8F8F8")
     static let grayColor3 = Color(hex: "F5F5F5")
+    static let grayColor4 = Color(hex: "B8B8B8")
     static let grayxmarkColor = Color(hex: "A4A4A4")
     static let grayTitleColor = Color(hex: "B6B6B6")
     static let grayCircleColor = Color(hex: "ECECEC")

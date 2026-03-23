@@ -7,6 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0F3682222F6FE96300D0A3E1 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F3682212F6FE96300D0A3E1 /* PaywallView.swift */; };
+		0F3682242F6FF4DA00D0A3E1 /* PaywallViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F3682232F6FF4DA00D0A3E1 /* PaywallViewModel.swift */; };
+		0F3682262F71358100D0A3E1 /* DashedLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F3682252F71358100D0A3E1 /* DashedLine.swift */; };
+		0F3682282F71401B00D0A3E1 /* ProductView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F3682272F71401B00D0A3E1 /* ProductView.swift */; };
+		0F36822A2F71411300D0A3E1 /* HighlightLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F3682292F71411300D0A3E1 /* HighlightLabel.swift */; };
+		0F36822C2F7144B200D0A3E1 /* SubscriptionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F36822B2F7144B200D0A3E1 /* SubscriptionManager.swift */; };
+		0F36822E2F71518700D0A3E1 /* UserDefaultStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F36822D2F71518700D0A3E1 /* UserDefaultStore.swift */; };
+		0F3682302F71521B00D0A3E1 /* AppConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F36822F2F71521B00D0A3E1 /* AppConstants.swift */; };
+		0F3682322F71538700D0A3E1 /* ArrayExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F3682312F71538700D0A3E1 /* ArrayExtension.swift */; };
 		0FB9E1852F5EAB9E00DEEAEC /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FB9E1322F5EAB9E00DEEAEC /* ContentView.swift */; };
 		0FB9E1872F5EAB9E00DEEAEC /* CircleIconButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FB9E1352F5EAB9E00DEEAEC /* CircleIconButton.swift */; };
 		0FB9E1882F5EAB9E00DEEAEC /* CloseButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FB9E1362F5EAB9E00DEEAEC /* CloseButton.swift */; };
@@ -78,6 +87,15 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0F3682212F6FE96300D0A3E1 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
+		0F3682232F6FF4DA00D0A3E1 /* PaywallViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallViewModel.swift; sourceTree = "<group>"; };
+		0F3682252F71358100D0A3E1 /* DashedLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashedLine.swift; sourceTree = "<group>"; };
+		0F3682272F71401B00D0A3E1 /* ProductView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductView.swift; sourceTree = "<group>"; };
+		0F3682292F71411300D0A3E1 /* HighlightLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightLabel.swift; sourceTree = "<group>"; };
+		0F36822B2F7144B200D0A3E1 /* SubscriptionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionManager.swift; sourceTree = "<group>"; };
+		0F36822D2F71518700D0A3E1 /* UserDefaultStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultStore.swift; sourceTree = "<group>"; };
+		0F36822F2F71521B00D0A3E1 /* AppConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConstants.swift; sourceTree = "<group>"; };
+		0F3682312F71538700D0A3E1 /* ArrayExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrayExtension.swift; sourceTree = "<group>"; };
 		0FB9E1322F5EAB9E00DEEAEC /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		0FB9E1352F5EAB9E00DEEAEC /* CircleIconButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircleIconButton.swift; sourceTree = "<group>"; };
 		0FB9E1362F5EAB9E00DEEAEC /* CloseButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloseButton.swift; sourceTree = "<group>"; };
@@ -160,6 +178,17 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		0F3682202F6FE7AE00D0A3E1 /* Paywall */ = {
+			isa = PBXGroup;
+			children = (
+				0F3682212F6FE96300D0A3E1 /* PaywallView.swift */,
+				0F3682272F71401B00D0A3E1 /* ProductView.swift */,
+				0F3682292F71411300D0A3E1 /* HighlightLabel.swift */,
+				0F3682232F6FF4DA00D0A3E1 /* PaywallViewModel.swift */,
+			);
+			path = Paywall;
+			sourceTree = "<group>";
+		};
 		0FB9E1342F5EAB9E00DEEAEC /* App */ = {
 			isa = PBXGroup;
 			children = (
@@ -173,6 +202,7 @@
 		0FB9E1472F5EAB9E00DEEAEC /* Components */ = {
 			isa = PBXGroup;
 			children = (
+				0F3682252F71358100D0A3E1 /* DashedLine.swift */,
 				10BFB24E2F6F5118006A9516 /* GifView.swift */,
 				0FB9E1352F5EAB9E00DEEAEC /* CircleIconButton.swift */,
 				0FB9E1362F5EAB9E00DEEAEC /* CloseButton.swift */,
@@ -202,6 +232,7 @@
 				0FB9E1C22F5EACD800DEEAEC /* UINavigationExtension.swift */,
 				0FB9E1482F5EAB9E00DEEAEC /* ColorExtension.swift */,
 				0FB9E1492F5EAB9E00DEEAEC /* FontExtension.swift */,
+				0F3682312F71538700D0A3E1 /* ArrayExtension.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -209,6 +240,7 @@
 		0FB9E14F2F5EAB9E00DEEAEC /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				0F36822F2F71521B00D0A3E1 /* AppConstants.swift */,
 				0FB9E14B2F5EAB9E00DEEAEC /* ChatMessage.swift */,
 				0FB9E14C2F5EAB9E00DEEAEC /* HabitModel.swift */,
 				0FB9E14D2F5EAB9E00DEEAEC /* HabitTransferDocument.swift */,
@@ -220,7 +252,9 @@
 		0FB9E1512F5EAB9E00DEEAEC /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				0F36822B2F7144B200D0A3E1 /* SubscriptionManager.swift */,
 				0FB9E1502F5EAB9E00DEEAEC /* AIService.swift */,
+				0F36822D2F71518700D0A3E1 /* UserDefaultStore.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -406,6 +440,7 @@
 		0FB9E1822F5EAB9E00DEEAEC /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				0F3682202F6FE7AE00D0A3E1 /* Paywall */,
 				10BFB23F2F6EC557006A9516 /* Onboarding */,
 				0FB9E15D2F5EAB9E00DEEAEC /* AddHabit */,
 				0FB9E1632F5EAB9E00DEEAEC /* AI */,
@@ -563,9 +598,12 @@
 				0FB9E1902F5EAB9E00DEEAEC /* SegmentedPicker.swift in Sources */,
 				0FB9E1912F5EAB9E00DEEAEC /* SettingRowView.swift in Sources */,
 				0FB9E1922F5EAB9E00DEEAEC /* Shapes.swift in Sources */,
+				0F36822C2F7144B200D0A3E1 /* SubscriptionManager.swift in Sources */,
 				0FB9E1932F5EAB9E00DEEAEC /* StatItemView.swift in Sources */,
 				0FB9E1942F5EAB9E00DEEAEC /* StatNavigationHeader.swift in Sources */,
 				0FB9E1952F5EAB9E00DEEAEC /* StatsLinkButton.swift in Sources */,
+				0F3682222F6FE96300D0A3E1 /* PaywallView.swift in Sources */,
+				0F3682302F71521B00D0A3E1 /* AppConstants.swift in Sources */,
 				0FB9E1962F5EAB9E00DEEAEC /* StepperControl.swift in Sources */,
 				0FB9E1972F5EAB9E00DEEAEC /* StreakBadge.swift in Sources */,
 				0FB9E1982F5EAB9E00DEEAEC /* Text3D.swift in Sources */,
@@ -580,12 +618,14 @@
 				10BFB2442F6EC8EB006A9516 /* OnboardingMovingButton.swift in Sources */,
 				0FB9E19F2F5EAB9E00DEEAEC /* AIService.swift in Sources */,
 				0FB9E1A02F5EAB9E00DEEAEC /* AddHabitConfiguration.swift in Sources */,
+				0F3682242F6FF4DA00D0A3E1 /* PaywallViewModel.swift in Sources */,
 				0FB9E1A12F5EAB9E00DEEAEC /* AddHabitView.swift in Sources */,
 				10BFB24A2F6EDA43006A9516 /* PersonalizationFlowView.swift in Sources */,
 				10BFB24B2F6EDA43006A9516 /* ProcessingHabitsView.swift in Sources */,
 				10BFB24C2F6EDA43006A9516 /* PersonalizationSuccessView.swift in Sources */,
 				10BFB24D2F6EDA43006A9516 /* PersonalizationViewModel.swift in Sources */,
 				0FB9E1A22F5EAB9E00DEEAEC /* CategoryPickerView.swift in Sources */,
+				0F36822A2F71411300D0A3E1 /* HighlightLabel.swift in Sources */,
 				0FB9E1A32F5EAB9E00DEEAEC /* DailyTargetPickerView.swift in Sources */,
 				0FB9E1A42F5EAB9E00DEEAEC /* IconSelectorView.swift in Sources */,
 				0FB9E1A52F5EAB9E00DEEAEC /* LogHabitView.swift in Sources */,
@@ -601,12 +641,15 @@
 				10BFB24F2F6F5118006A9516 /* GifView.swift in Sources */,
 				0FB9E1AE2F5EAB9E00DEEAEC /* HabitTrackerView.swift in Sources */,
 				0FB9E1AF2F5EAB9E00DEEAEC /* HabitListView.swift in Sources */,
+				0F3682262F71358100D0A3E1 /* DashedLine.swift in Sources */,
 				0FB9E1B02F5EAB9E00DEEAEC /* HabitStatsService.swift in Sources */,
 				0FB9E1B12F5EAB9E00DEEAEC /* HabitStorage.swift in Sources */,
 				1069EE532F69D101004BFBCE /* EmptyStateView.swift in Sources */,
 				0FB9E1B22F5EAB9E00DEEAEC /* HabitListViewModel.swift in Sources */,
 				0FB9E1B32F5EAB9E00DEEAEC /* CalendarDayView.swift in Sources */,
+				0F3682282F71401B00D0A3E1 /* ProductView.swift in Sources */,
 				0FB9E1B42F5EAB9E00DEEAEC /* CalendarStripView.swift in Sources */,
+				0F36822E2F71518700D0A3E1 /* UserDefaultStore.swift in Sources */,
 				0FB9E1B52F5EAB9E00DEEAEC /* DatePickerSheetView.swift in Sources */,
 				0FB9E1B62F5EAB9E00DEEAEC /* HeaderView.swift in Sources */,
 				0FB9E1B72F5EAB9E00DEEAEC /* MonthlyCalendarView.swift in Sources */,
@@ -616,6 +659,7 @@
 				0FB9E1BB2F5EAB9E00DEEAEC /* StatisticHabitCard.swift in Sources */,
 				0FB9E1BC2F5EAB9E00DEEAEC /* StatisticsView.swift in Sources */,
 				10BFB2402F6EC557006A9516 /* OnboardingView.swift in Sources */,
+				0F3682322F71538700D0A3E1 /* ArrayExtension.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

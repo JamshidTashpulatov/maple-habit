@@ -101,5 +101,5 @@ struct CalendarDayView: View {
     }
     .padding(.horizontal, 8)
     .padding(.vertical, 12)
-    .background(Color.init(hex: "1C1C1C"))
+    .background(Color.blackButtonBGColor)
 }
