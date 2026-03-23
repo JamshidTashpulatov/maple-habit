@@ -27,7 +27,10 @@ struct PersonalizationFlowView: View {
                         
                         Spacer()
                         
-                        Button(action: { dismiss() }) {
+                        Button(action: {
+                            dismiss()
+                            onCompletion()
+                        }) {
                             Image("xmark")
                                 .frame(width: 44, height: 44)
                                 .background(Circle().fill(Color.xmarkBgColor))

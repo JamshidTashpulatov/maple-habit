@@ -14,6 +14,8 @@ final class HabitListViewModel: ObservableObject {
 
     @Published var habits: [HabitModel]
     @Published var selectedDate: Date = Date()
+    @Published var showPaywall = false
+    @Published var isSubscribed = UserDefaultsStore.isSubscribed
 
     private var completedHabitsByDate: [String: Set<UUID>] = [:]
 
@@ -22,7 +24,7 @@ final class HabitListViewModel: ObservableObject {
     private var failedHabitsByDate: [String: Set<UUID>] = [:]
 
     private let storage: HabitStorageProtocol
-
+    private var cancellabels = Set<AnyCancellable>()
     // MARK: - Init
 
     init(habits: [HabitModel] = [], storage: HabitStorageProtocol = HabitStorage()) {
@@ -180,6 +182,10 @@ final class HabitListViewModel: ObservableObject {
 
     func isHabitScheduled(_ habit: HabitModel, on date: Date) -> Bool {
         return HabitStatsService.isHabitScheduled(habit, on: date)
+    }
+    
+    func openPaywall(){
+        showPaywall = true
     }
 
     // MARK: - App Progress Management

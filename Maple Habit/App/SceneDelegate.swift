@@ -20,10 +20,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         guard let windowScene = (scene as? UIWindowScene) else { return }
         window = UIWindow(windowScene: windowScene)
-        let viewModel = HabitListViewModel()
-        let controller = UIHostingController(rootView: ContentView(viewModel: viewModel))
-        let navController = UINavigationController(rootViewController: controller)
+        let coordinator = AppCoordinator.shared
+        let navController = UINavigationController()
         navController.setNavigationBarHidden(true, animated: false)
+        coordinator.set(navController: navController)
+        coordinator.openLaunch()
         window?.overrideUserInterfaceStyle = .light
         window?.rootViewController = navController
         window?.makeKeyAndVisible()

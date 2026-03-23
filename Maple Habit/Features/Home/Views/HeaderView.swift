@@ -1,13 +1,17 @@
 import SwiftUI
 
+typealias VoidBlock = () -> Void
+
 struct HeaderView: View, Equatable {
     let habitCount: Int
     let streakCount: Int
     let selectedDate: Date
     let isExpanded: Bool
+    var isSubscribed: Bool
     let onDateTap: (Date) -> Void
     var onCalendarTap: (() -> Void)? = nil
     var dayStatus: ((Date) -> DayStatus)? = nil
+    var onTapPaywall: VoidBlock?
 
     static func == (lhs: HeaderView, rhs: HeaderView) -> Bool {
         lhs.habitCount == rhs.habitCount &&
@@ -44,9 +48,14 @@ struct HeaderView: View, Equatable {
     private var topBar: some View {
         HStack {
 
-            ZStack {
-               Image("greenstreak")
+            if !isSubscribed {
+                Button {
+                    onTapPaywall?()
+                } label: {
+                    Image("greenstreak")
+                }
             }
+            
 
             Spacer()
 
@@ -107,6 +116,7 @@ struct HeaderView: View, Equatable {
             streakCount: 12,
             selectedDate: Date(),
             isExpanded: false,
+            isSubscribed: false,
             onDateTap: { _ in }
         )
     .background(Color(red: 0.05, green: 0.05, blue: 0.15))

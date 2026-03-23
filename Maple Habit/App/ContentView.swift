@@ -31,11 +31,16 @@ struct ContentView: View {
                     streakCount: viewModel.completedCount,
                     selectedDate: viewModel.selectedDate,
                     isExpanded: isExpanded,
+                    isSubscribed: viewModel.isSubscribed,
                     onDateTap: { viewModel.selectDate($0) },
                     onCalendarTap: { isShowingDatePicker = true },
-                    dayStatus: { viewModel.dayStatus(for: $0) }
+                    dayStatus: { viewModel.dayStatus(for: $0) },
+                    onTapPaywall: viewModel.openPaywall
                 )
                 .equatable()
+                .onAppear(perform: {
+                    viewModel.isSubscribed = UserDefaultsStore.isSubscribed
+                })
 
                 HabitListView(
                     viewModel: viewModel,
@@ -72,6 +77,9 @@ struct ContentView: View {
             }
             .ignoresSafeArea(edges: .bottom)
         }
+        .sheet(isPresented: $viewModel.showPaywall, content: {
+            PaywallView()
+        })
 
         .overlay(alignment: .bottom) {
             TabBarView(
