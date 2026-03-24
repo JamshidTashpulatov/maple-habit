@@ -50,7 +50,7 @@ struct HistoryResponse: Codable {
 
 final class AIService {
 
-    static let baseURL = "https://maple-habit-backend-production.up.railway.app/api/chat"
+    static let baseURL = "https://maple-habit-backend.up.railway.app/api/chat"
 
     // MARK: - Create Session
 
@@ -118,7 +118,7 @@ final class AIService {
     // MARK: - Generate Habits
 
     static func generateHabits(userId: String, quizResults: [String: String]) async throws -> [HabitModel] {
-        let url = URL(string: "https://maple-habit-backend-production.up.railway.app/api/habits/generate")!
+        let url = URL(string: "https://maple-habit-backend.up.railway.app/api/habits/generate")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
