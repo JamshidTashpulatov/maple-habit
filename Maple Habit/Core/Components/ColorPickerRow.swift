@@ -6,13 +6,13 @@ import UIKit
 struct ColorPickerRow: View {
     @Binding var selectedColor: Color
     let presets: [(Color, String)]
-    @State private var showColorPicker = false
+    var onShowPicker: () -> Void
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
                 Button {
-                    showColorPicker = true
+                    onShowPicker()
                 } label: {
                     Circle()
                         .fill(
@@ -50,10 +50,7 @@ struct ColorPickerRow: View {
         .background(Color.white)
         .clipShape(Capsule())
         .shadow(color: Color.black.opacity(0.05), radius: 11, x: 0, y: 4)
-        .sheet(isPresented: $showColorPicker) {
-            NativeColorPicker(color: $selectedColor)
-                .ignoresSafeArea()
-        }
+        .shadow(color: Color.black.opacity(0.05), radius: 11, x: 0, y: 4)
     }
 }
 
@@ -89,4 +86,23 @@ struct NativeColorPicker: UIViewControllerRepresentable {
             parent.dismiss()
         }
     }
+}
+
+#Preview {
+    ColorPickerRow(
+        selectedColor: .constant(.white),
+        presets: [
+            (.red, "Red"),
+            (.orange, "Orange"),
+            (.yellow, "Yellow"),
+            (.green, "Green"),
+            (.blue, "Blue"),
+            (.purple, "Purple"),
+            (.pink, "Pink"),
+            (.gray, "Gray"),
+            (.black, "Black"),
+            (.white, "White")
+        ],
+        onShowPicker: {}
+    )
 }

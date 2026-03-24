@@ -15,6 +15,7 @@ struct HabitStatsShareView: View {
     @State private var viewState: HabitStatsViewState = .main
     @State private var selectedColor: Color
     @State private var rayOriginY: CGFloat = 0
+    @State private var showColorPicker = false
 
     @State private var showingAlert = false
     @State private var alertMessage = ""
@@ -101,6 +102,30 @@ struct HabitStatsShareView: View {
                     .padding(24)
                     Spacer()
                 }
+            }
+            
+            if showColorPicker {
+                OverlaySheet(isPresented: $showColorPicker) {
+                    VStack(spacing: 0) {
+                        HStack {
+                            Text("Colors")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.black)
+                            Spacer()
+                            CloseButton {
+                                showColorPicker = false
+                            }
+                        }
+                        .padding(.horizontal, 24)
+                        .padding(.top, 24)
+                        .padding(.bottom, 16)
+
+                        NativeColorPicker(color: $selectedColor)
+                            .frame(height: 400)
+                            .padding(.bottom, 16)
+                    }
+                }
+                .zIndex(100)
             }
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.8), value: viewState)
@@ -377,8 +402,10 @@ struct HabitStatsShareView: View {
     }
 
     private var customizeBottomControls: some View {
-        ColorPickerRow(selectedColor: $selectedColor, presets: Color.habitColorPresets)
-            .padding(.horizontal, 24)
+        ColorPickerRow(selectedColor: $selectedColor, presets: Color.habitColorPresets) {
+            showColorPicker = true
+        }
+        .padding(.horizontal, 24)
             .padding(.bottom, 24)
             .transition(.move(edge: .bottom).combined(with: .opacity))
     }

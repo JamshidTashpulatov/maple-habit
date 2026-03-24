@@ -16,6 +16,7 @@ struct AddHabitView: View {
     @State private var showCategoryPicker = false
     @State private var showLogScreen = false
     @State private var showTemplates = false
+    @State private var showSystemColorPicker = false
     @State private var step: Int = 1
     @FocusState private var isTitleFocused: Bool
     @State private var selectedMeasurement: HabitMeasurement = .timer 
@@ -132,8 +133,11 @@ struct AddHabitView: View {
                     .padding(.bottom, 18)
 
                     // MARK: Color picker row
-                    ColorPickerRow(selectedColor: $selectedColor, presets: Color.habitColorPresets)
-                        .padding(.horizontal, 24)
+                    ColorPickerRow(selectedColor: $selectedColor, presets: Color.habitColorPresets) {
+                        isTitleFocused = false
+                        showSystemColorPicker = true
+                    }
+                    .padding(.horizontal, 24)
 
                     Spacer()
                 } else {
@@ -322,14 +326,17 @@ struct AddHabitView: View {
                     }
                 }
             }
-            .disabled(showIconSelector || showTargetPicker || showStreakPicker || showCategoryPicker) 
+            .disabled(showIconSelector || showTargetPicker || showStreakPicker || showCategoryPicker || showTemplates || showSystemColorPicker) 
 
             if showIconSelector {
                 OverlaySheet(isPresented: $showIconSelector) {
                     IconSelectorView(
                         selectedIcon: $selectedIcon,
                         selectedColor: $selectedColor,
-                        isPresented: $showIconSelector
+                        isPresented: $showIconSelector,
+                        onShowPicker: {
+                            showSystemColorPicker = true
+                        }
                     )
                 }
                 .zIndex(1)
@@ -367,6 +374,32 @@ struct AddHabitView: View {
                     )
                 }
                 .zIndex(4)
+            }
+
+            if showSystemColorPicker {
+                OverlaySheet(isPresented: $showSystemColorPicker) {
+                    VStack(spacing: 0) {
+                        HStack {
+                            Text("Colors")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.black)
+                            
+                            Spacer()
+                            
+                            CloseButton {
+                                showSystemColorPicker = false
+                            }
+                        }
+                        .padding(.horizontal, 24)
+                        .padding(.top, 24)
+                        .padding(.bottom, 16)
+
+                        NativeColorPicker(color: $selectedColor)
+                            .frame(height: 400)
+                            .padding(.bottom, 16)
+                    }
+                }
+                .zIndex(4.5)
             }
 
             if showTemplates {
@@ -456,6 +489,7 @@ struct AddHabitView: View {
                 isPresented = false
             }
         }
+        .interactiveDismissDisabled(showIconSelector || showTargetPicker || showStreakPicker || showCategoryPicker || showTemplates || showSystemColorPicker)
     }
 
     private var streakValueString: String {

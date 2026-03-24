@@ -4,6 +4,7 @@ struct IconSelectorView: View {
     @Binding var selectedIcon: String
     @Binding var selectedColor: Color
     @Binding var isPresented: Bool
+    var onShowPicker: () -> Void
 
     private let icons: [[String]] = [
         ["icon-moon", "icon-sun", "icon-cake", "icon-sale", "icon-saturn"],
@@ -111,9 +112,13 @@ struct IconSelectorView: View {
             }
             .frame(maxHeight: 340)
 
-            ColorPickerRow(selectedColor: $selectedColor, presets: colorPresets.map { ($0, String(describing: $0)) })
-                .padding(.horizontal, 24)
-                .padding(.vertical, 24)
+            ColorPickerRow(
+                selectedColor: $selectedColor,
+                presets: colorPresets.map { ($0, String(describing: $0)) },
+                onShowPicker: onShowPicker
+            )
+            .padding(.horizontal, 24)
+            .padding(.vertical, 24)
         }
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
@@ -123,6 +128,6 @@ struct IconSelectorView: View {
 }
 
 #Preview {
-    IconSelectorView(selectedIcon: .constant("icon-moon"), selectedColor: .constant(.black), isPresented: .constant(true))
+    IconSelectorView(selectedIcon: .constant("icon-moon"), selectedColor: .constant(.black), isPresented: .constant(true), onShowPicker: {})
         .background(.black)
 }

@@ -155,7 +155,13 @@ struct TemplatesView: View {
         .padding(.top, 60) 
         .ignoresSafeArea(edges: .bottom)
         .frame(maxHeight: .infinity, alignment: .bottom)
-        .background(Color.overlayColor.ignoresSafeArea())
+        .background(
+            Color.overlayColor
+                .ignoresSafeArea()
+                .onTapGesture {
+                    withAnimation { isPresented = false }
+                }
+        )
     }
 }
 
