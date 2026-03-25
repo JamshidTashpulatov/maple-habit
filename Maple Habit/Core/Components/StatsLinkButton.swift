@@ -5,10 +5,16 @@ struct StatsLinkButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text("Habits Stats")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundColor(.black)
-                .frame(maxWidth: .infinity, alignment: .center)
+            HStack(spacing: 8) {
+                Image("share")
+                    .resizable()
+                    .renderingMode(.template)
+                    .frame(width: 14, height: 14)
+                Text("Share")
+                    .font(.system(size: 13, weight: .bold))
+            }
+            .foregroundColor(.black)
+            .frame(maxWidth: .infinity, alignment: .center)
         }
         .padding(.top, 9)
     }

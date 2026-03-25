@@ -56,8 +56,11 @@ struct AddHabitView: View {
                                 withAnimation { step = 2 }
                             }
                         } label: {
-                            Image("checkmarkwhite")
-                                .frame(width: 44, height: 44)
+                            Text("Next")
+                                .font(.system(size: 15, weight: .bold))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 18)
+                                .frame(height: 44)
                                 .background(Color.checkmarkBgColor)
                                 .cornerRadius(100)
                                 .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
@@ -220,7 +223,7 @@ struct AddHabitView: View {
                                             .foregroundColor(Color(UIColor.systemGray))
 
                                         Image(systemName: "chevron.right")
-                                            .font(.system(size: 14, weight: .semibold))
+                                            .font(.system(size: 18, weight: .semibold))
                                             .foregroundColor(Color(UIColor.systemGray3))
                                     }
                                     .contentShape(Rectangle())
@@ -428,11 +431,12 @@ struct AddHabitView: View {
                 .zIndex(5)
             }
         }
-        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: showIconSelector)
-        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: showTargetPicker)
-        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: showStreakPicker)
-        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: showCategoryPicker)
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: showTemplates)
+        .animation(.spring(response: 0.25, dampingFraction: 0.8), value: showIconSelector)
+        .animation(.spring(response: 0.25, dampingFraction: 0.8), value: showTargetPicker)
+        .animation(.spring(response: 0.25, dampingFraction: 0.8), value: showStreakPicker)
+        .animation(.spring(response: 0.25, dampingFraction: 0.8), value: showCategoryPicker)
+        .animation(.spring(response: 0.25, dampingFraction: 0.8), value: showSystemColorPicker)
+        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: showTemplates)
         .onAppear {
             if let habit = editingHabit {
                 title = habit.title

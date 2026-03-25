@@ -68,7 +68,7 @@ struct HeaderView: View, Equatable {
                         .foregroundStyle(.white)
 
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.7))
                 }
                 .padding(.horizontal, 14)

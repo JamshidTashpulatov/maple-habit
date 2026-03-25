@@ -10,6 +10,7 @@ struct LogHabitView: View {
     @State private var isCompleted = false
     @State private var isPressing = false
     @State private var secondTimer: Timer? = nil
+    @State private var hapticTimer: Timer? = nil
     @State private var completionTask: DispatchWorkItem? = nil
 
     var body: some View {
@@ -104,10 +105,19 @@ struct LogHabitView: View {
             pressProgress = 1.0
         }
 
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+
         secondTimer?.invalidate()
         secondTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
             if currentSecond < 3 {
                 currentSecond += 1
+            }
+        }
+
+        hapticTimer?.invalidate()
+        hapticTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
+            if isPressing && !isCompleted {
+                UIImpactFeedbackGenerator(style: .soft).impactOccurred()
             }
         }
 

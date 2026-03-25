@@ -79,7 +79,7 @@ struct HabitStatsShareView: View {
 
                 mainCard
                     .scaleEffect(viewState == .main ? 1.0 : 0.8)
-                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: viewState)
+                    .animation(.spring(response: 0.3, dampingFraction: 0.8), value: viewState)
 
                 bottomControls
             }
@@ -128,7 +128,7 @@ struct HabitStatsShareView: View {
                 .zIndex(100)
             }
         }
-        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: viewState)
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: viewState)
         .alert(isPresented: $showingAlert) {
             Alert(title: Text("Success"), message: Text(alertMessage), dismissButton: .default(Text("OK")))
         }
@@ -223,6 +223,9 @@ struct HabitStatsShareView: View {
                 Spacer()
 
                 statsCards
+
+                attributionRow
+                    .padding(.bottom, viewState == .main ? 20 : 24)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: viewState == .main ? .infinity : 600)
@@ -241,7 +244,7 @@ struct HabitStatsShareView: View {
             }
         }
         .padding(.horizontal, 24)
-        .padding(.bottom, viewState == .main ? 20 : 24)
+        .padding(.bottom, 12)
         .padding(.top, 24)
         .background(
             VStack(spacing: 0) {
@@ -412,7 +415,7 @@ struct HabitStatsShareView: View {
 
     private let shareOptions: [(String, String, Color)] = [
         ("Download", "download", .green),
-        ("Copy Link", "copylink", .gray),
+        ("Copy", "copylink", .gray),
         ("Instagram", "instagram", .purple),
         ("Tiktok", "tiktok", .black),
         ("Telegram", "telegram", .blue),
@@ -454,18 +457,19 @@ struct HabitStatsShareView: View {
             UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
             alertMessage = "Image saved to Photos!"
             showingAlert = true
-        case "Copy Link":
+        case "Copy":
             UIPasteboard.general.image = image
             alertMessage = "Image copied to clipboard!"
             showingAlert = true
         case "Instagram":
             shareToInstagram(image: image)
+        case "Tiktok":
+            shareToTikTok(image: image)
         case "Whatsapp":
             shareToWhatsApp(image: image)
         case "Telegram":
             shareToTelegram(image: image)
         default:
-
             presentShareSheet(items: [image, "Check out my habit stats!"])
         }
     }
@@ -500,6 +504,21 @@ struct HabitStatsShareView: View {
         if let url = URL(string: "whatsapp://send?text=Check%20out%20my%20habit%20stats!(Image%20copied%20to%20clipboard)"),
            UIApplication.shared.canOpenURL(url) {
             UIApplication.shared.open(url)
+        } else {
+            presentShareSheet(items: [image])
+        }
+    }
+
+    private func shareToTikTok(image: ImageType) {
+        // Save to Photos first (TikTok reads from camera roll)
+        UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
+        if let url = URL(string: "tiktok://"),
+           UIApplication.shared.canOpenURL(url) {
+            alertMessage = "Image saved! Opening TikTok..."
+            showingAlert = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                UIApplication.shared.open(url)
+            }
         } else {
             presentShareSheet(items: [image])
         }
@@ -570,9 +589,28 @@ struct HabitStatsShareView: View {
                 Spacer()
 
                 statsCards
+                
+                attributionRow
+                    .padding(.top, 15)
             }
         }
         .frame(width: UIScreen.main.bounds.width, height: UIScreen.main.bounds.height)
+    }
+
+    private var attributionRow: some View {
+        HStack(spacing: 2) {
+            Text("Powered by ")
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .foregroundColor(.white.opacity(0.8))
+            
+            HStack(spacing: 0) {
+                Image("icon")
+                
+                Text("Maple Habit")
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .foregroundColor(.white)
+            }
+        }
     }
 
     @MainActor

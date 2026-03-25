@@ -85,15 +85,15 @@ struct MonthlyCalendarView: View {
             HStack(spacing: 6) {
                 Button { changeMonth(by: -1) } label: {
                     Image("chevronleft")
-                        .frame(width: 21, height: 21)
+                        .frame(width: 32, height: 32)
                         .background(Color.chevronBgColor)
-                        .cornerRadius(7)
+                        .cornerRadius(10)
                 }
                 Button { changeMonth(by: 1) } label: {
                     Image("chevronright")
-                        .frame(width: 21, height: 21)
+                        .frame(width: 32, height: 32)
                         .background(Color.chevronBgColor)
-                        .cornerRadius(7)
+                        .cornerRadius(10)
                 }
             }
         }

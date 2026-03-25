@@ -26,7 +26,7 @@ struct SettingRowView: View {
 
             if showChevron {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 18, weight: .semibold))
                     .foregroundColor(Color(UIColor.systemGray3))
             }
         }

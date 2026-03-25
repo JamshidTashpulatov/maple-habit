@@ -62,7 +62,7 @@ struct StatisticsView: View {
                     Text(pickerButtonTitle)
                         .font(.system(size: 14, weight: .semibold))
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
                 }
                 .foregroundColor(.black)
                 .padding(.horizontal, 20)

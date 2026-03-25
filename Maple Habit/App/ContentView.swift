@@ -47,7 +47,7 @@ struct ContentView: View {
                     onDragChanged: handleDragChanged,
                     onDragEnded: handleDragEnded,
                     onSelect: { habit in
-                        withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
                             selectedHabitForDetail = habit
                         }
                     },

@@ -10,6 +10,9 @@ struct StatNavigationHeader: View {
             HStack {
                 Button(action: onPrev) {
                     Image("stats-chevronleft")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 28, height: 28)
                 }
                 Spacer()
                 Text(title)
@@ -17,6 +20,9 @@ struct StatNavigationHeader: View {
                 Spacer()
                 Button(action: onNext) {
                     Image("stats-chevronright")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 28, height: 28)
                 }
             }
             .padding(.horizontal, 8)
