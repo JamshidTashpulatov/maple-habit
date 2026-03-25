@@ -138,6 +138,20 @@ struct SettingsView: View {
 //                            showRateAppModal = true
 //                        }
                     }
+                    
+                    SettingsRowButton(
+                        icon: "privacy",
+                        title: "Privacy and Policy"
+                    ) {
+                        openUrl(AppConstants.ppURL)
+                    }
+                    
+                    SettingsRowButton(
+                        icon: "terms",
+                        title: "Terms of Use"
+                    ) {
+                        openUrl(AppConstants.touURL)
+                    }
                 }
                 .padding(.bottom, 39)
             }
