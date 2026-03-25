@@ -14,9 +14,9 @@ class PaywallViewModel: ObservableObject {
     @Published var products: [SubscriptionManagerViewModel] = []
     @Published var closed = false
     @Published var isLoading = false
-    
+    @Published var offerProduct: SubscriptionManagerViewModel?
     let subsManager: SubscriptionManager = .shared
-    
+    let isOfferPaywall: Bool
     let highlights: [String] = [
         "Track unlimited habits",
         "Get smart AI suggestions",
@@ -26,9 +26,14 @@ class PaywallViewModel: ObservableObject {
     
     private var cancellables = Set<AnyCancellable>()
     
-    init(){
+    init(isOfferPaywall: Bool){
+        self.isOfferPaywall = isOfferPaywall
         subsManager.$products
             .assign(to: \.products, on: self)
+            .store(in: &cancellables)
+        
+        subsManager.$offerProduct
+            .assign(to: \.offerProduct, on: self)
             .store(in: &cancellables)
     }
     
@@ -60,6 +65,9 @@ class PaywallViewModel: ObservableObject {
     }
     
     func selectedProduct() -> SubscriptionManagerViewModel? {
+        if isOfferPaywall {
+            return offerProduct
+        }
         return products[safe: selectedSegment]
     }
     

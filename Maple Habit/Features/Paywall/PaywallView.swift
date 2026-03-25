@@ -9,7 +9,7 @@ import SwiftUI
 
 struct PaywallView: View {
     
-    @StateObject var viewModel = PaywallViewModel()
+    @StateObject var viewModel = PaywallViewModel(isOfferPaywall: false)
     @Environment(\.dismiss) var dismiss
     
     var body: some View {
@@ -72,6 +72,7 @@ struct PaywallView: View {
             Text("More power. More clarity. More growth.")
                 .build(color: .grayColor4, font: .medium(15))
         }
+        .multilineTextAlignment(.center)
     }
     
     @ViewBuilder

@@ -35,6 +35,17 @@ enum SubscriptionPeriodType {
             return "Billed Weekly"
         }
     }
+    
+    var subtitle: String {
+        switch self {
+        case .month:
+            return "A full month on maple"
+        case .year:
+            return "A full year on maple"
+        case .week:
+            return "A full week on maple"
+        }
+    }
 }
 
 @MainActor
@@ -42,6 +53,7 @@ class SubscriptionManager: ObservableObject {
     static let shared = SubscriptionManager()
     
     @Published var products: [SubscriptionManagerViewModel] = []
+    @Published var offerProduct: SubscriptionManagerViewModel?
     @Published var isSubscribed: Bool = false
     @Published var currentProduct: Product?
     @Published var subscriptionStatus: Product.SubscriptionInfo.Status?
@@ -68,7 +80,8 @@ class SubscriptionManager: ObservableObject {
     func fetchProducts() async {
         do {
             let storeProducts = try await Product.products(for: Constants.allSubscriptionProductIds)
-
+            let offerProducts = try await Product.products(for: [AppConstants.offerProductID])
+            
             var mappedProducts: [SubscriptionManagerViewModel] = storeProducts.compactMap { product in
                 guard let subscription = product.subscription else { return nil }
 
@@ -81,7 +94,7 @@ class SubscriptionManager: ObservableObject {
                 let period: String
 
                 switch (unit, value) {
-                case(.week, 1):
+                case (.week, 1):
                     period = "Weekly"
                     periodType = .week
                 case (.month, 1):
@@ -100,13 +113,13 @@ class SubscriptionManager: ObservableObject {
                     product: product,
                     periodType: periodType,
                     numericPrice: priceDecimal,
-                    hasTrial: product.subscription?.introductoryOffer != nil,
+                    hasTrial: subscription.introductoryOffer != nil,
                     discountPercent: nil
                 )
             }
 
             mappedProducts = mappedProducts.map { product in
-                return SubscriptionManagerViewModel(
+                SubscriptionManagerViewModel(
                     price: product.price,
                     period: product.period,
                     product: product.product,
@@ -118,6 +131,42 @@ class SubscriptionManager: ObservableObject {
             }
 
             self.products = mappedProducts
+
+            if let offer = offerProducts.first,
+               let subscription = offer.subscription {
+
+                let unit = subscription.subscriptionPeriod.unit
+                let value = subscription.subscriptionPeriod.value
+
+                let periodType: SubscriptionPeriodType
+                let period: String
+
+                switch (unit, value) {
+                case (.week, 1):
+                    period = "Weekly"
+                    periodType = .week
+                case (.month, 1):
+                    period = "Monthly"
+                    periodType = .month
+                case (.year, 1):
+                    period = "Yearly"
+                    periodType = .year
+                default:
+                    period = "\(value)/\(unit)"
+                    periodType = .month
+                }
+
+                self.offerProduct = SubscriptionManagerViewModel(
+                    price: offer.displayPrice,
+                    period: period,
+                    product: offer,
+                    periodType: periodType,
+                    numericPrice: offer.price,
+                    hasTrial: subscription.introductoryOffer != nil,
+                    discountPercent: "80%"
+                )
+            }
+
         } catch {
             print("Failed to fetch products: \(error)")
         }
