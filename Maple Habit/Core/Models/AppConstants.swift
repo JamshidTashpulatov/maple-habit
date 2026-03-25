@@ -13,7 +13,7 @@ struct AppConstants {
     static var touURL = "https://www.youtube.com/"
     static var inAppSubscriptions: [String] = [
         "com.habit.garden.monthly",
-        "com.habit.garden.weekly"
+        "com.habit.garden.yearly"
     ]
     static var apiKey = \"\"
     static var closeDelay: Int = 5
