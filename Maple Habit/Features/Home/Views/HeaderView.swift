@@ -1,6 +1,9 @@
 import SwiftUI
 
 typealias VoidBlock = () -> Void
+typealias Closure<T> = (T) -> ()
+typealias AClosure<A, B> = (A, B) -> ()
+
 
 struct HeaderView: View, Equatable {
     let habitCount: Int

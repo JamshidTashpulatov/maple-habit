@@ -59,8 +59,10 @@ struct ContentView: View {
                         isShowingAddHabit = true
                     },
                     onAddHabit: {
-                        habitToEdit = nil
-                        isShowingAddHabit = true
+                        viewModel.canUse {
+                            habitToEdit = nil
+                            isShowingAddHabit = true
+                        }
                     }
                 )
                 .background(Color.white)
@@ -84,8 +86,10 @@ struct ContentView: View {
         .overlay(alignment: .bottom) {
             TabBarView(
                 onAddHabit: {
-                    habitToEdit = nil
-                    isShowingAddHabit = true
+                    viewModel.canUse {
+                        habitToEdit = nil
+                        isShowingAddHabit = true
+                    }
                 },
                 onStatsTap: {
                     isShowingStatistics = true

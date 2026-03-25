@@ -32,15 +32,18 @@ struct HabitListView: View {
                                 )
                             }
                     )
-            } else {
-                header
-                dashedDivider
             }
 
             ScrollView(showsIndicators: false) {
-                if viewModel.habits.isEmpty {
+                if viewModel.habitsLoading {
+                    ProgressView()
+                        .scaleEffect(2)
+                }
+                if viewModel.habits.isEmpty, !viewModel.habitsLoading {
                     EmptyStateView(onAddHabit: { onAddHabit?() })
                 } else if !scheduledHabits.isEmpty {
+                    header
+                    dashedDivider
                     VStack(spacing: 0) {
                         let today = Calendar.current.startOfDay(for: Date())
                         let target = Calendar.current.startOfDay(for: viewModel.selectedDate)

@@ -199,6 +199,22 @@ class SubscriptionManager: ObservableObject {
             }
         }
     }
+    
+    func canUse(completion: Closure<Bool>?, showPaywall: VoidBlock?) {
+        if !UserDefaultsStore.isSubscribed {
+            if AppConstants.freeLimit == UserDefaultsStore.usedCount {
+                completion?(false)
+                showPaywall?()
+                return
+            }
+            UserDefaultsStore.usedCount += 1
+            completion?(true)
+            return
+        } else {
+            completion?(true)
+        }
+        
+    }
 }
 
 extension Decimal {

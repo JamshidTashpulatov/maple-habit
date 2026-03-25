@@ -25,8 +25,12 @@ struct UserDefaultsValue<T> {
 struct UserDefaultsStore {
     enum Keys: String {
         case isSubscribed
+        case usedCount
     }
     
     @UserDefaultsValue(key: Keys.isSubscribed.rawValue, defaultValue: false)
     static var isSubscribed: Bool
+    
+    @UserDefaultsValue(key: Keys.usedCount.rawValue, defaultValue: 0)
+    static var usedCount: Int
 }
