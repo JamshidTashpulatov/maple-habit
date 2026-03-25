@@ -147,7 +147,7 @@ struct ContentView: View {
             .presentationDragIndicator(.hidden)
         }
         .sheet(isPresented: $isShowingSettings) {
-            SettingsView(isPresented: $isShowingSettings, onReset: {
+            SettingsView(isPresented: $isShowingSettings, isSubscribed: viewModel.isSubscribed, onReset: {
                 viewModel.resetAllProgress()
             }, onExport: {
                 viewModel.exportData()

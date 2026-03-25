@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Binding var isPresented: Bool
+    var isSubscribed: Bool = false
     var onReset: (() -> Void)? = nil
     var onExport: (() -> Data?)? = nil
     var onImport: ((Data) -> Void)? = nil
@@ -26,6 +27,7 @@ struct SettingsView: View {
 
     @State private var showRateAppModal: Bool = false
     @State private var rating: Int = 0
+    @State private var showPaywall: Bool = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -104,11 +106,13 @@ struct SettingsView: View {
                     }
                     .buttonStyle(PlainButtonStyle())
 
-                    SettingsRowButton(
-                        icon: "settings-stars",
-                        title: "What's included in Pro?"
-                    ) {
-
+                    if !isSubscribed {
+                        SettingsRowButton(
+                            icon: "settings-stars",
+                            title: "What's included in Pro?"
+                        ) {
+                            showPaywall = true
+                        }
                     }
 
                     SettingsRowButton(
@@ -299,6 +303,9 @@ struct SettingsView: View {
                 }
                 .zIndex(203)
             }
+        }
+        .sheet(isPresented: $showPaywall) {
+            PaywallView()
         }
     }
 }

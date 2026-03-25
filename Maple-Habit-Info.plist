@@ -19,5 +19,12 @@
 			</array>
 		</dict>
 	</dict>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>instagram-stories</string>
+		<string>whatsapp</string>
+		<string>tg</string>
+		<string>tiktok</string>
+	</array>
 </dict>
 </plist>
