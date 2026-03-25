@@ -21,6 +21,7 @@
 		0F3682392F71931D00D0A3E1 /* LaunchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F3682382F71931D00D0A3E1 /* LaunchViewModel.swift */; };
 		0F36823B2F71945D00D0A3E1 /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F36823A2F71945D00D0A3E1 /* AppCoordinator.swift */; };
 		0F4C77D02F74087C009CB4FD /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F4C77CF2F74087C009CB4FD /* AppConfig.swift */; };
+		0F4C77D42F745F6D009CB4FD /* ViewExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F4C77D32F745F6D009CB4FD /* ViewExtension.swift */; };
 		0FB9E1852F5EAB9E00DEEAEC /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FB9E1322F5EAB9E00DEEAEC /* ContentView.swift */; };
 		0FB9E1872F5EAB9E00DEEAEC /* CircleIconButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FB9E1352F5EAB9E00DEEAEC /* CircleIconButton.swift */; };
 		0FB9E1882F5EAB9E00DEEAEC /* CloseButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FB9E1362F5EAB9E00DEEAEC /* CloseButton.swift */; };
@@ -108,6 +109,7 @@
 		0F3682382F71931D00D0A3E1 /* LaunchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchViewModel.swift; sourceTree = "<group>"; };
 		0F36823A2F71945D00D0A3E1 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
 		0F4C77CF2F74087C009CB4FD /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		0F4C77D32F745F6D009CB4FD /* ViewExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewExtension.swift; sourceTree = "<group>"; };
 		0FB9E1322F5EAB9E00DEEAEC /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		0FB9E1352F5EAB9E00DEEAEC /* CircleIconButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircleIconButton.swift; sourceTree = "<group>"; };
 		0FB9E1362F5EAB9E00DEEAEC /* CloseButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloseButton.swift; sourceTree = "<group>"; };
@@ -260,6 +262,7 @@
 				0FB9E1482F5EAB9E00DEEAEC /* ColorExtension.swift */,
 				0FB9E1492F5EAB9E00DEEAEC /* FontExtension.swift */,
 				0F3682312F71538700D0A3E1 /* ArrayExtension.swift */,
+				0F4C77D32F745F6D009CB4FD /* ViewExtension.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -724,6 +727,7 @@
 				10BFB2442F6EC8EB006A9516 /* OnboardingMovingButton.swift in Sources */,
 				0FB9E19F2F5EAB9E00DEEAEC /* AIService.swift in Sources */,
 				0FB9E1A02F5EAB9E00DEEAEC /* AddHabitConfiguration.swift in Sources */,
+				0F4C77D42F745F6D009CB4FD /* ViewExtension.swift in Sources */,
 				0F3682242F6FF4DA00D0A3E1 /* PaywallViewModel.swift in Sources */,
 				0FB9E1A12F5EAB9E00DEEAEC /* AddHabitView.swift in Sources */,
 				10BFB24A2F6EDA43006A9516 /* PersonalizationFlowView.swift in Sources */,

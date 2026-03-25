@@ -207,7 +207,6 @@ class SubscriptionManager: ObservableObject {
                 showPaywall?()
                 return
             }
-            UserDefaultsStore.usedCount += 1
             completion?(true)
             return
         } else {

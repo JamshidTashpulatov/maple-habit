@@ -127,6 +127,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: $isShowingAddHabit) {
             AddHabitView(isPresented: $isShowingAddHabit, editingHabit: habitToEdit) { habit in
+                UserDefaultsStore.usedCount += 1
                 if habitToEdit != nil {
                     viewModel.updateHabit(habit)
                 } else {

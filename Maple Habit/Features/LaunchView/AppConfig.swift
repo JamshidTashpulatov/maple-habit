@@ -15,4 +15,5 @@ struct AppConfig: Decodable {
     let termsOfUse: String
     let privacyPolicy: String
     let shareURL: String
+    let contactMail: String
 }

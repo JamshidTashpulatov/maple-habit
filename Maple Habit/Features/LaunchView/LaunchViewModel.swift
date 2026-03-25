@@ -53,6 +53,7 @@ class LaunchViewModel: ObservableObject {
                     AppConstants.touURL = config.termsOfUse
                     AppConstants.ppURL = config.privacyPolicy
                     AppConstants.appURL = config.shareURL
+                    AppConstants.contactMail = config.contactMail
                 } catch {
                     print("❌ Failed to decode appConfig:", error)
                 }

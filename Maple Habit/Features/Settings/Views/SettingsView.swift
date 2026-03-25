@@ -119,27 +119,24 @@ struct SettingsView: View {
                         icon: "settings-chat",
                         title: "Send feedback"
                     ) {
-                        if let url = URL(string: "mailto:jamshidbektashpulatov@gmail.com?subject=Feedback%20-%20Maple%20Habit") {
-                            UIApplication.shared.open(url)
-                        }
+                        mailTo(AppConstants.contactMail)
                     }
 
                     SettingsRowButton(
                         icon: "settings-promotion",
                         title: "Report a bug"
                     ) {
-                        if let url = URL(string: "mailto:jamshidbektashpulatov@gmail.com?subject=Bug%20Report%20-%20Maple%20Habit") {
-                            UIApplication.shared.open(url)
-                        }
+                        mailTo(AppConstants.contactMail)
                     }
 
                     SettingsRowButton(
                         icon: "settings-star",
                         title: "Rate the app"
                     ) {
-                        withAnimation {
-                            showRateAppModal = true
-                        }
+                        rateApp()
+//                        withAnimation {
+//                            showRateAppModal = true
+//                        }
                     }
                 }
                 .padding(.bottom, 39)
