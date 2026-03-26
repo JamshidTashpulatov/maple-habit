@@ -52,6 +52,7 @@ struct OfferProductView: View {
     OfferProductView(
         price: "$54.99",
         period: "Annual",
-        periodSubtitle: "A full year on maple"
+        periodSubtitle: "A full year on maple",
+        isLoading: false
     )
 }
