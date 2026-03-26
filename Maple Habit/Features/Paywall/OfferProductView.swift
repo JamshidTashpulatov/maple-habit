@@ -12,6 +12,7 @@ struct OfferProductView: View {
     let price: String
     let period: String
     let periodSubtitle: String
+    let isLoading: Bool
     
     var body: some View {
         HStack {
@@ -28,6 +29,12 @@ struct OfferProductView: View {
             Text(price)
                 .build(color: .white, font: .bold(23))
         }
+        .overlay(alignment: .center, content: {
+            if isLoading {
+                ProgressView()
+                    .scaleEffect(1.5)
+            }
+        })
         .frame(maxWidth: .infinity)
         .padding(30)
         .frame(height: 120)

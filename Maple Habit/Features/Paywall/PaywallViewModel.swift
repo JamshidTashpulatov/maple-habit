@@ -15,6 +15,7 @@ class PaywallViewModel: ObservableObject {
     @Published var closed = false
     @Published var isLoading = false
     @Published var offerProduct: SubscriptionManagerViewModel?
+    @Published var loadingProduct = false
     let subsManager: SubscriptionManager = .shared
     let isOfferPaywall: Bool
     let highlights: [String] = [
@@ -31,8 +32,11 @@ class PaywallViewModel: ObservableObject {
         subsManager.$products
             .assign(to: \.products, on: self)
             .store(in: &cancellables)
-        
+        loadingProduct = true
         subsManager.$offerProduct
+            .handleEvents(receiveOutput: { _ in
+                self.loadingProduct = false
+            })
             .assign(to: \.offerProduct, on: self)
             .store(in: &cancellables)
     }

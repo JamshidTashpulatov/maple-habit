@@ -59,7 +59,8 @@ struct OfferPaywallView: View {
             OfferProductView(
                 price: viewModel.selectedProduct()?.price ?? "",
                 period: viewModel.selectedProduct()?.period ?? "",
-                periodSubtitle: viewModel.selectedProduct()?.periodType.subtitle ?? ""
+                periodSubtitle: viewModel.selectedProduct()?.periodType.subtitle ?? "",
+                isLoading: viewModel.loadingProduct
             )
             
             FullWidthButton(

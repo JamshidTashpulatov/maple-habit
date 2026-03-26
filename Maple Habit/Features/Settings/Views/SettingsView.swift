@@ -50,9 +50,14 @@ struct SettingsView: View {
                         title: "Transfer data",
                         showPro: true
                     ) {
-                        withAnimation {
-                            showTransferData = true
+                        if !UserDefaultsStore.isSubscribed {
+                            showPaywall = true
+                        } else {
+                            withAnimation {
+                                showTransferData = true
+                            }
                         }
+                        
                     }
 
                     SettingsRowButton(
