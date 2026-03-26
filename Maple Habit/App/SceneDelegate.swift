@@ -57,6 +57,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func scheduleOfferNotification() {
+        guard !UserDefaultsStore.pushSent else { return }
+        UserDefaultsStore.pushSent = true
         let content = UNMutableNotificationContent()
         content.title = "🔥 Flash Sale!"
         content.body = "Your 80% discount is waiting. Don’t miss it!"
