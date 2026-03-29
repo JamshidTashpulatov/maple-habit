@@ -71,6 +71,24 @@ struct HabitListView: View {
                         }
                     }
                     .padding(.bottom, 100)
+                } else {
+                    header
+                    dashedDivider
+                    Color.clear
+                        .frame(height: 1)
+                        .contentShape(Rectangle())
+                        .gesture(
+                            DragGesture(minimumDistance: 8)
+                                .onChanged { value in
+                                    onDragChanged?(value.translation.height)
+                                }
+                                .onEnded { value in
+                                    onDragEnded?(
+                                        value.translation.height,
+                                        value.predictedEndTranslation.height
+                                    )
+                                }
+                        )
                 }
             }
         }
