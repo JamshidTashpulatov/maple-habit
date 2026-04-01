@@ -49,7 +49,11 @@
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "75A7CE03",
-          "introductoryOffer" : null,
+          "introductoryOffer" : {
+            "internalID" : "1FE07C55",
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P3D"
+          },
           "localizations" : [
             {
               "description" : "",
@@ -85,9 +89,9 @@
               "locale" : "en_US"
             }
           ],
-          "productID" : "com.habit.garden.weekly",
-          "recurringSubscriptionPeriod" : "P1W",
-          "referenceName" : "com.habit.garden.weekly",
+          "productID" : "com.habit.garden.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "com.habit.garden.yearly",
           "subscriptionGroupID" : "C1FC89AE",
           "type" : "RecurringSubscription",
           "winbackOffers" : [

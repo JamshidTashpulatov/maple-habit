@@ -16,6 +16,9 @@ struct PaywallView: View {
         ZStack {
             Color.white.ignoresSafeArea()
             contentView
+                .padding(.horizontal, 30)
+                .padding(.bottom, 8)
+                .padding(.top, 40)
         }
         .overlay(alignment: .top) {
             topBarView
@@ -28,11 +31,29 @@ struct PaywallView: View {
     }
     
     var contentView: some View {
-        VStack(spacing: 24) {
-            titleView
-            DashedLine()
-                .padding(.horizontal, -30)
-            scrollContentView
+        VStack(spacing: 16) {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    Image(.iconSmall)
+                    Image(.appRating)
+                }
+                DashedLine()
+                VStack(spacing: 6) {
+                    Text("Get access to unlimited habits")
+                        .build(color: .black, font: .bold(28))
+                        .multilineTextAlignment(.center)
+                    HStack(spacing: 16) {
+                        Image(.highlight1)
+                        Image(.highlight2)
+                    }
+                }
+            }
+            
+            productListView
+            
+            PaywallTrialView(isOn: $viewModel.isTrialOn)
+                .padding(.bottom, 12)
+            
             FullWidthButton(
                 title: "Unlock Pro Now",
                 style: .primary,
@@ -43,11 +64,23 @@ struct PaywallView: View {
             
             Text("Bill reoccurs • Cancel at anytime")
                 .build(color: .grayColor4, font: .medium(14))
-            
         }
-        .padding(.horizontal, 30)
-        .padding(.top, 68)
-        .padding(.bottom, 8)
+    }
+    
+    var productListView: some View {
+        ForEach(viewModel.products) { product in
+            Button {
+                viewModel.currentProduct = product
+                viewModel.isTrialOn = product.hasTrial
+            } label: {
+                ProductView(
+                    price: product.price,
+                    period: product.period,
+                    periodSubtitle: product.periodType.title,
+                    isSelected: viewModel.currentProduct == product
+                )
+            }
+        }
     }
     
     var topBarView: some View {
@@ -63,45 +96,6 @@ struct PaywallView: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 23)
-    }
-    
-    var titleView: some View {
-        VStack(spacing: 8){
-            Text("Grow stronger habits daily")
-                .build(color: .blackButtonBGColor, font: .bold(24))
-            Text("More power. More clarity. More growth.")
-                .build(color: .grayColor4, font: .medium(15))
-        }
-        .multilineTextAlignment(.center)
-    }
-    
-    @ViewBuilder
-    var scrollContentView: some View {
-        let selectedProduct = viewModel.selectedProduct()
-        ScrollView(showsIndicators: false) {
-            pickerView
-            ProductView(price: selectedProduct?.price ?? "", subtitle: selectedProduct?.periodType.title ?? "")
-                .padding(.top, 24)
-            highlightView
-                .padding(.top, 8)
-        }
-    }
-    
-    var pickerView: some View {
-        Picker("", selection: $viewModel.selectedSegment) {
-            ForEach(0..<viewModel.products.count, id: \.self) { index in
-                Text(viewModel.products[index].period).tag(index)
-            }
-        }
-        .pickerStyle(.segmented)
-    }
-
-    var highlightView: some View {
-        VStack(spacing: 30) {
-            ForEach(viewModel.highlights, id: \.self){ text in
-                HighlightLabel(title: text)
-            }
-        }
     }
     
 }

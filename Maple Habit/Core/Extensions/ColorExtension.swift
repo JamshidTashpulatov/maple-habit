@@ -40,7 +40,7 @@ extension Color {
 }
 
 extension Color {
-
+    static let productBackground = Color(hex: "F3F4F6")
     static let dashColor = Color(hex: "E6E6E6")
     // MARK: - Overlays
     static let overlayColor = Color.black.opacity(0.4)

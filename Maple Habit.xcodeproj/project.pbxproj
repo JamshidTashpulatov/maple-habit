@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0F2B4A1A2F7CDF0700B0FED7 /* PaywallTrialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F2B4A192F7CDF0700B0FED7 /* PaywallTrialView.swift */; };
 		0F3682222F6FE96300D0A3E1 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F3682212F6FE96300D0A3E1 /* PaywallView.swift */; };
 		0F3682242F6FF4DA00D0A3E1 /* PaywallViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F3682232F6FF4DA00D0A3E1 /* PaywallViewModel.swift */; };
 		0F3682262F71358100D0A3E1 /* DashedLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F3682252F71358100D0A3E1 /* DashedLine.swift */; };
@@ -98,6 +99,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0F2B4A192F7CDF0700B0FED7 /* PaywallTrialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallTrialView.swift; sourceTree = "<group>"; };
 		0F3682212F6FE96300D0A3E1 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
 		0F3682232F6FF4DA00D0A3E1 /* PaywallViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallViewModel.swift; sourceTree = "<group>"; };
 		0F3682252F71358100D0A3E1 /* DashedLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashedLine.swift; sourceTree = "<group>"; };
@@ -212,6 +214,7 @@
 				0F3682232F6FF4DA00D0A3E1 /* PaywallViewModel.swift */,
 				0F4C77D52F74667B009CB4FD /* OfferPaywallView.swift */,
 				0F4C77D72F746997009CB4FD /* OfferProductView.swift */,
+				0F2B4A192F7CDF0700B0FED7 /* PaywallTrialView.swift */,
 			);
 			path = Paywall;
 			sourceTree = "<group>";
@@ -780,6 +783,7 @@
 				0F4C77D62F74667B009CB4FD /* OfferPaywallView.swift in Sources */,
 				0FB9E1BA2F5EAB9E00DEEAEC /* HabitStatsShareView.swift in Sources */,
 				0FB9E1BB2F5EAB9E00DEEAEC /* StatisticHabitCard.swift in Sources */,
+				0F2B4A1A2F7CDF0700B0FED7 /* PaywallTrialView.swift in Sources */,
 				0FB9E1BC2F5EAB9E00DEEAEC /* StatisticsView.swift in Sources */,
 				10BFB2402F6EC557006A9516 /* OnboardingView.swift in Sources */,
 				0F4C77D82F746997009CB4FD /* OfferProductView.swift in Sources */,

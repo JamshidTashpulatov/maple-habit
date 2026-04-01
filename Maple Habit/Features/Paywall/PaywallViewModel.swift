@@ -10,12 +10,13 @@ import Combine
 
 class PaywallViewModel: ObservableObject {
     
-    @Published var selectedSegment = 0
+    @Published var currentProduct: SubscriptionManagerViewModel?
     @Published var products: [SubscriptionManagerViewModel] = []
     @Published var closed = false
     @Published var isLoading = false
     @Published var offerProduct: SubscriptionManagerViewModel?
     @Published var loadingProduct = false
+    @Published var isTrialOn = false
     let subsManager: SubscriptionManager = .shared
     let isOfferPaywall: Bool
     let highlights: [String] = [
@@ -30,6 +31,10 @@ class PaywallViewModel: ObservableObject {
     init(isOfferPaywall: Bool){
         self.isOfferPaywall = isOfferPaywall
         subsManager.$products
+            .handleEvents(receiveOutput: { products in
+                self.currentProduct = products.first
+                self.isTrialOn = self.currentProduct?.hasTrial ?? false
+            })
             .assign(to: \.products, on: self)
             .store(in: &cancellables)
         loadingProduct = true
@@ -38,6 +43,12 @@ class PaywallViewModel: ObservableObject {
                 self.loadingProduct = false
             })
             .assign(to: \.offerProduct, on: self)
+            .store(in: &cancellables)
+        
+        $isTrialOn
+            .sink(receiveValue: { isTrialOn in
+                self.currentProduct = self.products.first(where: { $0.hasTrial == isTrialOn })
+            })
             .store(in: &cancellables)
     }
     
@@ -72,7 +83,7 @@ class PaywallViewModel: ObservableObject {
         if isOfferPaywall {
             return offerProduct
         }
-        return products[safe: selectedSegment]
+        return currentProduct
     }
     
 }

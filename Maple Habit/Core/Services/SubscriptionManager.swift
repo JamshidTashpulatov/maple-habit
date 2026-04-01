@@ -10,7 +10,8 @@ import Combine
 import UIKit
 import StoreKit
 
-struct SubscriptionManagerViewModel {
+struct SubscriptionManagerViewModel: Equatable, Identifiable {
+    let id: String
     let price: String
     let period: String
     let product: Product
@@ -108,6 +109,7 @@ class SubscriptionManager: ObservableObject {
                 }
 
                 return SubscriptionManagerViewModel(
+                    id: product.id,
                     price: price,
                     period: period,
                     product: product,
@@ -120,6 +122,7 @@ class SubscriptionManager: ObservableObject {
 
             mappedProducts = mappedProducts.map { product in
                 SubscriptionManagerViewModel(
+                    id: product.id,
                     price: product.price,
                     period: product.period,
                     product: product.product,
@@ -157,6 +160,7 @@ class SubscriptionManager: ObservableObject {
                 }
 
                 self.offerProduct = SubscriptionManagerViewModel(
+                    id: offer.id,
                     price: offer.displayPrice,
                     period: period,
                     product: offer,
