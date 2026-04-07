@@ -3,11 +3,11 @@ import SwiftUI
 // MARK: - App Icon Model
 
 struct AppIconOption: Identifiable {
-    let id: String          // alternateIconName (nil string = default)
+    let id: String
     let displayName: String
-    let systemSymbol: String
-    let bgColor: Color
-    let isDefault: Bool
+    let assetCatalogName: String   // Name in Assets.xcassets
+    let alternateIconName: String? // nil = primary/default icon
+    let fallbackColors: [Color]    // Used when asset not found
 }
 
 // MARK: - App Icon Picker Sheet
@@ -17,27 +17,59 @@ struct AppIconPickerSheet: View {
     @State private var currentIcon: String? = UIApplication.shared.alternateIconName
 
     private let icons: [AppIconOption] = [
-        AppIconOption(id: "default",   displayName: "Default",   systemSymbol: "leaf.fill",            bgColor: Color(red: 0.20, green: 0.78, blue: 0.35), isDefault: true),
-        AppIconOption(id: "dark",      displayName: "Dark",      systemSymbol: "leaf.fill",            bgColor: Color(red: 0.08, green: 0.08, blue: 0.10), isDefault: false),
-        AppIconOption(id: "midnight",  displayName: "Midnight",  systemSymbol: "moon.stars.fill",      bgColor: Color(red: 0.10, green: 0.08, blue: 0.28), isDefault: false),
-        AppIconOption(id: "forest",    displayName: "Forest",    systemSymbol: "tree.fill",            bgColor: Color(red: 0.08, green: 0.28, blue: 0.14), isDefault: false),
-        AppIconOption(id: "sunset",    displayName: "Sunset",    systemSymbol: "sun.horizon.fill",     bgColor: Color(red: 0.90, green: 0.38, blue: 0.10), isDefault: false),
-        AppIconOption(id: "rose",      displayName: "Rose",      systemSymbol: "heart.fill",           bgColor: Color(red: 0.88, green: 0.22, blue: 0.44), isDefault: false),
-        AppIconOption(id: "ocean",     displayName: "Ocean",     systemSymbol: "drop.fill",            bgColor: Color(red: 0.10, green: 0.48, blue: 0.90), isDefault: false),
-        AppIconOption(id: "lavender",  displayName: "Lavender",  systemSymbol: "sparkles",             bgColor: Color(red: 0.55, green: 0.25, blue: 0.92), isDefault: false),
-        AppIconOption(id: "gold",      displayName: "Gold",      systemSymbol: "star.fill",            bgColor: Color(red: 0.82, green: 0.62, blue: 0.10), isDefault: false),
+        AppIconOption(
+            id: "default",
+            displayName: "Default",
+            assetCatalogName: "AppIcon",
+            alternateIconName: nil,
+            fallbackColors: [Color(red: 0.72, green: 0.92, blue: 0.20), Color(red: 0.55, green: 0.85, blue: 0.12)]
+        ),
+        AppIconOption(
+            id: "dark",
+            displayName: "Dark",
+            assetCatalogName: "AppIcon-Dark",
+            alternateIconName: "AppIcon-Dark",
+            fallbackColors: [Color(red: 0.12, green: 0.12, blue: 0.14), Color(red: 0.22, green: 0.22, blue: 0.25)]
+        ),
+        AppIconOption(
+            id: "sunset",
+            displayName: "Sunset",
+            assetCatalogName: "AppIcon-Sunset",
+            alternateIconName: "AppIcon-Sunset",
+            fallbackColors: [Color(red: 0.95, green: 0.55, blue: 0.05), Color(red: 0.85, green: 0.32, blue: 0.05)]
+        ),
+        AppIconOption(
+            id: "aurora",
+            displayName: "Aurora",
+            assetCatalogName: "AppIcon-Aurora",
+            alternateIconName: "AppIcon-Aurora",
+            fallbackColors: [Color(red: 0.62, green: 0.82, blue: 0.92), Color(red: 0.72, green: 0.72, blue: 0.95)]
+        ),
+        AppIconOption(
+            id: "lavender",
+            displayName: "Lavender",
+            assetCatalogName: "AppIcon-Lavender",
+            alternateIconName: "AppIcon-Lavender",
+            fallbackColors: [Color(red: 0.75, green: 0.62, blue: 0.92), Color(red: 0.92, green: 0.72, blue: 0.72)]
+        ),
+        AppIconOption(
+            id: "ocean",
+            displayName: "Ocean",
+            assetCatalogName: "AppIcon-Ocean",
+            alternateIconName: "AppIcon-Ocean",
+            fallbackColors: [Color(red: 0.30, green: 0.55, blue: 0.80), Color(red: 0.82, green: 0.72, blue: 0.52)]
+        ),
     ]
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 16), count: 3)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 14), count: 3)
 
     var body: some View {
         VStack(spacing: 0) {
             dragHandle
             headerRow
-            Divider()
             iconGrid
         }
-        .background(Color.white)
+        .background(Color(UIColor.systemBackground))
         .presentationDetents([.large])
         .presentationDragIndicator(.hidden)
     }
@@ -60,9 +92,7 @@ struct AppIconPickerSheet: View {
 
             HStack {
                 Spacer()
-                Button {
-                    dismiss()
-                } label: {
+                Button { dismiss() } label: {
                     ZStack {
                         Circle()
                             .fill(Color(UIColor.systemGray5))
@@ -88,21 +118,21 @@ struct AppIconPickerSheet: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 24)
+            .padding(.top, 20)
             .padding(.bottom, 48)
         }
     }
 
     private func iconCell(_ icon: AppIconOption) -> some View {
         let isActive: Bool = {
-            if icon.isDefault { return currentIcon == nil }
-            return currentIcon == icon.id
+            if icon.alternateIconName == nil { return currentIcon == nil }
+            return currentIcon == icon.alternateIconName
         }()
 
         return Button {
             selectIcon(icon)
         } label: {
-            VStack(spacing: 8) {
+            VStack(spacing: 9) {
                 iconThumbnail(icon: icon, isActive: isActive)
 
                 Text(icon.displayName)
@@ -115,32 +145,58 @@ struct AppIconPickerSheet: View {
         .animation(.spring(response: 0.3, dampingFraction: 0.75), value: isActive)
     }
 
+    @ViewBuilder
     private func iconThumbnail(icon: AppIconOption, isActive: Bool) -> some View {
-        let borderColor: Color = isActive ? Color.primary : Color.clear
-        return ZStack {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(borderColor, lineWidth: 3)
-                .padding(-5)
+        let size: CGFloat = 90
+        let radius: CGFloat = 22
 
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(icon.bgColor)
-                .frame(width: 88, height: 88)
+        ZStack {
+            // Tight elegant outer border for active state
+            if isActive {
+                RoundedRectangle(cornerRadius: radius + 2.5, style: .continuous)
+                    .stroke(Color.primary, lineWidth: 2.5)
+                    .frame(width: size + 5, height: size + 5)
+            }
 
-            Image(systemName: icon.systemSymbol)
-                .font(.system(size: 36, weight: .medium))
-                .foregroundColor(.white.opacity(0.95))
-                .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
+            // Icon preview
+            iconPreviewImage(icon: icon, size: size, radius: radius)
         }
-        .frame(width: 98, height: 98)
+        .frame(width: size + 7, height: size + 7)
     }
 
-    // MARK: - Helpers
+    @ViewBuilder
+    private func iconPreviewImage(icon: AppIconOption, size: CGFloat, radius: CGFloat) -> some View {
+        if let img = UIImage(named: icon.assetCatalogName) {
+            Image(uiImage: img)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: size, height: size)
+                .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        } else {
+            ZStack {
+                LinearGradient(
+                    colors: icon.fallbackColors,
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                Image(systemName: "leaf.fill")
+                    .font(.system(size: 32, weight: .medium))
+                    .foregroundColor(.white.opacity(0.88))
+                    .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+            }
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        }
+    }
+
+    // MARK: - Icon Selection
 
     private func selectIcon(_ icon: AppIconOption) {
-        let iconName: String? = icon.isDefault ? nil : icon.id
-        UIApplication.shared.setAlternateIconName(iconName) { error in
-            if error == nil {
-                withAnimation { currentIcon = iconName }
+        UIApplication.shared.setAlternateIconName(icon.alternateIconName) { error in
+            DispatchQueue.main.async {
+                if error == nil {
+                    withAnimation { currentIcon = icon.alternateIconName }
+                }
             }
         }
     }
