@@ -132,7 +132,7 @@ struct ContentView: View {
         .frame(height: topBarHeight)
     }
 
-    // MARK: - Stats (fades when habit list scrolls up)
+    // MARK: - Stats (fades + slides up when habit list scrolls up)
 
     private var statsView: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -158,7 +158,9 @@ struct ContentView: View {
         .padding(.horizontal, 20)
         .frame(height: statsHeight)
         .opacity(statsOpacity)
-        .animation(.easeInOut(duration: 0.2), value: statsOpacity)
+        .offset(y: -min(habitScrollOffset, statsHeight) * 0.4)
+        .clipped()
+        .animation(.easeOut(duration: 0.22), value: habitScrollOffset)
     }
 
     // MARK: - Calendar (always visible, fixed)
@@ -181,33 +183,30 @@ struct ContentView: View {
 
             // Panel resting Y = below dark header
             let panelRestY = darkHeaderHeight + safeTop
-            // Max scroll = stats height (calendar stays pinned)
+            // Max scroll up = stats height (calendar stays pinned)
             let maxScrollUp = statsHeight
-            let clampedOffset = min(habitScrollOffset, maxScrollUp)
+            let clampedOffset = min(max(habitScrollOffset, 0), maxScrollUp)
             let panelY = panelRestY - clampedOffset
 
             let minContentHeight = totalHeight - panelRestY + maxScrollUp + 120
 
-            // Outer container with fixed corner radius — never changes
-            ZStack(alignment: .top) {
-                // White rounded background always visible at top
-                Color(UIColor.systemBackground)
-                    .clipShape(
-                        UnevenRoundedRectangle(
-                            topLeadingRadius: 28,
-                            bottomLeadingRadius: 0,
-                            bottomTrailingRadius: 0,
-                            topTrailingRadius: 28
-                        )
-                    )
-
-                ScrollViewWithOffset(offset: $habitScrollOffset) {
-                    habitPanelContent
-                        .frame(minHeight: minContentHeight)
-                }
+            // Single white container — corner radius never changes
+            ScrollViewWithOffset(offset: $habitScrollOffset) {
+                habitPanelContent
+                    .frame(minHeight: minContentHeight)
             }
+            .background(Color(UIColor.systemBackground))
+            .clipShape(
+                UnevenRoundedRectangle(
+                    topLeadingRadius: 28,
+                    bottomLeadingRadius: 0,
+                    bottomTrailingRadius: 0,
+                    topTrailingRadius: 28
+                )
+            )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .offset(y: panelY)
+            .animation(.interactiveSpring(response: 0.38, dampingFraction: 0.82), value: clampedOffset)
         }
         .ignoresSafeArea(edges: .bottom)
     }
@@ -229,31 +228,32 @@ struct ContentView: View {
                 EmptyStateView(onAddHabit: {
                     viewModel.canUse { habitToEdit = nil; isShowingAddHabit = true }
                 })
+            } else if habits.isEmpty {
+                Spacer(minLength: 200)
             } else {
-                habitListHeader
-                habitDashedDivider
-                if habits.isEmpty {
-                    Spacer(minLength: 200)
-                } else {
-                    ForEach(habits) { habit in
-                        HabitRowView(
-                            habit: habit,
-                            partialProgress: viewModel.partialProgress(for: habit, on: viewModel.selectedDate),
-                            onToggle: {
-                                if habit.type != .boolean && !habit.isCompleted {
-                                    habitToTrack = habit
-                                } else { viewModel.toggle(habit) }
-                            },
-                            onSelect: {
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                                    selectedHabitForDetail = habit
-                                }
-                            },
-                            onEdit: { habitToEdit = habit; isShowingAddHabit = true },
-                            isPastDate: isPast,
-                            isFutureDate: isFuture,
-                            isFailed: viewModel.isHabitFailed(habit, on: viewModel.selectedDate)
-                        )
+                // Top padding replacing the removed header
+                Color.clear.frame(height: 24)
+                ForEach(Array(habits.enumerated()), id: \.element.id) { index, habit in
+                    HabitRowView(
+                        habit: habit,
+                        partialProgress: viewModel.partialProgress(for: habit, on: viewModel.selectedDate),
+                        onToggle: {
+                            if habit.type != .boolean && !habit.isCompleted {
+                                habitToTrack = habit
+                            } else { viewModel.toggle(habit) }
+                        },
+                        onSelect: {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                selectedHabitForDetail = habit
+                            }
+                        },
+                        onEdit: { habitToEdit = habit; isShowingAddHabit = true },
+                        isPastDate: isPast,
+                        isFutureDate: isFuture,
+                        isFailed: viewModel.isHabitFailed(habit, on: viewModel.selectedDate)
+                    )
+                    // Divider only between items, not after the last one
+                    if index < habits.count - 1 {
                         habitDashedDivider
                     }
                 }
@@ -261,16 +261,6 @@ struct ContentView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.bottom, 120)
-        .background(Color(UIColor.systemBackground))
-    }
-
-    private var habitListHeader: some View {
-        Text("Your habits")
-            .font(.system(size: 20, weight: .semibold))
-            .padding(.horizontal, 20)
-            .padding(.top, 28)
-            .padding(.bottom, 22)
-            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var habitDashedDivider: some View {
@@ -279,7 +269,7 @@ struct ContentView: View {
                 path.move(to: CGPoint(x: 20, y: 0.5))
                 path.addLine(to: CGPoint(x: geo.size.width - 20, y: 0.5))
             }
-            .stroke(Color(UIColor.systemGray4), style: StrokeStyle(lineWidth: 1, dash: [6, 4]))
+            .stroke(Color(UIColor.systemGray5).opacity(0.7), style: StrokeStyle(lineWidth: 1, dash: [5, 5]))
         }
         .frame(height: 1)
     }
