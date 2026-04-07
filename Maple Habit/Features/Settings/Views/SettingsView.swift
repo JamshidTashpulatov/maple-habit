@@ -11,7 +11,7 @@ struct SettingsView: View {
     @State private var globalNotifications: Bool = true
     @State private var showResetConfirmation: Bool = false
     @State private var showTransferData: Bool = false
-    @State private var showCustomize: Bool = false
+    @State private var showIconPicker: Bool = false
     @State private var showEditName: Bool = false
     @State private var showPaywall: Bool = false
     @AppStorage("userFullName") private var userFullName: String = ""
@@ -48,7 +48,7 @@ struct SettingsView: View {
         .background(Color(UIColor.systemGroupedBackground))
         .overlay { overlayContent }
         .sheet(isPresented: $showPaywall) { PaywallView() }
-        .sheet(isPresented: $showCustomize) { CustomizeView() }
+        .sheet(isPresented: $showIconPicker) { AppIconPickerSheet() }
         .sheet(isPresented: $showEditName) { EditNameSheet(name: $userFullName) }
     }
 
@@ -94,12 +94,12 @@ struct SettingsView: View {
     private var customizeSection: some View {
         SettingsCard {
             SettingsCardRow(
-                iconName: "paintbrush.fill",
-                iconBgColor: Color(red: 0.40, green: 0.60, blue: 1.0),
-                title: "Customize app",
-                subtitle: "Hero BG, colors, app icon",
+                iconName: "app.badge.fill",
+                iconBgColor: Color(red: 0.40, green: 0.20, blue: 0.90),
+                title: "Change App Icon",
+                subtitle: "Choose your home screen icon",
                 trailingType: .chevron
-            ) { showCustomize = true }
+            ) { showIconPicker = true }
         }
     }
 

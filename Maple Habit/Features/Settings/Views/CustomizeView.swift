@@ -1,212 +1,64 @@
 import SwiftUI
 
-struct CustomizeView: View {
-    @ObservedObject private var store = CustomizationStore.shared
-    @Environment(\.dismiss) private var dismiss
-    @State private var showIconPicker = false
+// MARK: - App Icon Model
 
-    private let colorColumns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
-    private let bgColumns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
-
-    var body: some View {
-        NavigationView {
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 28) {
-                    heroBGSection
-                    Divider().padding(.horizontal, 4)
-                    accentColorSection
-                    Divider().padding(.horizontal, 4)
-                    appIconSection
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 40)
-            }
-            .background(Color(UIColor.systemGroupedBackground))
-            .navigationTitle("Customize")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") { dismiss() }
-                        .font(.system(size: 16, weight: .semibold))
-                }
-            }
-        }
-        .sheet(isPresented: $showIconPicker) {
-            AppIconPickerSheet()
-        }
-    }
-
-    // MARK: - Hero BG
-
-    private var heroBGSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            sectionHeader(icon: "photo.fill", title: "Hero Background")
-            LazyVGrid(columns: bgColumns, spacing: 12) {
-                ForEach(HeroBGStyle.allCases) { style in
-                    heroBGCell(style)
-                }
-            }
-        }
-    }
-
-    private func heroBGCell(_ style: HeroBGStyle) -> some View {
-        let isSelected = store.heroBGStyle == style
-        return Button {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                store.heroBGStyle = style
-            }
-        } label: {
-            VStack(spacing: 8) {
-                ZStack(alignment: .bottomTrailing) {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(style.gradient)
-                        .frame(height: 64)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .strokeBorder(isSelected ? Color.white : Color.clear, lineWidth: 3)
-                        )
-                        .shadow(color: isSelected ? style.previewColors[0].opacity(0.5) : .clear, radius: 8, y: 4)
-
-                    if isSelected {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 18, weight: .bold))
-                            .foregroundColor(.white)
-                            .padding(6)
-                    }
-                }
-
-                Text(style.label)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(isSelected ? .primary : Color(UIColor.systemGray2))
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
-    // MARK: - Accent Color
-
-    private var accentColorSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            sectionHeader(icon: "paintpalette.fill", title: "Primary Color")
-            LazyVGrid(columns: colorColumns, spacing: 12) {
-                ForEach(PrimaryAccentColor.allCases) { accent in
-                    accentColorCell(accent)
-                }
-            }
-        }
-    }
-
-    private func accentColorCell(_ accent: PrimaryAccentColor) -> some View {
-        let isSelected = store.primaryAccentColor == accent
-        return Button {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                store.primaryAccentColor = accent
-            }
-        } label: {
-            VStack(spacing: 8) {
-                ZStack {
-                    Circle()
-                        .fill(accent.color)
-                        .frame(width: 52, height: 52)
-                        .overlay(
-                            Circle()
-                                .strokeBorder(isSelected ? accent.color.opacity(0.4) : Color.clear, lineWidth: 4)
-                                .scaleEffect(1.28)
-                        )
-                    if isSelected {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-                }
-                Text(accent.label)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(isSelected ? .primary : Color(UIColor.systemGray2))
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.plain)
-    }
-
-    // MARK: - App Icon
-
-    private var appIconSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            sectionHeader(icon: "app.badge.fill", title: "App Icon")
-
-            Button {
-                showIconPicker = true
-            } label: {
-                HStack(spacing: 14) {
-                    appIconPreviewBox
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Change App Icon")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(.primary)
-                        Text("Default, Dark, Color variants")
-                            .font(.system(size: 13))
-                            .foregroundColor(Color(UIColor.systemGray))
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(Color(UIColor.systemGray3))
-                }
-                .padding(16)
-                .background(Color.white)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
-    private var appIconPreviewBox: some View {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(Color(UIColor.systemGray5))
-            .frame(width: 48, height: 48)
-            .overlay(
-                Image(systemName: "leaf.fill")
-                    .font(.system(size: 22))
-                    .foregroundColor(Color(red: 0.20, green: 0.78, blue: 0.35))
-            )
-    }
-
-    // MARK: - Section Header
-
-    private func sectionHeader(icon: String, title: String) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: icon)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Color(red: 0.20, green: 0.78, blue: 0.35))
-            Text(title)
-                .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(.primary)
-        }
-    }
+struct AppIconOption: Identifiable {
+    let id: String          // alternateIconName (nil string = default)
+    let displayName: String
+    let systemSymbol: String
+    let bgColor: Color
+    let isDefault: Bool
 }
 
 // MARK: - App Icon Picker Sheet
 
 struct AppIconPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @State private var currentIcon: String? = UIApplication.shared.alternateIconName
 
-    private let icons: [(name: String?, label: String, bg: Color)] = [
-        (nil,              "Default", Color(red: 0.20, green: 0.78, blue: 0.35)),
-        ("AppIcon-Dark",   "Dark",    Color.black),
-        ("AppIcon-Color",  "Color",   Color(red: 0.40, green: 0.20, blue: 0.90)),
+    private let icons: [AppIconOption] = [
+        AppIconOption(id: "default",   displayName: "Default",   systemSymbol: "leaf.fill",            bgColor: Color(red: 0.20, green: 0.78, blue: 0.35), isDefault: true),
+        AppIconOption(id: "dark",      displayName: "Dark",      systemSymbol: "leaf.fill",            bgColor: Color(red: 0.08, green: 0.08, blue: 0.10), isDefault: false),
+        AppIconOption(id: "midnight",  displayName: "Midnight",  systemSymbol: "moon.stars.fill",      bgColor: Color(red: 0.10, green: 0.08, blue: 0.28), isDefault: false),
+        AppIconOption(id: "forest",    displayName: "Forest",    systemSymbol: "tree.fill",            bgColor: Color(red: 0.08, green: 0.28, blue: 0.14), isDefault: false),
+        AppIconOption(id: "sunset",    displayName: "Sunset",    systemSymbol: "sun.horizon.fill",     bgColor: Color(red: 0.90, green: 0.38, blue: 0.10), isDefault: false),
+        AppIconOption(id: "rose",      displayName: "Rose",      systemSymbol: "heart.fill",           bgColor: Color(red: 0.88, green: 0.22, blue: 0.44), isDefault: false),
+        AppIconOption(id: "ocean",     displayName: "Ocean",     systemSymbol: "drop.fill",            bgColor: Color(red: 0.10, green: 0.48, blue: 0.90), isDefault: false),
+        AppIconOption(id: "lavender",  displayName: "Lavender",  systemSymbol: "sparkles",             bgColor: Color(red: 0.55, green: 0.25, blue: 0.92), isDefault: false),
+        AppIconOption(id: "gold",      displayName: "Gold",      systemSymbol: "star.fill",            bgColor: Color(red: 0.82, green: 0.62, blue: 0.10), isDefault: false),
     ]
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 20), count: 3)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 16), count: 3)
 
     var body: some View {
         VStack(spacing: 0) {
-            DragIndicator().padding(.top, 16)
+            dragHandle
+            headerRow
+            Divider()
+            iconGrid
+        }
+        .background(Color.white)
+        .presentationDetents([.large])
+        .presentationDragIndicator(.hidden)
+    }
+
+    // MARK: - Sub Views
+
+    private var dragHandle: some View {
+        Capsule()
+            .fill(Color(UIColor.systemGray4))
+            .frame(width: 36, height: 4)
+            .padding(.top, 12)
+            .padding(.bottom, 4)
+    }
+
+    private var headerRow: some View {
+        ZStack {
+            Text("App Icon")
+                .font(.system(size: 18, weight: .bold))
+                .foregroundColor(.primary)
 
             HStack {
-                Spacer()
-                Text("App Icon")
-                    .font(.system(size: 18, weight: .bold))
                 Spacer()
                 Button {
                     dismiss()
@@ -221,64 +73,78 @@ struct AppIconPickerSheet: View {
                     }
                 }
                 .buttonStyle(.plain)
+                .padding(.trailing, 20)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 20)
-            .padding(.bottom, 24)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 16)
+    }
 
-            LazyVGrid(columns: columns, spacing: 28) {
-                ForEach(icons, id: \.label) { icon in
+    private var iconGrid: some View {
+        ScrollView(showsIndicators: false) {
+            LazyVGrid(columns: columns, spacing: 20) {
+                ForEach(icons) { icon in
                     iconCell(icon)
                 }
             }
-            .padding(.horizontal, 24)
-
-            Spacer()
+            .padding(.horizontal, 20)
+            .padding(.top, 24)
+            .padding(.bottom, 48)
         }
-        .background(Color.white)
-        .presentationDetents([.medium])
     }
 
-    private func iconCell(_ icon: (name: String?, label: String, bg: Color)) -> some View {
-        let isCurrent: Bool = {
-            let current = UIApplication.shared.alternateIconName
-            if icon.name == nil { return current == nil }
-            return current == icon.name
+    private func iconCell(_ icon: AppIconOption) -> some View {
+        let isActive: Bool = {
+            if icon.isDefault { return currentIcon == nil }
+            return currentIcon == icon.id
         }()
 
-        return VStack(spacing: 10) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(icon.bg)
-                    .frame(width: 80, height: 80)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .strokeBorder(Color(UIColor.systemGray4), lineWidth: 1)
-                    )
+        return Button {
+            selectIcon(icon)
+        } label: {
+            VStack(spacing: 10) {
+                ZStack {
+                    // Background icon square
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(icon.bgColor)
+                        .frame(width: 92, height: 92)
 
-                Image(systemName: "leaf.fill")
-                    .font(.system(size: 34))
-                    .foregroundColor(.white)
-            }
-            .shadow(color: .black.opacity(0.08), radius: 6, y: 3)
-
-            ZStack {
-                Circle()
-                    .fill(isCurrent ? Color.black : Color(UIColor.systemGray5))
-                    .frame(width: 22, height: 22)
-                if isCurrent {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(.white)
+                    // SF Symbol overlay
+                    Image(systemName: icon.systemSymbol)
+                        .font(.system(size: 38, weight: .medium))
+                        .foregroundColor(.white.opacity(0.95))
+                        .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
                 }
+                // Outer border only for active — no checkmark
+                .overlay(
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .stroke(isActive ? Color.primary : Color.clear, lineWidth: 3)
+                        .padding(-4)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .padding(4) // Space for the outer border
+
+                Text(icon.displayName)
+                    .font(.system(size: 12, weight: isActive ? .semibold : .regular))
+                    .foregroundColor(isActive ? .primary : Color(UIColor.systemGray))
             }
         }
-        .onTapGesture {
-            UIApplication.shared.setAlternateIconName(icon.name) { _ in }
+        .buttonStyle(.plain)
+        .animation(.spring(response: 0.3, dampingFraction: 0.75), value: isActive)
+    }
+
+    // MARK: - Helpers
+
+    private func selectIcon(_ icon: AppIconOption) {
+        let iconName: String? = icon.isDefault ? nil : icon.id
+        UIApplication.shared.setAlternateIconName(iconName) { error in
+            if error == nil {
+                withAnimation { currentIcon = iconName }
+            }
         }
     }
 }
 
 #Preview {
-    CustomizeView()
+    AppIconPickerSheet()
 }

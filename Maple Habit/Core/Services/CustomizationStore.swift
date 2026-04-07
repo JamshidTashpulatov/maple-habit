@@ -78,14 +78,6 @@ enum PrimaryAccentColor: String, CaseIterable, Identifiable {
     var label: String { rawValue.capitalized }
 }
 
-// MARK: - App Icon options
-
-struct AppIconOption: Identifiable {
-    let id: String
-    let displayName: String
-    let previewImageName: String
-}
-
 // MARK: - Store
 
 final class CustomizationStore: ObservableObject {
