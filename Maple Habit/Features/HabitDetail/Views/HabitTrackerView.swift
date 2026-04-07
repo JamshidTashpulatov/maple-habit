@@ -298,8 +298,17 @@ struct HabitTrackerView: View {
     }
 
     private func playCompletionSound() {
-        // System sound "Tink" (1057) — available on all iOS versions
-        AudioServicesPlaySystemSound(1057)
+        // Try Fanfare from system sounds directory
+        let fanfarePath = "/System/Library/Audio/UISounds/New/Fanfare.caf"
+        let url = URL(fileURLWithPath: fanfarePath)
+        var soundID: SystemSoundID = 0
+        let status = AudioServicesCreateSystemSoundID(url as CFURL, &soundID)
+        if status == kAudioServicesNoError {
+            AudioServicesPlaySystemSound(soundID)
+        } else {
+            // Fallback: "Payment received" sound (1394) or "Bloom" (1300-ish)
+            AudioServicesPlaySystemSound(1394)
+        }
     }
 
     private func timeString(time: TimeInterval) -> String {
