@@ -100,6 +100,7 @@ struct OnboardingView: View {
                 removal: .move(edge: direction == .trailing ? .leading : .trailing).combined(with: .opacity)
             ))
             .offset(x: dragOffset)
+            .animation(nil, value: dragOffset)
     }
 
     @ViewBuilder
@@ -150,14 +151,19 @@ struct OnboardingView: View {
 struct OnboardingPageView: View {
     let page: PageData
     @State private var imageAppeared = false
-    @State private var textAppeared = false
+    @State private var lineStates: [Bool] = []
+    @State private var subtitleAppeared = false
+
+    private var lines: [String] {
+        page.title.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+    }
 
     var body: some View {
         VStack(spacing: 25) {
             imageSection
             textSection
         }
-        .onAppear { animateIn() }
+        .onAppear { startAnimation() }
     }
 
     @ViewBuilder
@@ -173,10 +179,11 @@ struct OnboardingPageView: View {
     @ViewBuilder
     private var textSection: some View {
         VStack(spacing: 25) {
-            StyledTitle(
-                text: page.title,
+            AnimatedStyledTitle(
+                lines: lines,
                 blackParts: page.blackParts,
-                icon: page.titleIcon
+                icon: page.titleIcon,
+                lineStates: lineStates
             )
 
             Text(page.subtitle)
@@ -184,25 +191,94 @@ struct OnboardingPageView: View {
                 .foregroundColor(Color.secondaryTextColor.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 30)
+                .offset(y: subtitleAppeared ? 0 : 14)
+                .opacity(subtitleAppeared ? 1 : 0)
         }
         .padding(.bottom, 27)
-        .offset(y: textAppeared ? 0 : 18)
-        .opacity(textAppeared ? 1.0 : 0.0)
     }
 
-    private func animateIn() {
+    private func startAnimation() {
         imageAppeared = false
-        textAppeared = false
+        subtitleAppeared = false
+        lineStates = Array(repeating: false, count: lines.count)
+
         withAnimation(.spring(response: 0.55, dampingFraction: 0.78).delay(0.05)) {
             imageAppeared = true
         }
-        withAnimation(.spring(response: 0.55, dampingFraction: 0.78).delay(0.15)) {
-            textAppeared = true
+        for i in 0..<lines.count {
+            let delay = 0.12 + Double(i) * 0.1
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.75).delay(delay)) {
+                if i < lineStates.count { lineStates[i] = true }
+            }
+        }
+        let subtitleDelay = 0.12 + Double(lines.count) * 0.1 + 0.08
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.78).delay(subtitleDelay)) {
+            subtitleAppeared = true
         }
     }
 }
 
-// MARK: - Styled Title
+// MARK: - Animated Styled Title
+
+struct AnimatedStyledTitle: View {
+    let lines: [String]
+    let blackParts: [String]
+    let icon: String?
+    let lineStates: [Bool]
+
+    var body: some View {
+        VStack(spacing: 2) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                let appeared = index < lineStates.count ? lineStates[index] : false
+                buildLineView(line: line, index: index)
+                    .offset(y: appeared ? 0 : 20)
+                    .opacity(appeared ? 1 : 0)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 40)
+    }
+
+    @ViewBuilder
+    private func buildLineView(line: String, index: Int) -> some View {
+        let words = line.components(separatedBy: " ").filter { !$0.isEmpty }
+        let loweredBlack = blackParts.map { $0.lowercased() }
+
+        HStack(spacing: 4) {
+            ForEach(Array(words.enumerated()), id: \.offset) { wIndex, word in
+                let clean = word.trimmingCharacters(in: .punctuationCharacters)
+                let isBlack = loweredBlack.contains(clean.lowercased())
+                let showIcon = shouldShowIcon(clean: clean)
+
+                HStack(spacing: 4) {
+                    Text(word)
+                        .font(.system(size: 38, weight: .bold, design: .rounded))
+                        .foregroundColor(isBlack ? .black : .black.opacity(0.3))
+
+                    if showIcon, let iconName = icon {
+                        Image(iconName)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 42)
+                    }
+                }
+            }
+        }
+    }
+
+    private func shouldShowIcon(clean: String) -> Bool {
+        guard let iconName = icon else { return false }
+        let lower = clean.lowercased()
+        switch iconName {
+        case "onb_icon1": return lower == "habits"
+        case "onb_icon2": return lower == "ai"
+        case "onb_icon3": return lower == "rules"
+        default: return false
+        }
+    }
+}
+
+// MARK: - Styled Title (legacy, kept for compatibility)
 
 struct StyledTitle: View {
     let text: String
@@ -210,46 +286,13 @@ struct StyledTitle: View {
     let icon: String?
 
     var body: some View {
-        let composed = buildComposedText()
-        Group { composed }
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 40)
-            .lineSpacing(-2)
-    }
-
-    private func buildComposedText() -> Text {
-        let tokens = text.components(separatedBy: .whitespaces)
-        let loweredBlack = blackParts.map { $0.lowercased() }
-        return tokens.reduce(Text("")) { result, token in
-            let parts = token.components(separatedBy: "\n")
-            var tokenText = Text("")
-            for (index, part) in parts.enumerated() {
-                if !part.isEmpty {
-                    let cleanPart = part.trimmingCharacters(in: .punctuationCharacters)
-                    let isBlack = loweredBlack.contains(cleanPart.lowercased())
-                    var partText = Text(part)
-                        .font(.system(size: 38, weight: .bold, design: .rounded))
-                        .foregroundColor(isBlack ? .black : .black.opacity(0.3))
-                    partText = appendIconIfNeeded(to: partText, cleanPart: cleanPart)
-                    tokenText = tokenText + partText
-                }
-                if index < parts.count - 1 {
-                    tokenText = tokenText + Text("\n")
-                }
-            }
-            let spacer = (token == tokens.last) ? Text("") : Text(" ")
-            return result + tokenText + spacer
-        }
-    }
-
-    private func appendIconIfNeeded(to partText: Text, cleanPart: String) -> Text {
-        guard let iconName = icon else { return partText }
-        let lower = cleanPart.lowercased()
-        let shouldAppend = (iconName == "onb_icon1" && lower == "habits") ||
-                           (iconName == "onb_icon2" && lower == "ai") ||
-                           (iconName == "onb_icon3" && lower == "rules")
-        guard shouldAppend else { return partText }
-        return partText + Text(" ") + Text(Image(iconName)).baselineOffset(-2)
+        let lines = text.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+        AnimatedStyledTitle(
+            lines: lines,
+            blackParts: blackParts,
+            icon: icon,
+            lineStates: Array(repeating: true, count: lines.count)
+        )
     }
 }
 
