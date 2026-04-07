@@ -11,6 +11,7 @@ struct SettingsView: View {
     @State private var globalNotifications: Bool = true
     @State private var showResetConfirmation: Bool = false
     @State private var showTransferData: Bool = false
+    @State private var showCustomize: Bool = false
 
     enum TransferDataTab {
         case importData, backupProgress
@@ -44,6 +45,21 @@ struct SettingsView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
+
+                    // MARK: Customize Section
+                    sectionLabel("Customize")
+
+                    SettingsRowButton(
+                        icon: "settings-stars",
+                        title: "Customize app"
+                    ) {
+                        showCustomize = true
+                    }
+
+                    Divider().padding(.horizontal, 24)
+
+                    // MARK: Data Section
+                    sectionLabel("Data & Account")
 
                     SettingsRowButton(
                         icon: "settings-cloud",
@@ -323,6 +339,19 @@ struct SettingsView: View {
         .sheet(isPresented: $showPaywall) {
             PaywallView()
         }
+        .sheet(isPresented: $showCustomize) {
+            CustomizeView()
+        }
+    }
+
+    private func sectionLabel(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundColor(Color(UIColor.systemGray2))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24)
+            .padding(.top, 20)
+            .padding(.bottom, 4)
     }
 }
 

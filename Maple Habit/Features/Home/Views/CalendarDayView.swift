@@ -10,6 +10,7 @@ struct CalendarDayView: View {
         case skipped
         case today
         case empty
+        case disabled
     }
 
     // MARK: - Computed
@@ -24,21 +25,23 @@ struct CalendarDayView: View {
 
     // MARK: - Body
 
+    private var isDisabled: Bool { completionIndicator == .disabled }
+
     var body: some View {
         VStack(spacing: 12) {
             Text(weekdayText)
                 .font(.system(size: 14.4, weight: .bold))
-                .foregroundStyle(isSelected ? Color.selectedDateColor : Color.white.opacity(0.5))
+                .foregroundStyle(isDisabled ? Color.white.opacity(0.18) : (isSelected ? Color.selectedDateColor : Color.white.opacity(0.5)))
 
             Text(dayNumberText)
                 .font(.system(size: 24, weight: .bold))
-                .foregroundStyle(isSelected ? Color.white : Color.white.opacity(0.6))
+                .foregroundStyle(isDisabled ? Color.white.opacity(0.2) : (isSelected ? Color.white : Color.white.opacity(0.6)))
 
             indicatorView
         }
         .frame(width: 60, height: 121)
         .background(
-            isSelected
+            isSelected && !isDisabled
                 ? Color.white.opacity(0.08)
                 : Color.clear
         )
@@ -83,6 +86,15 @@ struct CalendarDayView: View {
             Circle()
                 .strokeBorder(Color.white.opacity(0.22), lineWidth: 1.8)
                 .frame(width: 24, height: 24)
+        case .disabled:
+            Circle()
+                .fill(Color.white.opacity(0.06))
+                .frame(width: 24, height: 24)
+                .overlay(
+                    Image(systemName: "minus")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(Color.white.opacity(0.2))
+                )
         }
     }
 }

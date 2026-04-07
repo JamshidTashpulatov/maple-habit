@@ -15,6 +15,7 @@ struct AppLaunchManager {
         if UserDefaults.standard.object(forKey: key) == nil {
             UserDefaults.standard.set(Date(), forKey: key)
         }
+        UserDefaultsStore.registerInstallDateIfNeeded()
     }
     
     static func minutesSinceLaunch() -> Double {

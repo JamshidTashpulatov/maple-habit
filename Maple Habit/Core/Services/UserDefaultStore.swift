@@ -27,6 +27,7 @@ struct UserDefaultsStore {
         case isSubscribed
         case usedCount
         case pushSent
+        case appInstallDate
     }
     
     @UserDefaultsValue(key: Keys.isSubscribed.rawValue, defaultValue: false)
@@ -37,4 +38,21 @@ struct UserDefaultsStore {
     
     @UserDefaultsValue(key: Keys.usedCount.rawValue, defaultValue: 0)
     static var usedCount: Int
+    
+    static var appInstallDate: Date {
+        get {
+            if let d = UserDefaults.standard.object(forKey: Keys.appInstallDate.rawValue) as? Date {
+                return d
+            }
+            let now = Date()
+            UserDefaults.standard.set(now, forKey: Keys.appInstallDate.rawValue)
+            return now
+        }
+    }
+    
+    static func registerInstallDateIfNeeded() {
+        if UserDefaults.standard.object(forKey: Keys.appInstallDate.rawValue) == nil {
+            UserDefaults.standard.set(Date(), forKey: Keys.appInstallDate.rawValue)
+        }
+    }
 }

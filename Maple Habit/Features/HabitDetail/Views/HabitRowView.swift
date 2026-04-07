@@ -102,6 +102,7 @@ struct HabitRowView: View {
 
     private var checkmarkButton: some View {
         Button {
+            guard !habit.isCompleted else { return }
             withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                 swipeOffset = 0
             }
@@ -109,14 +110,15 @@ struct HabitRowView: View {
         } label: {
             ZStack {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Color.green.opacity(0.15))
+                    .fill(habit.isCompleted ? Color.green.opacity(0.3) : Color.green.opacity(0.15))
                     .frame(width: 56, height: 41)
-                Image(systemName: "checkmark")
+                Image(systemName: habit.isCompleted ? "checkmark.seal.fill" : "checkmark")
                     .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(Color.green)
             }
         }
         .buttonStyle(.plain)
+        .disabled(habit.isCompleted)
     }
 
     // MARK: - Swipe gesture
@@ -208,13 +210,13 @@ struct HabitRowView: View {
             Button(action: onToggle) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color.grayColor2)
+                        .fill(habit.isCompleted ? Color.green.opacity(0.18) : Color.grayColor2)
                         .frame(width: 36, height: 36)
 
                     if habit.isCompleted {
                         Image(systemName: "checkmark")
                             .font(.system(size: 16, weight: .medium))
-                            .foregroundStyle(isPastDate || isFutureDate ? Color(UIColor.black) : Color.primary)
+                            .foregroundStyle(isPastDate || isFutureDate ? Color(UIColor.black) : Color.green)
                     } else if partialProgress > 0 && habit.type != .boolean {
 
                         Circle()
@@ -233,7 +235,7 @@ struct HabitRowView: View {
             }
             .buttonStyle(.plain)
             .animation(.easeInOut(duration: 0.2), value: habit.isCompleted)
-            .disabled(!habit.isScheduledToday || isPastDate || isFutureDate)
+            .disabled(!habit.isScheduledToday || isPastDate || isFutureDate || habit.isCompleted)
             .opacity(isSwiped ? 0 : 1)
         }
     }

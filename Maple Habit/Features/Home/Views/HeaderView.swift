@@ -6,6 +6,7 @@ typealias AClosure<A, B> = (A, B) -> ()
 
 
 struct HeaderView: View, Equatable {
+    @ObservedObject private var customization = CustomizationStore.shared
     let habitCount: Int
     let streakCount: Int
     let selectedDate: Date

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var viewModel: HabitListViewModel
+    @ObservedObject private var customization = CustomizationStore.shared
 
     @AppStorage("hasSeenAILanding") private var hasSeenAILanding = false
     @State private var isExpanded = false
@@ -21,8 +22,7 @@ struct ContentView: View {
     var body: some View {
         ZStack(alignment: .top) {
 
-            Image("background")
-                .resizable()
+            customization.heroBGStyle.gradient
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {

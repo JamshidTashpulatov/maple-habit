@@ -8,9 +8,11 @@ struct MonthlyCalendarView: View {
 
     private let calendar: Calendar = {
         var cal = Calendar(identifier: .gregorian)
-        cal.firstWeekday = 2 
+        cal.firstWeekday = 2
         return cal
     }()
+
+    private let installDay = Calendar.current.startOfDay(for: UserDefaultsStore.appInstallDate)
 
     private let weekdayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
@@ -104,20 +106,25 @@ struct MonthlyCalendarView: View {
     private func circleCell(for date: Date) -> some View {
         let isToday = calendar.isDateInToday(date)
         let isPast = date < Calendar.current.startOfDay(for: Date())
+        let isBeforeInstall = Calendar.current.startOfDay(for: date) < installDay
         let status = dayStatus?(date) ?? .none
 
         return Button {
-            onDateTap(date)
+            if !isBeforeInstall { onDateTap(date) }
         } label: {
             ZStack {
-                if isToday && status == .completed {
-
-                    Image("todayCircle")
+                if isBeforeInstall {
+                    Circle()
+                        .fill(Color(UIColor.systemGray5).opacity(0.4))
+                        .frame(width: 28, height: 28)
+                        .overlay(
+                            Image(systemName: "lock.fill")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundStyle(Color(UIColor.systemGray3))
+                        )
                 } else if (isToday || isPast) && status == .completed {
-
                     Image("todayCircle")
                 } else if (isToday || isPast) && status == .missed {
-
                     ZStack {
                         Circle()
                             .fill(Color(UIColor.systemGray4))
@@ -127,7 +134,6 @@ struct MonthlyCalendarView: View {
                             .foregroundStyle(Color(UIColor.systemGray2))
                     }
                 } else {
-
                     Circle()
                         .fill(Color(UIColor.systemGray5))
                         .frame(width: 28, height: 28)
@@ -136,6 +142,7 @@ struct MonthlyCalendarView: View {
             .frame(maxWidth: .infinity, minHeight: 28)
         }
         .buttonStyle(.plain)
+        .disabled(isBeforeInstall)
     }
 
     // MARK: - Number cell
