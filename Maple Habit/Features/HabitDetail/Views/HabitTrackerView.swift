@@ -1,4 +1,5 @@
 import SwiftUI
+import AudioToolbox
 
 struct HabitTrackerView: View {
     let habit: HabitModel
@@ -9,62 +10,35 @@ struct HabitTrackerView: View {
     @State private var timeRemaining: TimeInterval
     @State private var timerActive = false
     @State private var timer: Timer? = nil
-
     @State private var currentValue: Double
     @State private var isCompleted = false
+
+    // Landscape detection
+    @State private var isLandscape: Bool = false
 
     init(habit: HabitModel, initialProgress: Double = 0, onProgressUpdate: ((Double) -> Void)? = nil, onComplete: @escaping () -> Void) {
         self.habit = habit
         self.onComplete = onComplete
         self.onProgressUpdate = onProgressUpdate
-
         let totalSeconds = max(habit.goalValue * 60, 60)
         _timeRemaining = State(initialValue: max(0, totalSeconds - (initialProgress * 60)))
-
         _currentValue = State(initialValue: initialProgress)
     }
 
     var body: some View {
         ZStack {
-            Color.white.ignoresSafeArea()
-
-            VStack {
-
-                HStack {
-                    CloseButton(size: 32, style: .flat) {
-                        dismiss()
+            Color(UIColor.systemBackground).ignoresSafeArea()
+            GeometryReader { geo in
+                let landscape = geo.size.width > geo.size.height
+                Group {
+                    if habit.type == .timer {
+                        timerLayout(isLandscape: landscape)
+                    } else {
+                        numberLayout(isLandscape: landscape)
                     }
-
-                    Spacer()
-
-                    Text(habit.type.rawValue)
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(.black)
-
-                    Spacer()
-
-                    Color.clear.frame(width: 32, height: 32)
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 20)
-
-                Spacer()
-
-                if habit.type == .timer {
-                    timerView
-                } else {
-                    numberInputView
-                }
-
-                Spacer()
-
-                if habit.type == .timer {
-                    timerControls
-                } else {
-                    numberControls
-                }
-
-                Spacer()
+                .onAppear { isLandscape = landscape }
+                .onChange(of: landscape) { isLandscape = $0 }
             }
 
             if isCompleted {
@@ -74,29 +48,91 @@ struct HabitTrackerView: View {
                 }
             }
         }
+        .onAppear {
+            if habit.type == .timer {
+                startTimer()
+            }
+        }
         .onDisappear {
             stopTimer()
-
-            let progress: Double
-            if habit.type == .timer {
-                let initialTime = max(habit.goalValue * 60, 60)
-                let passed = initialTime - timeRemaining
-                progress = passed / 60.0
-            } else {
-                progress = currentValue
-            }
-            onProgressUpdate?(progress)
+            saveProgress()
         }
     }
 
-    // MARK: - Timer View
+    // MARK: - Timer Layout
+
+    @ViewBuilder
+    private func timerLayout(isLandscape: Bool) -> some View {
+        if isLandscape {
+            HStack(spacing: 0) {
+                navigationBar
+                    .frame(width: 60)
+                Spacer()
+                timerRing
+                Spacer()
+                timerControlsVertical
+                    .frame(width: 120)
+                    .padding(.trailing, 40)
+            }
+            .padding(.vertical, 16)
+        } else {
+            VStack {
+                navigationBar.padding(.top, 20)
+                Spacer()
+                timerRing
+                Spacer()
+                timerControlsHorizontal.padding(.bottom, 40)
+            }
+        }
+    }
+
+    // MARK: - Number Layout
+
+    @ViewBuilder
+    private func numberLayout(isLandscape: Bool) -> some View {
+        if isLandscape {
+            HStack(spacing: 0) {
+                navigationBar.frame(width: 60)
+                Spacer()
+                numberInputView
+                Spacer()
+                numberControlsVertical
+                    .frame(width: 120)
+                    .padding(.trailing, 40)
+            }
+            .padding(.vertical, 16)
+        } else {
+            VStack {
+                navigationBar.padding(.top, 20)
+                Spacer()
+                numberInputView
+                Spacer()
+                numberControls.padding(.bottom, 20)
+            }
+        }
+    }
+
+    // MARK: - Subviews
+
+    private var navigationBar: some View {
+        HStack {
+            CloseButton(size: 32, style: .flat) { dismiss() }
+            Spacer()
+            Text(habit.type.rawValue)
+                .font(.system(size: 16, weight: .bold))
+                .foregroundColor(.primary)
+            Spacer()
+            Color.clear.frame(width: 32, height: 32)
+        }
+        .padding(.horizontal, 24)
+    }
 
     private var timerProgress: Double {
         let total = max(habit.goalValue * 60, 1)
         return 1.0 - (timeRemaining / total)
     }
 
-    private var timerView: some View {
+    private var timerRing: some View {
         ZStack {
             DashRingProgressView(
                 progress: timerProgress,
@@ -105,31 +141,22 @@ struct HabitTrackerView: View {
                 diameter: 280
             )
             Text(timeString(time: timeRemaining))
-                .font(.system(size: 60, weight: .bold, design: .default))
+                .font(.system(size: 60, weight: .bold))
                 .foregroundColor(.primary)
                 .monospacedDigit()
         }
     }
 
-    private var timerControls: some View {
+    private var timerControlsHorizontal: some View {
         HStack(spacing: 24) {
-            Button {
-                if timerActive {
-                    pauseTimer()
-                } else {
-                    startTimer()
-                }
-            } label: {
+            Button { toggleTimer() } label: {
                 CircleIconButton(
                     systemIcon: timerActive ? "pause.fill" : "play.fill",
                     bgColor: timerActive ? .grayColor2 : .startButtonBgColor,
                     iconColor: timerActive ? .gray : .startButtonTextColor
                 )
             }
-
-            Button {
-                finishTracking()
-            } label: {
+            Button { finishTracking() } label: {
                 CircleIconButton(
                     systemIcon: "stop.fill",
                     bgColor: .cancelButtonBgColor,
@@ -137,15 +164,124 @@ struct HabitTrackerView: View {
                 )
             }
         }
-        .padding(.bottom, 40)
+    }
+
+    private var timerControlsVertical: some View {
+        VStack(spacing: 24) {
+            Button { toggleTimer() } label: {
+                CircleIconButton(
+                    systemIcon: timerActive ? "pause.fill" : "play.fill",
+                    bgColor: timerActive ? .grayColor2 : .startButtonBgColor,
+                    iconColor: timerActive ? .gray : .startButtonTextColor
+                )
+            }
+            Button { finishTracking() } label: {
+                CircleIconButton(
+                    systemIcon: "stop.fill",
+                    bgColor: .cancelButtonBgColor,
+                    iconColor: .cancelButtonTextColor
+                )
+            }
+        }
+    }
+
+    // MARK: - Number Input
+
+    private var numberInputView: some View {
+        ZStack {
+            Circle()
+                .stroke(lineWidth: 16)
+                .foregroundColor(Color(UIColor.systemGray6))
+                .frame(width: 250, height: 250)
+
+            let prog = min(currentValue / max(habit.goalValue, 1), 1.0)
+            Circle()
+                .trim(from: 0.0, to: prog)
+                .stroke(style: StrokeStyle(lineWidth: 16, lineCap: .round))
+                .foregroundColor(habit.iconColor)
+                .rotationEffect(.degrees(-90))
+                .frame(width: 250, height: 250)
+                .animation(.spring(response: 0.4, dampingFraction: 0.8), value: currentValue)
+
+            VStack(spacing: 4) {
+                Text("\(Int(currentValue))")
+                    .font(.system(size: 64, weight: .bold, design: .rounded))
+                    .foregroundColor(.primary)
+                Text("of \(Int(habit.goalValue)) \(habit.type.unit)")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+
+    private var numberControls: some View {
+        VStack(spacing: 32) {
+            HStack(spacing: 40) {
+                stepButton(icon: "minus", inc: false)
+                stepButton(icon: "plus", inc: true)
+            }
+            Button { finishTracking() } label: {
+                Text("Complete")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundColor(Color.primaryButtonTitleColor)
+                    .frame(width: 200, height: 56)
+                    .background(Color.primaryButtonColor)
+                    .cornerRadius(28)
+            }
+        }
+    }
+
+    private var numberControlsVertical: some View {
+        VStack(spacing: 24) {
+            stepButton(icon: "minus", inc: false)
+            stepButton(icon: "plus", inc: true)
+            Button { finishTracking() } label: {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundColor(Color.primaryButtonTitleColor)
+                    .frame(width: 56, height: 56)
+                    .background(Color.primaryButtonColor)
+                    .clipShape(Circle())
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func stepButton(icon: String, inc: Bool) -> some View {
+        Button {
+            let step = max(habit.goalValue / 10, 1)
+            if inc {
+                currentValue = min(habit.goalValue, currentValue + step)
+                if currentValue >= habit.goalValue { finishTracking() }
+            } else {
+                currentValue = max(0, currentValue - step)
+            }
+        } label: {
+            ZStack {
+                Circle()
+                    .fill(inc ? habit.iconColor.opacity(0.2) : Color.grayColor2)
+                    .frame(width: 64, height: 64)
+                Image(systemName: icon)
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundColor(inc ? habit.iconColor : .primary)
+            }
+        }
+    }
+
+    // MARK: - Timer Logic
+
+    private func toggleTimer() {
+        if timerActive { pauseTimer() } else { startTimer() }
     }
 
     private func startTimer() {
+        guard !timerActive else { return }
         timerActive = true
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
             if timeRemaining > 0 {
                 timeRemaining -= 1
             } else {
+                playCompletionSound()
                 finishTracking()
             }
         }
@@ -161,99 +297,33 @@ struct HabitTrackerView: View {
         pauseTimer()
     }
 
+    private func playCompletionSound() {
+        // System sound "Tink" (1057) — available on all iOS versions
+        AudioServicesPlaySystemSound(1057)
+    }
+
     private func timeString(time: TimeInterval) -> String {
         let minutes = Int(time) / 60
         let seconds = Int(time) % 60
         return String(format: "%02d:%02d", minutes, seconds)
     }
 
-    // MARK: - Number Input View (Count, Volume, etc)
+    // MARK: - Finish & Save
 
-    private var numberInputView: some View {
-        VStack(spacing: 16) {
-            ZStack {
-
-                Circle()
-                    .stroke(lineWidth: 16)
-                    .foregroundColor(Color(UIColor.systemGray6))
-                    .frame(width: 250, height: 250)
-
-                let progress = min(currentValue / max(habit.goalValue, 1), 1.0)
-                Circle()
-                    .trim(from: 0.0, to: progress)
-                    .stroke(style: StrokeStyle(lineWidth: 16, lineCap: .round))
-                    .foregroundColor(habit.iconColor)
-                    .rotationEffect(Angle(degrees: -90))
-                    .frame(width: 250, height: 250)
-                    .animation(.spring(response: 0.4, dampingFraction: 0.8), value: currentValue)
-
-                VStack(spacing: 4) {
-                    Text("\(Int(currentValue))")
-                        .font(.system(size: 64, weight: .bold, design: .rounded))
-                        .foregroundColor(.black)
-
-                    Text("of \(Int(habit.goalValue)) \(habit.type.unit)")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundColor(.gray)
-                }
-            }
+    private func saveProgress() {
+        let progress: Double
+        if habit.type == .timer {
+            let initialTime = max(habit.goalValue * 60, 60)
+            let passed = initialTime - timeRemaining
+            progress = passed / 60.0
+        } else {
+            progress = currentValue
         }
+        onProgressUpdate?(progress)
     }
-
-    private var numberControls: some View {
-        VStack(spacing: 32) {
-            HStack(spacing: 40) {
-                Button {
-                    let step = max(habit.goalValue / 10, 1)
-                    currentValue = max(0, currentValue - step)
-                } label: {
-                    ZStack {
-                        Circle()
-                            .fill(Color.grayColor2)
-                            .frame(width: 64, height: 64)
-                        Image(systemName: "minus")
-                            .font(.system(size: 24, weight: .bold))
-                            .foregroundColor(.black)
-                    }
-                }
-
-                Button {
-                    let step = max(habit.goalValue / 10, 1)
-                    currentValue = min(habit.goalValue, currentValue + step)
-                    if currentValue >= habit.goalValue {
-                        finishTracking()
-                    }
-                } label: {
-                    ZStack {
-                        Circle()
-                            .fill(habit.iconColor.opacity(0.2))
-                            .frame(width: 64, height: 64)
-                        Image(systemName: "plus")
-                            .font(.system(size: 24, weight: .bold))
-                            .foregroundColor(habit.iconColor)
-                    }
-                }
-            }
-
-            Button {
-                finishTracking()
-            } label: {
-                Text("Complete")
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundColor(Color.primaryButtonTitleColor)
-                    .frame(width: 200, height: 56)
-                    .background(Color.primaryButtonColor)
-                    .cornerRadius(28)
-            }
-        }
-        .padding(.bottom, 20)
-    }
-
-    // MARK: - Actions
 
     private func finishTracking() {
         stopTimer()
-
         let progress: Double
         if habit.type == .timer {
             let initialTime = max(habit.goalValue * 60, 60)
@@ -264,16 +334,15 @@ struct HabitTrackerView: View {
         }
 
         if progress >= habit.goalValue {
-            withAnimation {
-                isCompleted = true
-            }
+            withAnimation { isCompleted = true }
         } else {
-
             dismiss()
         }
     }
 }
 
 #Preview {
-    HabitTrackerView(habit: HabitModel(title: "Read", subtitle: "20 pages", iconName: "book", iconColor: .blue, type: .count, goalValue: 20)) {}
+    HabitTrackerView(
+        habit: HabitModel(title: "Read", subtitle: "20 min", iconName: "book", iconColor: .blue, type: .timer, goalValue: 20)
+    ) {}
 }

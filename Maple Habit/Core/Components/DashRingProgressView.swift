@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Tick-mark style ring: rectangular dashes arranged in a circle.
-/// Filled dashes are taller & colored; empty dashes are shorter & gray.
+/// All dashes same size; filled ones are colored, empty ones are gray.
 /// Fills clockwise from the top (12 o'clock).
 struct DashRingProgressView: View {
     var progress: Double          // 0.0 … 1.0
@@ -17,26 +17,25 @@ struct DashRingProgressView: View {
     var body: some View {
         Canvas { ctx, size in
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            let radius = (min(size.width, size.height) / 2) - 14
+            let radius = (min(size.width, size.height) / 2) - 16
             let angleStep = (2.0 * Double.pi) / Double(totalDashes)
-            // Start at top (−π/2), go clockwise
             let startOffset = -Double.pi / 2
+
+            let dashW: CGFloat = 3.0
+            let dashH: CGFloat = 10.0
 
             for i in 0..<totalDashes {
                 let angle = startOffset + Double(i) * angleStep
                 let isFilled = i < filledCount
 
-                // Dash dimensions vary by state
-                let dashW: CGFloat = isFilled ? 3.5 : 2.2
-                let dashH: CGFloat = isFilled ? 14  : 8
+                let cosA = CGFloat(Foundation.cos(angle))
+                let sinA = CGFloat(Foundation.sin(angle))
+
                 let innerR = radius - dashH / 2
                 let outerR = radius + dashH / 2
 
-                let cos = CGFloat(Foundation.cos(angle))
-                let sin = CGFloat(Foundation.sin(angle))
-
-                let innerPt = CGPoint(x: center.x + innerR * cos, y: center.y + innerR * sin)
-                let outerPt = CGPoint(x: center.x + outerR * cos, y: center.y + outerR * sin)
+                let innerPt = CGPoint(x: center.x + innerR * cosA, y: center.y + innerR * sinA)
+                let outerPt = CGPoint(x: center.x + outerR * cosA, y: center.y + outerR * sinA)
 
                 var path = Path()
                 path.move(to: innerPt)
@@ -51,7 +50,6 @@ struct DashRingProgressView: View {
             }
         }
         .frame(width: diameter, height: diameter)
-        .animation(.linear(duration: 0.3), value: filledCount)
     }
 }
 
