@@ -20,25 +20,22 @@ struct ContentView: View {
     // Tracks how far the habit list has been scrolled up
     @State private var habitScrollOffset: CGFloat = 0
 
-    // Dark header: topBar(~80) + stats(~80) + calendar(~150)
+    // Dark header component heights
     private let topBarHeight: CGFloat = 80
     private let statsHeight: CGFloat = 80
     private let calendarHeight: CGFloat = 150
-    // Gap between calendar strip and habit panel
+    // Gap between calendar strip bottom and habit panel top
     private let panelTopGap: CGFloat = 28
 
-    private var darkHeaderHeight: CGFloat {
-        topBarHeight + statsHeight + calendarHeight
-    }
-
-    // Stats fade threshold equals stats height
+    // Stats fade: starts fading immediately, fully hidden at statsHeight
     private var statsOpacity: Double {
-        let progress = min(1.0, max(0, habitScrollOffset / statsHeight))
-        return Double(1.0 - progress)
+        let progress = min(1.0, max(0.0, Double(habitScrollOffset) / Double(statsHeight)))
+        return 1.0 - progress
     }
 
+    // Stats slide up slightly as it fades
     private var statsOffsetY: CGFloat {
-        -min(habitScrollOffset, statsHeight) * 0.5
+        -min(habitScrollOffset, statsHeight) * 0.4
     }
 
     var body: some View {
@@ -47,15 +44,16 @@ struct ContentView: View {
             customization.heroBGStyle.gradient
                 .ignoresSafeArea()
 
-            // 2. Fixed dark header (never moves)
+            // 2. Fixed dark header sections
             VStack(alignment: .leading, spacing: 0) {
                 topBarView
                 statsView
+                    .animation(.easeOut(duration: 0.2), value: habitScrollOffset)
                 calendarView
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            // 3. Habit panel slides up over the dark header
+            // 3. Habit panel positioned & scrollable
             habitPanel
         }
         .overlay(alignment: .bottom) { tabBar }
@@ -160,11 +158,10 @@ struct ContentView: View {
         .font(.system(size: 24, weight: .bold))
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
-        .frame(height: statsHeight)
+        .frame(height: statsHeight, alignment: .top)
+        .clipped()
         .opacity(statsOpacity)
         .offset(y: statsOffsetY)
-        .clipped()
-        .animation(.easeOut(duration: 0.25), value: habitScrollOffset)
     }
 
     // MARK: - Calendar (always visible, fixed)
@@ -178,25 +175,26 @@ struct ContentView: View {
         .frame(height: calendarHeight)
     }
 
-    // MARK: - Habit Panel (scrollable, slides over dark header)
+    // MARK: - Habit Panel (slides up over hero as user scrolls)
 
     private var habitPanel: some View {
         GeometryReader { geo in
             let safeTop = geo.safeAreaInsets.top
-            let totalHeight = geo.size.height
+            let screenHeight = geo.size.height
 
-            // Panel resting Y: below topBar + stats + calendar + 28pt gap
-            let panelRestY = topBarHeight + statsHeight + calendarHeight + panelTopGap + safeTop
-            // Panel slides up by up to statsHeight as user scrolls
+            // Resting top = safeArea + topBar + stats + calendar + 28pt gap
+            let restingTop = safeTop + topBarHeight + statsHeight + calendarHeight + panelTopGap
+
+            // Panel can slide up by at most: statsHeight + gap
             let maxSlide = statsHeight + panelTopGap
-            let clampedOffset = min(max(habitScrollOffset, 0), maxSlide)
-            let panelY = panelRestY - clampedOffset
+            let clampedScroll = min(max(habitScrollOffset, 0), maxSlide)
 
-            let minContentHeight = totalHeight - panelRestY + maxSlide + 120
+            // Panel height fills from its top position to bottom of screen
+            let panelHeight = screenHeight - restingTop + maxSlide + safeTop
 
             ScrollViewWithOffset(offset: $habitScrollOffset) {
                 habitPanelContent
-                    .frame(minHeight: minContentHeight)
+                    .frame(minHeight: panelHeight, alignment: .top)
             }
             .background(Color(UIColor.systemBackground))
             .clipShape(
@@ -207,8 +205,8 @@ struct ContentView: View {
                     topTrailingRadius: 28
                 )
             )
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .offset(y: panelY)
+            .frame(width: geo.size.width, height: panelHeight)
+            .offset(y: restingTop - clampedScroll)
         }
         .ignoresSafeArea(edges: .bottom)
     }
@@ -224,8 +222,15 @@ struct ContentView: View {
         let isFuture = target > today
 
         VStack(spacing: 0) {
+            // Drag indicator at the very top, no extra padding
+            RoundedRectangle(cornerRadius: 2.5)
+                .fill(Color(UIColor.systemGray4))
+                .frame(width: 36, height: 5)
+                .padding(.top, 12)
+                .padding(.bottom, 16)
+
             if viewModel.habitsLoading {
-                ProgressView().scaleEffect(2).padding(.top, 80)
+                ProgressView().scaleEffect(2).padding(.top, 60)
             } else if viewModel.habits.isEmpty {
                 EmptyStateView(onAddHabit: {
                     viewModel.canUse { habitToEdit = nil; isShowingAddHabit = true }
@@ -252,7 +257,6 @@ struct ContentView: View {
                         isFutureDate: isFuture,
                         isFailed: viewModel.isHabitFailed(habit, on: viewModel.selectedDate)
                     )
-                    // Divider only between items, not after the last one
                     if index < habits.count - 1 {
                         habitDashedDivider
                     }
