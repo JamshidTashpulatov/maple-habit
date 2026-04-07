@@ -20,21 +20,25 @@ struct ContentView: View {
     // Tracks how far the habit list has been scrolled up
     @State private var habitScrollOffset: CGFloat = 0
 
-    // Stats fade out as user scrolls up (threshold = 60pt)
-    private let statsCollapseThreshold: CGFloat = 60
-
-    private var statsOpacity: Double {
-        let progress = min(1.0, max(0, habitScrollOffset / statsCollapseThreshold))
-        return Double(1.0 - progress)
-    }
-
     // Dark header: topBar(~80) + stats(~80) + calendar(~150)
     private let topBarHeight: CGFloat = 80
     private let statsHeight: CGFloat = 80
     private let calendarHeight: CGFloat = 150
+    // Gap between calendar strip and habit panel
+    private let panelTopGap: CGFloat = 28
 
     private var darkHeaderHeight: CGFloat {
         topBarHeight + statsHeight + calendarHeight
+    }
+
+    // Stats fade threshold equals stats height
+    private var statsOpacity: Double {
+        let progress = min(1.0, max(0, habitScrollOffset / statsHeight))
+        return Double(1.0 - progress)
+    }
+
+    private var statsOffsetY: CGFloat {
+        -min(habitScrollOffset, statsHeight) * 0.5
     }
 
     var body: some View {
@@ -158,9 +162,9 @@ struct ContentView: View {
         .padding(.horizontal, 20)
         .frame(height: statsHeight)
         .opacity(statsOpacity)
-        .offset(y: -min(habitScrollOffset, statsHeight) * 0.4)
+        .offset(y: statsOffsetY)
         .clipped()
-        .animation(.easeOut(duration: 0.22), value: habitScrollOffset)
+        .animation(.easeOut(duration: 0.25), value: habitScrollOffset)
     }
 
     // MARK: - Calendar (always visible, fixed)
@@ -181,16 +185,15 @@ struct ContentView: View {
             let safeTop = geo.safeAreaInsets.top
             let totalHeight = geo.size.height
 
-            // Panel resting Y = below dark header
-            let panelRestY = darkHeaderHeight + safeTop
-            // Max scroll up = stats height (calendar stays pinned)
-            let maxScrollUp = statsHeight
-            let clampedOffset = min(max(habitScrollOffset, 0), maxScrollUp)
+            // Panel resting Y: below topBar + stats + calendar + 28pt gap
+            let panelRestY = topBarHeight + statsHeight + calendarHeight + panelTopGap + safeTop
+            // Panel slides up by up to statsHeight as user scrolls
+            let maxSlide = statsHeight + panelTopGap
+            let clampedOffset = min(max(habitScrollOffset, 0), maxSlide)
             let panelY = panelRestY - clampedOffset
 
-            let minContentHeight = totalHeight - panelRestY + maxScrollUp + 120
+            let minContentHeight = totalHeight - panelRestY + maxSlide + 120
 
-            // Single white container — corner radius never changes
             ScrollViewWithOffset(offset: $habitScrollOffset) {
                 habitPanelContent
                     .frame(minHeight: minContentHeight)
@@ -206,7 +209,6 @@ struct ContentView: View {
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .offset(y: panelY)
-            .animation(.interactiveSpring(response: 0.38, dampingFraction: 0.82), value: clampedOffset)
         }
         .ignoresSafeArea(edges: .bottom)
     }
@@ -231,8 +233,6 @@ struct ContentView: View {
             } else if habits.isEmpty {
                 Spacer(minLength: 200)
             } else {
-                // Top padding replacing the removed header
-                Color.clear.frame(height: 24)
                 ForEach(Array(habits.enumerated()), id: \.element.id) { index, habit in
                     HabitRowView(
                         habit: habit,
