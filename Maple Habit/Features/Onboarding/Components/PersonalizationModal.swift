@@ -16,7 +16,7 @@ struct PersonalizationModal: View {
             }
         }
         .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.82)) {
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
                 contentAppeared = true
             }
         }
@@ -59,7 +59,7 @@ struct PersonalizationModal: View {
         .padding(.top, 16)
         .offset(y: contentAppeared ? 0 : 12)
         .opacity(contentAppeared ? 1 : 0)
-        .animation(.spring(response: 0.55, dampingFraction: 0.8).delay(0.08), value: contentAppeared)
+        .animation(.spring(response: 0.38, dampingFraction: 0.8).delay(0.06), value: contentAppeared)
     }
 
     @ViewBuilder
@@ -77,7 +77,7 @@ struct PersonalizationModal: View {
         .padding(.bottom, 36)
         .offset(y: contentAppeared ? 0 : 16)
         .opacity(contentAppeared ? 1 : 0)
-        .animation(.spring(response: 0.55, dampingFraction: 0.8).delay(0.14), value: contentAppeared)
+        .animation(.spring(response: 0.38, dampingFraction: 0.8).delay(0.10), value: contentAppeared)
     }
 }
 

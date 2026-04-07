@@ -63,7 +63,7 @@ struct PersonalizationFlowView: View {
                     set: { viewModel.selections[index] = $0 }
                 ),
                 onContinue: {
-                    withAnimation(.spring(response: 0.5, dampingFraction: 0.82)) {
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
                         viewModel.nextStep()
                     }
                 }
@@ -75,7 +75,7 @@ struct PersonalizationFlowView: View {
                 insertion: .move(edge: .trailing).combined(with: .opacity),
                 removal: .move(edge: .leading).combined(with: .opacity)
             ))
-            .animation(.spring(response: 0.45, dampingFraction: 0.8), value: viewModel.currentStep)
+            .animation(.spring(response: 0.35, dampingFraction: 0.8), value: viewModel.currentStep)
         }
     }
 
@@ -113,7 +113,7 @@ struct PersonalizationFlowView: View {
                     )
             }
         }
-        .animation(.spring(response: 0.55, dampingFraction: 0.82), value: viewModel.currentStep)
+        .animation(.spring(response: 0.40, dampingFraction: 0.82), value: viewModel.currentStep)
     }
 
     // MARK: - Helpers
@@ -124,7 +124,7 @@ struct PersonalizationFlowView: View {
 
     private func handleBack() {
         if case .question(let index) = viewModel.currentStep, index > 0 {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                 viewModel.previousStep()
             }
         } else {
@@ -162,7 +162,7 @@ struct QuestionView: View {
         .padding(.horizontal, 20)
         .onAppear {
             optionsAppeared = false
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.8).delay(0.1)) {
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.8).delay(0.07)) {
                 optionsAppeared = true
             }
         }
@@ -198,8 +198,8 @@ struct QuestionView: View {
                 .offset(y: optionsAppeared ? 0 : 20)
                 .opacity(optionsAppeared ? 1 : 0)
                 .animation(
-                    .spring(response: 0.45, dampingFraction: 0.78)
-                        .delay(Double(idx) * 0.06),
+                    .spring(response: 0.35, dampingFraction: 0.78)
+                        .delay(Double(idx) * 0.045),
                     value: optionsAppeared
                 )
             }

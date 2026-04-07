@@ -45,7 +45,7 @@ struct OnboardingView: View {
         ZStack {
             if showPersonalizationFlow {
                 PersonalizationFlowView {
-                    withAnimation(.easeOut(duration: 0.4)) {
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.85)) {
                         hasCompletedOnboarding = true
                         isPresented = false
                     }
@@ -55,7 +55,7 @@ struct OnboardingView: View {
                 mainOnboardingContent
             }
         }
-        .animation(.spring(response: 0.55, dampingFraction: 0.85), value: showPersonalizationFlow)
+        .animation(.spring(response: 0.40, dampingFraction: 0.85), value: showPersonalizationFlow)
     }
 
     // MARK: - Main Content
@@ -75,7 +75,7 @@ struct OnboardingView: View {
                 ) {
                     guard !showPersonalizationModal else { return }
                     if currentPage == pages.count - 1 {
-                        withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                        withAnimation(.spring(response: 0.38, dampingFraction: 0.8)) {
                             showPersonalizationModal = true
                         }
                     } else {
@@ -106,7 +106,7 @@ struct OnboardingView: View {
     @ViewBuilder
     private var modalOverlay: some View {
         PersonalizationModal {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.82)) {
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
                 showPersonalizationModal = false
                 showPersonalizationFlow = true
             }
@@ -140,7 +140,7 @@ struct OnboardingView: View {
 
     private func goToPage(_ page: Int) {
         direction = page > currentPage ? .trailing : .leading
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.82)) {
+        withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
             currentPage = page
         }
     }
@@ -191,7 +191,7 @@ struct OnboardingPageView: View {
                 .foregroundColor(Color.secondaryTextColor.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 30)
-                .offset(y: subtitleAppeared ? 0 : 14)
+                .offset(y: subtitleAppeared ? 0 : 12)
                 .opacity(subtitleAppeared ? 1 : 0)
         }
         .padding(.bottom, 27)
@@ -202,17 +202,17 @@ struct OnboardingPageView: View {
         subtitleAppeared = false
         lineStates = Array(repeating: false, count: lines.count)
 
-        withAnimation(.spring(response: 0.55, dampingFraction: 0.78).delay(0.05)) {
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.78).delay(0.04)) {
             imageAppeared = true
         }
         for i in 0..<lines.count {
-            let delay = 0.12 + Double(i) * 0.1
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.75).delay(delay)) {
+            let delay = 0.08 + Double(i) * 0.07
+            withAnimation(.spring(response: 0.38, dampingFraction: 0.75).delay(delay)) {
                 if i < lineStates.count { lineStates[i] = true }
             }
         }
-        let subtitleDelay = 0.12 + Double(lines.count) * 0.1 + 0.08
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.78).delay(subtitleDelay)) {
+        let subtitleDelay = 0.08 + Double(lines.count) * 0.07 + 0.06
+        withAnimation(.spring(response: 0.38, dampingFraction: 0.78).delay(subtitleDelay)) {
             subtitleAppeared = true
         }
     }
@@ -227,16 +227,17 @@ struct AnimatedStyledTitle: View {
     let lineStates: [Bool]
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(alignment: .center, spacing: 2) {
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 let appeared = index < lineStates.count ? lineStates[index] : false
                 buildLineView(line: line, index: index)
-                    .offset(y: appeared ? 0 : 20)
+                    .offset(y: appeared ? 0 : 16)
                     .opacity(appeared ? 1 : 0)
             }
         }
+        .frame(maxWidth: .infinity)
         .multilineTextAlignment(.center)
-        .padding(.horizontal, 40)
+        .padding(.horizontal, 24)
     }
 
     @ViewBuilder
@@ -244,23 +245,29 @@ struct AnimatedStyledTitle: View {
         let words = line.components(separatedBy: " ").filter { !$0.isEmpty }
         let loweredBlack = blackParts.map { $0.lowercased() }
 
-        HStack(spacing: 4) {
-            ForEach(Array(words.enumerated()), id: \.offset) { wIndex, word in
+        // Use wrapping HStack via ViewThatFits fallback — build as inline attributed text + icon
+        lineContent(words: words, loweredBlack: loweredBlack)
+    }
+
+    @ViewBuilder
+    private func lineContent(words: [String], loweredBlack: [String]) -> some View {
+        HStack(alignment: .center, spacing: 4) {
+            ForEach(Array(words.enumerated()), id: \.offset) { _, word in
                 let clean = word.trimmingCharacters(in: .punctuationCharacters)
                 let isBlack = loweredBlack.contains(clean.lowercased())
                 let showIcon = shouldShowIcon(clean: clean)
 
-                HStack(spacing: 4) {
-                    Text(word)
-                        .font(.system(size: 38, weight: .bold, design: .rounded))
-                        .foregroundColor(isBlack ? .black : .black.opacity(0.3))
+                Text(word)
+                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .foregroundColor(isBlack ? Color.primary : Color.primary.opacity(0.28))
+                    .minimumScaleFactor(0.75)
+                    .lineLimit(1)
 
-                    if showIcon, let iconName = icon {
-                        Image(iconName)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(height: 42)
-                    }
+                if showIcon, let iconName = icon {
+                    Image(iconName)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 40)
                 }
             }
         }
