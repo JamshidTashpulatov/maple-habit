@@ -102,35 +102,36 @@ struct AppIconPickerSheet: View {
         return Button {
             selectIcon(icon)
         } label: {
-            VStack(spacing: 10) {
-                ZStack {
-                    // Background icon square
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .fill(icon.bgColor)
-                        .frame(width: 92, height: 92)
-
-                    // SF Symbol overlay
-                    Image(systemName: icon.systemSymbol)
-                        .font(.system(size: 38, weight: .medium))
-                        .foregroundColor(.white.opacity(0.95))
-                        .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
-                }
-                // Outer border only for active — no checkmark
-                .overlay(
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .stroke(isActive ? Color.primary : Color.clear, lineWidth: 3)
-                        .padding(-4)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .padding(4) // Space for the outer border
+            VStack(spacing: 8) {
+                iconThumbnail(icon: icon, isActive: isActive)
 
                 Text(icon.displayName)
                     .font(.system(size: 12, weight: isActive ? .semibold : .regular))
                     .foregroundColor(isActive ? .primary : Color(UIColor.systemGray))
+                    .lineLimit(1)
             }
         }
         .buttonStyle(.plain)
         .animation(.spring(response: 0.3, dampingFraction: 0.75), value: isActive)
+    }
+
+    private func iconThumbnail(icon: AppIconOption, isActive: Bool) -> some View {
+        let borderColor: Color = isActive ? Color.primary : Color.clear
+        return ZStack {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(borderColor, lineWidth: 3)
+                .padding(-5)
+
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(icon.bgColor)
+                .frame(width: 88, height: 88)
+
+            Image(systemName: icon.systemSymbol)
+                .font(.system(size: 36, weight: .medium))
+                .foregroundColor(.white.opacity(0.95))
+                .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
+        }
+        .frame(width: 98, height: 98)
     }
 
     // MARK: - Helpers
