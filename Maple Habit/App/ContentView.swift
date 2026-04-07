@@ -18,6 +18,13 @@ struct ContentView: View {
     @State private var habitToTrack: HabitModel? = nil
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @State private var isShowingOnboarding = false
+    @State private var habitListScrollOffset: CGFloat = 0
+
+    private var topCornerRadius: CGFloat {
+        // When pulled down (negative scroll = overscroll up), reduce corner radius
+        let pull = max(0, -habitListScrollOffset)
+        return max(0, 24 - pull * 0.8)
+    }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -63,15 +70,18 @@ struct ContentView: View {
                             habitToEdit = nil
                             isShowingAddHabit = true
                         }
+                    },
+                    onScrollOffsetChanged: { offset in
+                        habitListScrollOffset = offset
                     }
                 )
                 .background(Color.white)
                 .clipShape(
                     UnevenRoundedRectangle(
-                        topLeadingRadius: 24,
+                        topLeadingRadius: topCornerRadius,
                         bottomLeadingRadius: 0,
                         bottomTrailingRadius: 0,
-                        topTrailingRadius: 24
+                        topTrailingRadius: topCornerRadius
                     )
                 )
                 .frame(maxHeight: .infinity, alignment: .top)

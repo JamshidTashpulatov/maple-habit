@@ -1,5 +1,12 @@
 import SwiftUI
 
+private struct ScrollOffsetKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
 struct HabitListView: View {
     @ObservedObject var viewModel: HabitListViewModel
 
@@ -9,6 +16,7 @@ struct HabitListView: View {
     var onTrack: ((HabitModel) -> Void)?
     var onEdit: ((HabitModel) -> Void)?
     var onAddHabit: (() -> Void)?
+    var onScrollOffsetChanged: ((CGFloat) -> Void)?
 
     private var scheduledHabits: [HabitModel] {
         viewModel.habits.filter { $0.isScheduledToday }
@@ -35,6 +43,16 @@ struct HabitListView: View {
             }
 
             ScrollView(showsIndicators: false) {
+                // Offset tracker anchor
+                GeometryReader { geo in
+                    Color.clear
+                        .preference(
+                            key: ScrollOffsetKey.self,
+                            value: geo.frame(in: .named("habitScroll")).minY
+                        )
+                }
+                .frame(height: 0)
+
                 if viewModel.habitsLoading {
                     ProgressView()
                         .scaleEffect(2)
@@ -54,11 +72,11 @@ struct HabitListView: View {
                             HabitRowView(
                                 habit: habit,
                                 partialProgress: viewModel.partialProgress(for: habit, on: viewModel.selectedDate),
-                                onToggle: { 
+                                onToggle: {
                                     if habit.type != .boolean && !habit.isCompleted {
                                         onTrack?(habit)
                                     } else {
-                                        viewModel.toggle(habit) 
+                                        viewModel.toggle(habit)
                                     }
                                 },
                                 onSelect: { onSelect?(habit) },
@@ -90,6 +108,10 @@ struct HabitListView: View {
                                 }
                         )
                 }
+            }
+            .coordinateSpace(name: "habitScroll")
+            .onPreferenceChange(ScrollOffsetKey.self) { offset in
+                onScrollOffsetChanged?(offset)
             }
         }
     }

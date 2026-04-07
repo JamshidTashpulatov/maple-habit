@@ -149,19 +149,18 @@ struct AppIconPickerSheet: View {
     private func iconThumbnail(icon: AppIconOption, isActive: Bool) -> some View {
         let size: CGFloat = 90
         let radius: CGFloat = 22
+        let gap: CGFloat = 4
+        let borderWidth: CGFloat = 2.5
 
         ZStack {
-            // Tight elegant outer border for active state
             if isActive {
-                RoundedRectangle(cornerRadius: radius + 2.5, style: .continuous)
-                    .stroke(Color.primary, lineWidth: 2.5)
-                    .frame(width: size + 5, height: size + 5)
+                RoundedRectangle(cornerRadius: radius + gap + borderWidth / 2, style: .continuous)
+                    .stroke(Color.primary, lineWidth: borderWidth)
+                    .frame(width: size + (gap + borderWidth) * 2, height: size + (gap + borderWidth) * 2)
             }
-
-            // Icon preview
             iconPreviewImage(icon: icon, size: size, radius: radius)
         }
-        .frame(width: size + 7, height: size + 7)
+        .frame(width: size + (gap + borderWidth) * 2 + 2, height: size + (gap + borderWidth) * 2 + 2)
     }
 
     @ViewBuilder
