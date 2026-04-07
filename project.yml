@@ -26,6 +26,19 @@ targets:
       - path: "Maple Habit"
         excludes:
           - "**/.DS_Store"
+    resources:
+      - path: "Maple Habit/Assets.xcassets/AppIcon.appiconset/app_icon_01.jpg"
+        buildPhase: resources
+      - path: "Maple Habit/Assets.xcassets/AppIcon-Dark.appiconset/app_icon_02.jpg"
+        buildPhase: resources
+      - path: "Maple Habit/Assets.xcassets/AppIcon-Sunset.appiconset/app_icon_03.jpg"
+        buildPhase: resources
+      - path: "Maple Habit/Assets.xcassets/AppIcon-Aurora.appiconset/app_icon_04.jpg"
+        buildPhase: resources
+      - path: "Maple Habit/Assets.xcassets/AppIcon-Lavender.appiconset/app_icon_05.jpg"
+        buildPhase: resources
+      - path: "Maple Habit/Assets.xcassets/AppIcon-Ocean.appiconset/app_icon_06.jpg"
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.habit.garden

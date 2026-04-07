@@ -5,10 +5,9 @@ import SwiftUI
 struct AppIconOption: Identifiable {
     let id: String
     let displayName: String
-    let assetCatalogName: String   // Name in Assets.xcassets
+    let previewImageName: String   // imageset name for UI preview
     let alternateIconName: String? // nil = primary/default icon
     let fallbackColors: [Color]    // Used when asset not found
-    let imageFileName: String      // Actual image filename inside the appiconset
 }
 
 // MARK: - App Icon Picker Sheet
@@ -19,52 +18,40 @@ struct AppIconPickerSheet: View {
 
     private let icons: [AppIconOption] = [
         AppIconOption(
-            id: "default",
-            displayName: "Default",
-            assetCatalogName: "AppIcon",
+            id: "default", displayName: "Default",
+            previewImageName: "AppIconPreview-Default",
             alternateIconName: nil,
-            fallbackColors: [Color(red: 0.72, green: 0.92, blue: 0.20), Color(red: 0.55, green: 0.85, blue: 0.12)],
-            imageFileName: "app_icon_01.jpg"
+            fallbackColors: [Color(red: 0.72, green: 0.92, blue: 0.20), Color(red: 0.55, green: 0.85, blue: 0.12)]
         ),
         AppIconOption(
-            id: "dark",
-            displayName: "Dark",
-            assetCatalogName: "AppIcon-Dark",
+            id: "dark", displayName: "Dark",
+            previewImageName: "AppIconPreview-Dark",
             alternateIconName: "AppIcon-Dark",
-            fallbackColors: [Color(red: 0.12, green: 0.12, blue: 0.14), Color(red: 0.22, green: 0.22, blue: 0.25)],
-            imageFileName: "app_icon_02.jpg"
+            fallbackColors: [Color(red: 0.12, green: 0.12, blue: 0.14), Color(red: 0.22, green: 0.22, blue: 0.25)]
         ),
         AppIconOption(
-            id: "sunset",
-            displayName: "Sunset",
-            assetCatalogName: "AppIcon-Sunset",
+            id: "sunset", displayName: "Sunset",
+            previewImageName: "AppIconPreview-Sunset",
             alternateIconName: "AppIcon-Sunset",
-            fallbackColors: [Color(red: 0.95, green: 0.55, blue: 0.05), Color(red: 0.85, green: 0.32, blue: 0.05)],
-            imageFileName: "app_icon_03.jpg"
+            fallbackColors: [Color(red: 0.95, green: 0.55, blue: 0.05), Color(red: 0.85, green: 0.32, blue: 0.05)]
         ),
         AppIconOption(
-            id: "aurora",
-            displayName: "Aurora",
-            assetCatalogName: "AppIcon-Aurora",
+            id: "aurora", displayName: "Aurora",
+            previewImageName: "AppIconPreview-Aurora",
             alternateIconName: "AppIcon-Aurora",
-            fallbackColors: [Color(red: 0.62, green: 0.82, blue: 0.92), Color(red: 0.72, green: 0.72, blue: 0.95)],
-            imageFileName: "app_icon_04.jpg"
+            fallbackColors: [Color(red: 0.62, green: 0.82, blue: 0.92), Color(red: 0.72, green: 0.72, blue: 0.95)]
         ),
         AppIconOption(
-            id: "lavender",
-            displayName: "Lavender",
-            assetCatalogName: "AppIcon-Lavender",
+            id: "lavender", displayName: "Lavender",
+            previewImageName: "AppIconPreview-Lavender",
             alternateIconName: "AppIcon-Lavender",
-            fallbackColors: [Color(red: 0.75, green: 0.62, blue: 0.92), Color(red: 0.92, green: 0.72, blue: 0.72)],
-            imageFileName: "app_icon_05.jpg"
+            fallbackColors: [Color(red: 0.75, green: 0.62, blue: 0.92), Color(red: 0.92, green: 0.72, blue: 0.72)]
         ),
         AppIconOption(
-            id: "ocean",
-            displayName: "Ocean",
-            assetCatalogName: "AppIcon-Ocean",
+            id: "ocean", displayName: "Ocean",
+            previewImageName: "AppIconPreview-Ocean",
             alternateIconName: "AppIcon-Ocean",
-            fallbackColors: [Color(red: 0.30, green: 0.55, blue: 0.80), Color(red: 0.82, green: 0.72, blue: 0.52)],
-            imageFileName: "app_icon_06.jpg"
+            fallbackColors: [Color(red: 0.30, green: 0.55, blue: 0.80), Color(red: 0.82, green: 0.72, blue: 0.52)]
         ),
     ]
 
@@ -172,7 +159,7 @@ struct AppIconPickerSheet: View {
 
     @ViewBuilder
     private func iconPreviewImage(icon: AppIconOption, size: CGFloat, radius: CGFloat) -> some View {
-        let loaded = Self.loadIconImage(icon)
+        let loaded = Self.loadPreviewImage(icon)
         if let img = loaded {
             Image(uiImage: img)
                 .resizable()
@@ -196,16 +183,25 @@ struct AppIconPickerSheet: View {
         }
     }
 
-    /// Tries multiple strategies to load icon images from asset catalogs
-    private static func loadIconImage(_ icon: AppIconOption) -> UIImage? {
-        // Strategy 1: Load by asset catalog name directly
-        if let img = UIImage(named: icon.assetCatalogName) { return img }
-        // Strategy 2: Load by the raw filename stored in the appiconset
-        if let img = UIImage(named: icon.imageFileName) { return img }
-        // Strategy 3: Find the file in the bundle by filename
-        let nameNoExt = (icon.imageFileName as NSString).deletingPathExtension
-        let ext = (icon.imageFileName as NSString).pathExtension
-        if let path = Bundle.main.path(forResource: nameNoExt, ofType: ext),
+    private static func loadPreviewImage(_ icon: AppIconOption) -> UIImage? {
+        // Try imageset name first
+        if let img = UIImage(named: icon.previewImageName) { return img }
+        // Try bundle resource file
+        let nameNoExt = (icon.previewImageName as NSString).deletingPathExtension
+        let ext = (icon.previewImageName as NSString).pathExtension
+        if !ext.isEmpty, let path = Bundle.main.path(forResource: nameNoExt, ofType: ext),
+           let img = UIImage(contentsOfFile: path) { return img }
+        // Try the mapped jpg files directly in the bundle
+        let jpgMap: [String: String] = [
+            "AppIconPreview-Default": "app_icon_01",
+            "AppIconPreview-Dark": "app_icon_02",
+            "AppIconPreview-Sunset": "app_icon_03",
+            "AppIconPreview-Aurora": "app_icon_04",
+            "AppIconPreview-Lavender": "app_icon_05",
+            "AppIconPreview-Ocean": "app_icon_06"
+        ]
+        if let baseName = jpgMap[icon.previewImageName],
+           let path = Bundle.main.path(forResource: baseName, ofType: "jpg"),
            let img = UIImage(contentsOfFile: path) { return img }
         return nil
     }
