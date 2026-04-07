@@ -1,0 +1,48 @@
+name: Maple Habit
+options:
+  bundleIdPrefix: com.habit.garden
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    PRODUCT_BUNDLE_IDENTIFIER: com.habit.garden
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    INFOPLIST_FILE: Maple-Habit-Info.plist
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  Maple Habit:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: "Maple Habit"
+        excludes:
+          - "**/.DS_Store"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.habit.garden
+        INFOPLIST_FILE: Maple-Habit-Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "5.0"
+    dependencies:
+      - sdk: StoreKit.framework
+      - sdk: UserNotifications.framework
+      - package: Firebase
+        product: FirebaseAnalytics
+      - package: Firebase
+        product: FirebaseCrashlytics
+      - package: Firebase
+        product: FirebaseRemoteConfig
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    version: "11.0.0"
