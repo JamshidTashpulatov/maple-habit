@@ -188,9 +188,23 @@ struct ContentView: View {
 
             let minContentHeight = totalHeight - panelRestY + maxScrollUp + 120
 
-            ScrollViewWithOffset(offset: $habitScrollOffset) {
-                habitPanelContent
-                    .frame(minHeight: minContentHeight)
+            // Outer container with fixed corner radius — never changes
+            ZStack(alignment: .top) {
+                // White rounded background always visible at top
+                Color(UIColor.systemBackground)
+                    .clipShape(
+                        UnevenRoundedRectangle(
+                            topLeadingRadius: 28,
+                            bottomLeadingRadius: 0,
+                            bottomTrailingRadius: 0,
+                            topTrailingRadius: 28
+                        )
+                    )
+
+                ScrollViewWithOffset(offset: $habitScrollOffset) {
+                    habitPanelContent
+                        .frame(minHeight: minContentHeight)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .offset(y: panelY)
@@ -248,14 +262,6 @@ struct ContentView: View {
         .frame(maxWidth: .infinity)
         .padding(.bottom, 120)
         .background(Color(UIColor.systemBackground))
-        .clipShape(
-            UnevenRoundedRectangle(
-                topLeadingRadius: 28,
-                bottomLeadingRadius: 0,
-                bottomTrailingRadius: 0,
-                topTrailingRadius: 28
-            )
-        )
     }
 
     private var habitListHeader: some View {
