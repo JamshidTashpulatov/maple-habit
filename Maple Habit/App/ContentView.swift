@@ -1,5 +1,12 @@
 import SwiftUI
 
+private struct ScrollOffsetPrefKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
 struct ContentView: View {
     @ObservedObject var viewModel: HabitListViewModel
     @ObservedObject private var customization = CustomizationStore.shared
@@ -17,13 +24,18 @@ struct ContentView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @State private var isShowingOnboarding = false
 
-    // Scroll offset from the habits list
-    @State private var listScrollOffset: CGFloat = 0
+    // Scroll offset tracking
+    @State private var scrollOffset: CGFloat = 0
 
-    // Corner radius: when user scrolls up (overscroll), panel stretches fully to edges
+    // Stats text collapses as user scrolls
+    private var statsCollapse: CGFloat {
+        let progress = min(1, max(0, scrollOffset / 80))
+        return progress
+    }
+
     private var panelCornerRadius: CGFloat {
-        let pull = max(0, -listScrollOffset)
-        return max(0, 24 - pull * 1.2)
+        let r = 24 * (1 - statsCollapse)
+        return max(0, r)
     }
 
     var body: some View {
@@ -31,26 +43,7 @@ struct ContentView: View {
             customization.heroBGStyle.gradient
                 .ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                // Header always visible (top bar + stats text + calendar strip)
-                HeaderView(
-                    habitCount: viewModel.habits.count,
-                    streakCount: viewModel.completedCount,
-                    selectedDate: viewModel.selectedDate,
-                    isExpanded: false,
-                    isSubscribed: viewModel.isSubscribed,
-                    onDateTap: { viewModel.selectDate($0) },
-                    onCalendarTap: { isShowingDatePicker = true },
-                    dayStatus: { viewModel.dayStatus(for: $0) },
-                    onTapPaywall: viewModel.openPaywall
-                )
-                .equatable()
-                .onAppear { viewModel.isSubscribed = UserDefaultsStore.isSubscribed }
-
-                // Habits panel — stretches up on scroll
-                habitPanel
-            }
-            .ignoresSafeArea(edges: .bottom)
+            mainScrollContent
         }
         .overlay(alignment: .bottom) { tabBar }
         .toolbar(.hidden, for: .navigationBar)
@@ -100,33 +93,143 @@ struct ContentView: View {
         }
     }
 
-    // MARK: - Habit Panel
+    // MARK: - Main Scroll
 
-    private var habitPanel: some View {
-        HabitListView(
-            viewModel: viewModel,
-            onDragChanged: nil,
-            onDragEnded: nil,
-            onSelect: { habit in
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                    selectedHabitForDetail = habit
-                }
-            },
-            onTrack: { habitToTrack = $0 },
-            onEdit: { habit in
-                habitToEdit = habit
-                isShowingAddHabit = true
-            },
-            onAddHabit: {
-                viewModel.canUse {
-                    habitToEdit = nil
-                    isShowingAddHabit = true
-                }
-            },
-            onScrollOffsetChanged: { offset in
-                listScrollOffset = offset
+    private var mainScrollContent: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 0) {
+                scrollAnchor
+                stickyTopBar
+                collapsibleStats
+                calendarSection
+                habitPanelContent
             }
+        }
+        .coordinateSpace(name: "mainScroll")
+        .onAppear { viewModel.isSubscribed = UserDefaultsStore.isSubscribed }
+        .ignoresSafeArea(edges: .bottom)
+    }
+
+    private var scrollAnchor: some View {
+        GeometryReader { geo in
+            Color.clear.preference(
+                key: ScrollOffsetPrefKey.self,
+                value: -geo.frame(in: .named("mainScroll")).minY
+            )
+        }
+        .frame(height: 0)
+        .onPreferenceChange(ScrollOffsetPrefKey.self) { value in
+            scrollOffset = value
+        }
+    }
+
+    private var stickyTopBar: some View {
+        HStack {
+            if !viewModel.isSubscribed {
+                Button { viewModel.openPaywall() } label: {
+                    Image("greenstreak")
+                }
+            }
+            Spacer()
+            Button { isShowingDatePicker = true } label: {
+                HStack(spacing: 6) {
+                    Text(viewModel.selectedDate.formatted(.dateTime.day().month(.wide)))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.white)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 15)
+                .background(Color.white.opacity(0.1))
+                .clipShape(Capsule())
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .padding(.bottom, 24)
+    }
+
+    private var collapsibleStats: some View {
+        let collapseHeight: CGFloat = 80
+        let visibleHeight = max(0, collapseHeight - scrollOffset)
+        let opacity = max(0, 1 - scrollOffset / 60)
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text("You have").foregroundStyle(Color.white.opacity(0.6))
+                Image("calendar")
+                Text("\(viewModel.habits.count) habits").foregroundStyle(.white)
+            }
+            HStack(spacing: 6) {
+                Text("and").foregroundStyle(Color.white.opacity(0.6))
+                Image("streak")
+                Text("\(viewModel.completedCount) streaks").foregroundStyle(.white)
+                Text("today").foregroundStyle(Color.white.opacity(0.6))
+            }
+        }
+        .font(.system(size: 24, weight: .bold))
+        .padding(.horizontal, 20)
+        .frame(height: visibleHeight, alignment: .top)
+        .clipped()
+        .opacity(opacity)
+    }
+
+    private var calendarSection: some View {
+        CalendarStripView(
+            selectedDate: viewModel.selectedDate,
+            onDateTap: { viewModel.selectDate($0) },
+            dayStatus: { viewModel.dayStatus(for: $0) }
         )
+        .frame(height: 150)
+        .padding(.bottom, 0)
+    }
+
+    private var habitPanelContent: some View {
+        let habits = viewModel.habits.filter { $0.isScheduledToday }
+        let today = Calendar.current.startOfDay(for: Date())
+        let target = Calendar.current.startOfDay(for: viewModel.selectedDate)
+        let isPast = target < today
+        let isFuture = target > today
+
+        return VStack(spacing: 0) {
+            if viewModel.habitsLoading {
+                ProgressView().scaleEffect(2).padding(.top, 80)
+            } else if viewModel.habits.isEmpty {
+                EmptyStateView(onAddHabit: {
+                    viewModel.canUse { habitToEdit = nil; isShowingAddHabit = true }
+                })
+            } else {
+                habitListHeader
+                habitDashedDivider
+                if habits.isEmpty {
+                    Spacer(minLength: 200)
+                } else {
+                    ForEach(habits) { habit in
+                        HabitRowView(
+                            habit: habit,
+                            partialProgress: viewModel.partialProgress(for: habit, on: viewModel.selectedDate),
+                            onToggle: {
+                                if habit.type != .boolean && !habit.isCompleted {
+                                    habitToTrack = habit
+                                } else { viewModel.toggle(habit) }
+                            },
+                            onSelect: {
+                                withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                    selectedHabitForDetail = habit
+                                }
+                            },
+                            onEdit: { habitToEdit = habit; isShowingAddHabit = true },
+                            isPastDate: isPast,
+                            isFutureDate: isFuture,
+                            isFailed: viewModel.isHabitFailed(habit, on: viewModel.selectedDate)
+                        )
+                        habitDashedDivider
+                    }
+                }
+            }
+        }
+        .padding(.bottom, 100)
         .background(Color(UIColor.systemBackground))
         .clipShape(
             UnevenRoundedRectangle(
@@ -136,8 +239,26 @@ struct ContentView: View {
                 topTrailingRadius: panelCornerRadius
             )
         )
-        .animation(.interactiveSpring(response: 0.3, dampingFraction: 0.75), value: panelCornerRadius)
-        .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    private var habitListHeader: some View {
+        Text("Your habits")
+            .font(.system(size: 20, weight: .semibold))
+            .padding(.horizontal, 20)
+            .padding(.top, 31)
+            .padding(.bottom, 26)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var habitDashedDivider: some View {
+        GeometryReader { geo in
+            Path { path in
+                path.move(to: CGPoint(x: 20, y: 0.5))
+                path.addLine(to: CGPoint(x: geo.size.width - 20, y: 0.5))
+            }
+            .stroke(Color(UIColor.systemGray4), style: StrokeStyle(lineWidth: 1, dash: [6, 4]))
+        }
+        .frame(height: 1)
     }
 
     // MARK: - Tab Bar

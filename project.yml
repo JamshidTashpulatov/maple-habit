@@ -34,6 +34,8 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIcon-Dark AppIcon-Sunset AppIcon-Aurora AppIcon-Lavender AppIcon-Ocean"
     dependencies:
       - sdk: StoreKit.framework
       - sdk: UserNotifications.framework

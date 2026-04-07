@@ -767,6 +767,8 @@
 		267A561885A6876D3541A1FD /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Dark AppIcon-Sunset AppIcon-Aurora AppIcon-Lavender AppIcon-Ocean";
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = "Maple Habit-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -780,6 +782,8 @@
 		B77096ABFDD6B6CC313DBB05 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Dark AppIcon-Sunset AppIcon-Aurora AppIcon-Lavender AppIcon-Ocean";
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = "Maple Habit-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;

@@ -8,6 +8,7 @@ struct AppIconOption: Identifiable {
     let assetCatalogName: String   // Name in Assets.xcassets
     let alternateIconName: String? // nil = primary/default icon
     let fallbackColors: [Color]    // Used when asset not found
+    let imageFileName: String      // Actual image filename inside the appiconset
 }
 
 // MARK: - App Icon Picker Sheet
@@ -22,42 +23,48 @@ struct AppIconPickerSheet: View {
             displayName: "Default",
             assetCatalogName: "AppIcon",
             alternateIconName: nil,
-            fallbackColors: [Color(red: 0.72, green: 0.92, blue: 0.20), Color(red: 0.55, green: 0.85, blue: 0.12)]
+            fallbackColors: [Color(red: 0.72, green: 0.92, blue: 0.20), Color(red: 0.55, green: 0.85, blue: 0.12)],
+            imageFileName: "app_icon_01.jpg"
         ),
         AppIconOption(
             id: "dark",
             displayName: "Dark",
             assetCatalogName: "AppIcon-Dark",
             alternateIconName: "AppIcon-Dark",
-            fallbackColors: [Color(red: 0.12, green: 0.12, blue: 0.14), Color(red: 0.22, green: 0.22, blue: 0.25)]
+            fallbackColors: [Color(red: 0.12, green: 0.12, blue: 0.14), Color(red: 0.22, green: 0.22, blue: 0.25)],
+            imageFileName: "app_icon_02.jpg"
         ),
         AppIconOption(
             id: "sunset",
             displayName: "Sunset",
             assetCatalogName: "AppIcon-Sunset",
             alternateIconName: "AppIcon-Sunset",
-            fallbackColors: [Color(red: 0.95, green: 0.55, blue: 0.05), Color(red: 0.85, green: 0.32, blue: 0.05)]
+            fallbackColors: [Color(red: 0.95, green: 0.55, blue: 0.05), Color(red: 0.85, green: 0.32, blue: 0.05)],
+            imageFileName: "app_icon_03.jpg"
         ),
         AppIconOption(
             id: "aurora",
             displayName: "Aurora",
             assetCatalogName: "AppIcon-Aurora",
             alternateIconName: "AppIcon-Aurora",
-            fallbackColors: [Color(red: 0.62, green: 0.82, blue: 0.92), Color(red: 0.72, green: 0.72, blue: 0.95)]
+            fallbackColors: [Color(red: 0.62, green: 0.82, blue: 0.92), Color(red: 0.72, green: 0.72, blue: 0.95)],
+            imageFileName: "app_icon_04.jpg"
         ),
         AppIconOption(
             id: "lavender",
             displayName: "Lavender",
             assetCatalogName: "AppIcon-Lavender",
             alternateIconName: "AppIcon-Lavender",
-            fallbackColors: [Color(red: 0.75, green: 0.62, blue: 0.92), Color(red: 0.92, green: 0.72, blue: 0.72)]
+            fallbackColors: [Color(red: 0.75, green: 0.62, blue: 0.92), Color(red: 0.92, green: 0.72, blue: 0.72)],
+            imageFileName: "app_icon_05.jpg"
         ),
         AppIconOption(
             id: "ocean",
             displayName: "Ocean",
             assetCatalogName: "AppIcon-Ocean",
             alternateIconName: "AppIcon-Ocean",
-            fallbackColors: [Color(red: 0.30, green: 0.55, blue: 0.80), Color(red: 0.82, green: 0.72, blue: 0.52)]
+            fallbackColors: [Color(red: 0.30, green: 0.55, blue: 0.80), Color(red: 0.82, green: 0.72, blue: 0.52)],
+            imageFileName: "app_icon_06.jpg"
         ),
     ]
 
@@ -165,7 +172,8 @@ struct AppIconPickerSheet: View {
 
     @ViewBuilder
     private func iconPreviewImage(icon: AppIconOption, size: CGFloat, radius: CGFloat) -> some View {
-        if let img = UIImage(named: icon.assetCatalogName) {
+        let loaded = Self.loadIconImage(icon)
+        if let img = loaded {
             Image(uiImage: img)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
@@ -186,6 +194,20 @@ struct AppIconPickerSheet: View {
             .frame(width: size, height: size)
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         }
+    }
+
+    /// Tries multiple strategies to load icon images from asset catalogs
+    private static func loadIconImage(_ icon: AppIconOption) -> UIImage? {
+        // Strategy 1: Load by asset catalog name directly
+        if let img = UIImage(named: icon.assetCatalogName) { return img }
+        // Strategy 2: Load by the raw filename stored in the appiconset
+        if let img = UIImage(named: icon.imageFileName) { return img }
+        // Strategy 3: Find the file in the bundle by filename
+        let nameNoExt = (icon.imageFileName as NSString).deletingPathExtension
+        let ext = (icon.imageFileName as NSString).pathExtension
+        if let path = Bundle.main.path(forResource: nameNoExt, ofType: ext),
+           let img = UIImage(contentsOfFile: path) { return img }
+        return nil
     }
 
     // MARK: - Icon Selection
