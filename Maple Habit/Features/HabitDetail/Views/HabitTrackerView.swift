@@ -91,17 +91,23 @@ struct HabitTrackerView: View {
 
     // MARK: - Timer View
 
+    private var timerProgress: Double {
+        let total = max(habit.goalValue * 60, 1)
+        return 1.0 - (timeRemaining / total)
+    }
+
     private var timerView: some View {
         ZStack {
             DashRingProgressView(
-                progress: 1.0 - (timeRemaining / max(habit.goalValue * 60, 1)),
+                progress: timerProgress,
                 activeColor: habit.iconColor,
-                totalDashes: 48,
-                diameter: 260
+                totalDashes: 72,
+                diameter: 280
             )
             Text(timeString(time: timeRemaining))
-                .font(.system(size: 56, weight: .bold, design: .rounded))
+                .font(.system(size: 60, weight: .bold, design: .default))
                 .foregroundColor(.primary)
+                .monospacedDigit()
         }
     }
 
