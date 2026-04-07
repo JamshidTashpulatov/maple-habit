@@ -93,24 +93,15 @@ struct HabitTrackerView: View {
 
     private var timerView: some View {
         ZStack {
-
-            Circle()
-                .stroke(style: StrokeStyle(lineWidth: 16, dash: [4, 8]))
-                .foregroundColor(Color(UIColor.systemGray6))
-                .frame(width: 250, height: 250)
-
-            let progress = 1.0 - (timeRemaining / max(habit.goalValue * 60, 1))
-            Circle()
-                .trim(from: 0.0, to: progress)
-                .stroke(style: StrokeStyle(lineWidth: 16, lineCap: .round, dash: [4, 8]))
-                .foregroundColor(habit.iconColor)
-                .rotationEffect(Angle(degrees: -90))
-                .frame(width: 250, height: 250)
-                .animation(.linear(duration: 1.0), value: timeRemaining)
-
+            DashRingProgressView(
+                progress: 1.0 - (timeRemaining / max(habit.goalValue * 60, 1)),
+                activeColor: habit.iconColor,
+                totalDashes: 48,
+                diameter: 260
+            )
             Text(timeString(time: timeRemaining))
                 .font(.system(size: 56, weight: .bold, design: .rounded))
-                .foregroundColor(.black)
+                .foregroundColor(.primary)
         }
     }
 

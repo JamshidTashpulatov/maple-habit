@@ -42,6 +42,7 @@
 		5D559CB9C0B2FFEF87F8F6A6 /* AddHabitConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5C1AF2A1FB1048C86B4E70 /* AddHabitConfiguration.swift */; };
 		5F02615CBDCC033C074ABE34 /* CompletionModal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D999E050DD8F641173CA3D3 /* CompletionModal.swift */; };
 		5FB0E757C57E5E98AAE6159A /* StreakBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6233A5D8860038F8DA5DC2F5 /* StreakBadge.swift */; };
+		5FEA89DC9FEAA5A94CF988E7 /* DashRingProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2525781F355F45E992179E15 /* DashRingProgressView.swift */; };
 		611E82954159B756ABEC456F /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 197CC3B7D0A521511BBCAD94 /* FirebaseCrashlytics */; };
 		62FE0F35955E1FE09D91B019 /* SettingRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71DD89134D5C482D1AE850A8 /* SettingRowView.swift */; };
 		666FBF184A2CF225C8EAEBCC /* PaywallViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11499FD10E3F058A1BAC7327 /* PaywallViewModel.swift */; };
@@ -122,6 +123,7 @@
 		2319EE95FE6DA97A008E391B /* OnboardingMovingButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingMovingButton.swift; sourceTree = "<group>"; };
 		24E7C8ABC92D433C43CF6930 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		250C52E14096D12B471B8791 /* LogHabitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogHabitView.swift; sourceTree = "<group>"; };
+		2525781F355F45E992179E15 /* DashRingProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashRingProgressView.swift; sourceTree = "<group>"; };
 		28EC6B0A52184C9A068966FD /* ArrayExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrayExtension.swift; sourceTree = "<group>"; };
 		296CCE86658D4CE7B9938931 /* ColorExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorExtension.swift; sourceTree = "<group>"; };
 		313F932B71988A303E8E29A5 /* AppConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConstants.swift; sourceTree = "<group>"; };
@@ -350,6 +352,7 @@
 				36BD7052AA323ABA00D4916B /* ColorPickerRow.swift */,
 				1D999E050DD8F641173CA3D3 /* CompletionModal.swift */,
 				F7CD95D48BD375EDBDAC9A7D /* DashedLine.swift */,
+				2525781F355F45E992179E15 /* DashRingProgressView.swift */,
 				4DD3B84B2E74002134854CF3 /* DragIndicator.swift */,
 				CF8862B3CB8CBF418D0D1E68 /* FullWidthButton.swift */,
 				EC05EEDE5DC6D67EEE4B4643 /* GifView.swift */,
@@ -685,6 +688,7 @@
 				5F02615CBDCC033C074ABE34 /* CompletionModal.swift in Sources */,
 				AFF61C76D97C6D90386A3F09 /* ContentView.swift in Sources */,
 				3A41D2D1048F3FB4A2EA3F06 /* DailyTargetPickerView.swift in Sources */,
+				5FEA89DC9FEAA5A94CF988E7 /* DashRingProgressView.swift in Sources */,
 				D3AF7B82AD4790D3FD7F2F9B /* DashedLine.swift in Sources */,
 				756EC5CACA9CBCD74844E83C /* DatePickerSheetView.swift in Sources */,
 				6FED3D8B83C5E795542122A3 /* DragIndicator.swift in Sources */,
