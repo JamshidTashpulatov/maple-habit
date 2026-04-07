@@ -5,8 +5,6 @@ struct ContentView: View {
     @ObservedObject private var customization = CustomizationStore.shared
 
     @AppStorage("hasSeenAILanding") private var hasSeenAILanding = false
-    @State private var isExpanded = false
-    @State private var dragOffset: CGFloat = 0
     @State private var isShowingDatePicker = false
     @State private var isShowingSettings = false
     @State private var isShowingAddHabit = false
@@ -18,26 +16,28 @@ struct ContentView: View {
     @State private var habitToTrack: HabitModel? = nil
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @State private var isShowingOnboarding = false
-    @State private var habitListScrollOffset: CGFloat = 0
 
-    private var topCornerRadius: CGFloat {
-        // When pulled down (negative scroll = overscroll up), reduce corner radius
-        let pull = max(0, -habitListScrollOffset)
-        return max(0, 24 - pull * 0.8)
+    // Scroll offset from the habits list
+    @State private var listScrollOffset: CGFloat = 0
+
+    // Corner radius: when user scrolls up (overscroll), panel stretches fully to edges
+    private var panelCornerRadius: CGFloat {
+        let pull = max(0, -listScrollOffset)
+        return max(0, 24 - pull * 1.2)
     }
 
     var body: some View {
         ZStack(alignment: .top) {
-
             customization.heroBGStyle.gradient
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
+                // Header always visible (top bar + stats text + calendar strip)
                 HeaderView(
                     habitCount: viewModel.habits.count,
                     streakCount: viewModel.completedCount,
                     selectedDate: viewModel.selectedDate,
-                    isExpanded: isExpanded,
+                    isExpanded: false,
                     isSubscribed: viewModel.isSubscribed,
                     onDateTap: { viewModel.selectDate($0) },
                     onCalendarTap: { isShowingDatePicker = true },
@@ -45,122 +45,27 @@ struct ContentView: View {
                     onTapPaywall: viewModel.openPaywall
                 )
                 .equatable()
-                .onAppear(perform: {
-                    viewModel.isSubscribed = UserDefaultsStore.isSubscribed
-                })
+                .onAppear { viewModel.isSubscribed = UserDefaultsStore.isSubscribed }
 
-                HabitListView(
-                    viewModel: viewModel,
-                    onDragChanged: handleDragChanged,
-                    onDragEnded: handleDragEnded,
-                    onSelect: { habit in
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                            selectedHabitForDetail = habit
-                        }
-                    },
-                    onTrack: { habit in
-                        habitToTrack = habit
-                    },
-                    onEdit: { habit in
-                        habitToEdit = habit
-                        isShowingAddHabit = true
-                    },
-                    onAddHabit: {
-                        viewModel.canUse {
-                            habitToEdit = nil
-                            isShowingAddHabit = true
-                        }
-                    },
-                    onScrollOffsetChanged: { offset in
-                        habitListScrollOffset = offset
-                    }
-                )
-                .background(Color.white)
-                .clipShape(
-                    UnevenRoundedRectangle(
-                        topLeadingRadius: topCornerRadius,
-                        bottomLeadingRadius: 0,
-                        bottomTrailingRadius: 0,
-                        topTrailingRadius: topCornerRadius
-                    )
-                )
-                .frame(maxHeight: .infinity, alignment: .top)
-                .offset(y: dragOffset)
+                // Habits panel — stretches up on scroll
+                habitPanel
             }
             .ignoresSafeArea(edges: .bottom)
         }
-        .sheet(isPresented: $viewModel.showPaywall, content: {
-            PaywallView()
-        })
-
-        .overlay(alignment: .bottom) {
-            TabBarView(
-                onAddHabit: {
-                    viewModel.canUse {
-                        habitToEdit = nil
-                        isShowingAddHabit = true
-                    }
-                },
-                onStatsTap: {
-                    isShowingStatistics = true
-                },
-                onSettingsTap: {
-                    isShowingSettings = true
-                },
-                onAITap: {
-                    if hasSeenAILanding {
-                        isShowingAIChat = true
-                    } else {
-                        withAnimation {
-                            isShowingAILanding = true
-                        }
-                    }
-                }
-            )
-            .background(Color.white)
-            .ignoresSafeArea(edges: .bottom)
-        }
+        .overlay(alignment: .bottom) { tabBar }
         .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $viewModel.showPaywall) { PaywallView() }
         .fullScreenCover(isPresented: $isShowingOnboarding) {
             OnboardingView(isPresented: $isShowingOnboarding)
         }
         .onAppear {
-            if !hasCompletedOnboarding {
-                isShowingOnboarding = true
-            }
+            if !hasCompletedOnboarding { isShowingOnboarding = true }
         }
         .onChange(of: isShowingOnboarding) { newValue in
-            if newValue == false {
-                // Refresh data when onboarding is dismissed
-                viewModel.refresh()
-            }
+            if !newValue { viewModel.refresh() }
         }
-        .sheet(isPresented: $isShowingAddHabit) {
-            AddHabitView(isPresented: $isShowingAddHabit, editingHabit: habitToEdit) { habit in
-                UserDefaultsStore.usedCount += 1
-                if habitToEdit != nil {
-                    viewModel.updateHabit(habit)
-                } else {
-                    viewModel.addHabit(habit)
-                }
-            }
-            .presentationDetents([.large])
-            .presentationDragIndicator(.hidden)
-        }
-        .sheet(isPresented: $isShowingDatePicker) {
-            DatePickerSheetView(
-                isPresented: $isShowingDatePicker,
-                selectedDate: Binding(
-                    get: { viewModel.selectedDate },
-                    set: { viewModel.selectDate($0) }
-                ),
-                habitCount: viewModel.habits.count,
-                streakCount: viewModel.completedCount,
-                dayStatus: { viewModel.dayStatus(for: $0) }
-            )
-            .presentationDetents([.large])
-            .presentationDragIndicator(.hidden)
-        }
+        .sheet(isPresented: $isShowingAddHabit) { addHabitSheet }
+        .sheet(isPresented: $isShowingDatePicker) { datePickerSheet }
         .sheet(isPresented: $isShowingSettings) {
             SettingsView(isPresented: $isShowingSettings, isSubscribed: viewModel.isSubscribed, onReset: {
                 viewModel.resetAllProgress()
@@ -180,66 +85,13 @@ struct ContentView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.hidden)
         }
-        .overlay {
-            if let selectedHabit = selectedHabitForDetail {
-                OverlaySheet(
-                    isPresented: Binding(
-                        get: { selectedHabitForDetail != nil },
-                        set: { newValue in
-                            if !newValue {
-                                withAnimation { selectedHabitForDetail = nil }
-                            }
-                        }
-                    )
-                ) {
-                    let streaks = viewModel.calculateStreaks(for: selectedHabit)
-                    HabitDetailView(
-                        habit: selectedHabit,
-                        isPresented: Binding(
-                            get: { selectedHabitForDetail != nil },
-                            set: { newValue in
-                                if !newValue {
-                                    withAnimation { selectedHabitForDetail = nil }
-                                }
-                            }
-                        ),
-                        onEdit: {
-                            habitToEdit = selectedHabit
-                            isShowingAddHabit = true
-                            withAnimation { selectedHabitForDetail = nil }
-                        },
-                        onFail: {
-                            viewModel.failHabit(selectedHabit, on: viewModel.selectedDate)
-                        },
-                        dayStatus: { viewModel.dayStatus(for: $0) },
-                        isHabitCompleted: { date in viewModel.isHabitCompleted(selectedHabit, on: date) },
-                        onToggle: { viewModel.toggle(selectedHabit) },
-                        onTrack: { habitToTrack = selectedHabit },
-                        currentStreak: streaks.current,
-                        bestStreak: streaks.best,
-                        totalLogs: viewModel.totalCompletedDays(for: selectedHabit)
-                    )
-                    .padding(.bottom, (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.windows.first?.safeAreaInsets.bottom ?? 0)
-                }
-                .zIndex(100)
-            }
-
-            if isShowingAILanding {
-                AILandingView(isPresented: $isShowingAILanding) {
-                    hasSeenAILanding = true
-                    isShowingAIChat = true
-                }
-                .zIndex(200)
-            }
-        }
+        .overlay { overlayContent }
         .fullScreenCover(item: $habitToTrack) { habit in
             let progress = viewModel.partialProgress(for: habit, on: viewModel.selectedDate)
             HabitTrackerView(
                 habit: habit,
                 initialProgress: progress,
-                onProgressUpdate: { newProgress in
-                    viewModel.savePartialProgress(habit, progress: newProgress)
-                },
+                onProgressUpdate: { viewModel.savePartialProgress(habit, progress: $0) },
                 onComplete: {
                     viewModel.toggle(habit)
                     viewModel.savePartialProgress(habit, progress: habit.goalValue)
@@ -248,24 +100,143 @@ struct ContentView: View {
         }
     }
 
-    // MARK: - Drag handlers
+    // MARK: - Habit Panel
 
-    private func handleDragChanged(_ translation: CGFloat) {
-        if isExpanded {
-            dragOffset = max(0, translation)
-        } else {
-            dragOffset = min(0, translation)
-        }
+    private var habitPanel: some View {
+        HabitListView(
+            viewModel: viewModel,
+            onDragChanged: nil,
+            onDragEnded: nil,
+            onSelect: { habit in
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                    selectedHabitForDetail = habit
+                }
+            },
+            onTrack: { habitToTrack = $0 },
+            onEdit: { habit in
+                habitToEdit = habit
+                isShowingAddHabit = true
+            },
+            onAddHabit: {
+                viewModel.canUse {
+                    habitToEdit = nil
+                    isShowingAddHabit = true
+                }
+            },
+            onScrollOffsetChanged: { offset in
+                listScrollOffset = offset
+            }
+        )
+        .background(Color(UIColor.systemBackground))
+        .clipShape(
+            UnevenRoundedRectangle(
+                topLeadingRadius: panelCornerRadius,
+                bottomLeadingRadius: 0,
+                bottomTrailingRadius: 0,
+                topTrailingRadius: panelCornerRadius
+            )
+        )
+        .animation(.interactiveSpring(response: 0.3, dampingFraction: 0.75), value: panelCornerRadius)
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
-    private func handleDragEnded(_ translation: CGFloat, velocity: CGFloat) {
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) {
-            if !isExpanded && (translation < -60 || velocity < -150) {
-                isExpanded = true
-            } else if isExpanded && (translation > 60 || velocity > 150) {
-                isExpanded = false
+    // MARK: - Tab Bar
+
+    private var tabBar: some View {
+        TabBarView(
+            onAddHabit: {
+                viewModel.canUse {
+                    habitToEdit = nil
+                    isShowingAddHabit = true
+                }
+            },
+            onStatsTap: { isShowingStatistics = true },
+            onSettingsTap: { isShowingSettings = true },
+            onAITap: {
+                if hasSeenAILanding {
+                    isShowingAIChat = true
+                } else {
+                    withAnimation { isShowingAILanding = true }
+                }
             }
-            dragOffset = 0
+        )
+        .background(Color(UIColor.systemBackground))
+        .ignoresSafeArea(edges: .bottom)
+    }
+
+    // MARK: - Sheets
+
+    private var addHabitSheet: some View {
+        AddHabitView(isPresented: $isShowingAddHabit, editingHabit: habitToEdit) { habit in
+            UserDefaultsStore.usedCount += 1
+            if habitToEdit != nil {
+                viewModel.updateHabit(habit)
+            } else {
+                viewModel.addHabit(habit)
+            }
+        }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.hidden)
+    }
+
+    private var datePickerSheet: some View {
+        DatePickerSheetView(
+            isPresented: $isShowingDatePicker,
+            selectedDate: Binding(
+                get: { viewModel.selectedDate },
+                set: { viewModel.selectDate($0) }
+            ),
+            habitCount: viewModel.habits.count,
+            streakCount: viewModel.completedCount,
+            dayStatus: { viewModel.dayStatus(for: $0) }
+        )
+        .presentationDetents([.large])
+        .presentationDragIndicator(.hidden)
+    }
+
+    // MARK: - Overlays
+
+    @ViewBuilder
+    private var overlayContent: some View {
+        if let selectedHabit = selectedHabitForDetail {
+            OverlaySheet(
+                isPresented: Binding(
+                    get: { selectedHabitForDetail != nil },
+                    set: { if !$0 { withAnimation { selectedHabitForDetail = nil } } }
+                )
+            ) {
+                let streaks = viewModel.calculateStreaks(for: selectedHabit)
+                HabitDetailView(
+                    habit: selectedHabit,
+                    isPresented: Binding(
+                        get: { selectedHabitForDetail != nil },
+                        set: { if !$0 { withAnimation { selectedHabitForDetail = nil } } }
+                    ),
+                    onEdit: {
+                        habitToEdit = selectedHabit
+                        isShowingAddHabit = true
+                        withAnimation { selectedHabitForDetail = nil }
+                    },
+                    onFail: { viewModel.failHabit(selectedHabit, on: viewModel.selectedDate) },
+                    dayStatus: { viewModel.dayStatus(for: $0) },
+                    isHabitCompleted: { viewModel.isHabitCompleted(selectedHabit, on: $0) },
+                    onToggle: { viewModel.toggle(selectedHabit) },
+                    onTrack: { habitToTrack = selectedHabit },
+                    currentStreak: streaks.current,
+                    bestStreak: streaks.best,
+                    totalLogs: viewModel.totalCompletedDays(for: selectedHabit)
+                )
+                .padding(.bottom, (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.windows.first?.safeAreaInsets.bottom ?? 0)
+            }
+            .zIndex(100)
+        }
+
+        if isShowingAILanding {
+            AILandingView(isPresented: $isShowingAILanding) {
+                hasSeenAILanding = true
+                isShowingAIChat = true
+            }
+            .zIndex(200)
         }
     }
 }

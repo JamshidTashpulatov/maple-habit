@@ -155,7 +155,7 @@ struct AppIconPickerSheet: View {
         ZStack {
             if isActive {
                 RoundedRectangle(cornerRadius: radius + gap + borderWidth / 2, style: .continuous)
-                    .stroke(Color.primary, lineWidth: borderWidth)
+                    .stroke(Color(UIColor.systemGray3), lineWidth: borderWidth)
                     .frame(width: size + (gap + borderWidth) * 2, height: size + (gap + borderWidth) * 2)
             }
             iconPreviewImage(icon: icon, size: size, radius: radius)

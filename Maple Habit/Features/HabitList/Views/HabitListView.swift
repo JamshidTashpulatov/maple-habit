@@ -23,100 +23,79 @@ struct HabitListView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if viewModel.habits.isEmpty {
+        ScrollView(showsIndicators: false) {
+            // Invisible anchor at top to measure overscroll
+            GeometryReader { geo in
                 Color.clear
-                    .frame(height: 30)
-                    .contentShape(Rectangle())
-                    .gesture(
-                        DragGesture(minimumDistance: 8)
-                            .onChanged { value in
-                                onDragChanged?(value.translation.height)
-                            }
-                            .onEnded { value in
-                                onDragEnded?(
-                                    value.translation.height,
-                                    value.predictedEndTranslation.height
-                                )
-                            }
+                    .preference(
+                        key: ScrollOffsetKey.self,
+                        value: geo.frame(in: .named("habitScroll")).minY
                     )
             }
+            .frame(height: 0)
 
-            ScrollView(showsIndicators: false) {
-                // Offset tracker anchor
-                GeometryReader { geo in
-                    Color.clear
-                        .preference(
-                            key: ScrollOffsetKey.self,
-                            value: geo.frame(in: .named("habitScroll")).minY
-                        )
-                }
-                .frame(height: 0)
-
-                if viewModel.habitsLoading {
-                    ProgressView()
-                        .scaleEffect(2)
-                }
-                if viewModel.habits.isEmpty, !viewModel.habitsLoading {
-                    EmptyStateView(onAddHabit: { onAddHabit?() })
-                } else if !scheduledHabits.isEmpty {
-                    header
-                    dashedDivider
-                    VStack(spacing: 0) {
-                        let today = Calendar.current.startOfDay(for: Date())
-                        let target = Calendar.current.startOfDay(for: viewModel.selectedDate)
-                        let isPast = target < today
-                        let isFuture = target > today
-
-                        ForEach(scheduledHabits) { habit in
-                            HabitRowView(
-                                habit: habit,
-                                partialProgress: viewModel.partialProgress(for: habit, on: viewModel.selectedDate),
-                                onToggle: {
-                                    if habit.type != .boolean && !habit.isCompleted {
-                                        onTrack?(habit)
-                                    } else {
-                                        viewModel.toggle(habit)
-                                    }
-                                },
-                                onSelect: { onSelect?(habit) },
-                                onEdit: { onEdit?(habit) },
-                                isPastDate: isPast,
-                                isFutureDate: isFuture,
-                                isFailed: viewModel.isHabitFailed(habit, on: viewModel.selectedDate)
-                            )
-                            dashedDivider
-                        }
-                    }
-                    .padding(.bottom, 100)
-                } else {
-                    header
-                    dashedDivider
-                    Color.clear
-                        .frame(height: 1)
-                        .contentShape(Rectangle())
-                        .gesture(
-                            DragGesture(minimumDistance: 8)
-                                .onChanged { value in
-                                    onDragChanged?(value.translation.height)
-                                }
-                                .onEnded { value in
-                                    onDragEnded?(
-                                        value.translation.height,
-                                        value.predictedEndTranslation.height
-                                    )
-                                }
-                        )
-                }
-            }
-            .coordinateSpace(name: "habitScroll")
-            .onPreferenceChange(ScrollOffsetKey.self) { offset in
-                onScrollOffsetChanged?(offset)
-            }
+            listContent
+        }
+        .coordinateSpace(name: "habitScroll")
+        .onPreferenceChange(ScrollOffsetKey.self) { offset in
+            onScrollOffsetChanged?(offset)
         }
     }
 
-    // MARK: - Header (drag handle)
+    // MARK: - List Content
+
+    @ViewBuilder
+    private var listContent: some View {
+        if viewModel.habitsLoading {
+            ProgressView()
+                .scaleEffect(2)
+                .padding(.top, 80)
+        } else if viewModel.habits.isEmpty {
+            EmptyStateView(onAddHabit: { onAddHabit?() })
+        } else if scheduledHabits.isEmpty {
+            header
+            dashedDivider
+            Spacer(minLength: 200)
+        } else {
+            header
+            dashedDivider
+            habitsRows
+        }
+    }
+
+    // MARK: - Rows
+
+    private var habitsRows: some View {
+        VStack(spacing: 0) {
+            let today = Calendar.current.startOfDay(for: Date())
+            let target = Calendar.current.startOfDay(for: viewModel.selectedDate)
+            let isPast = target < today
+            let isFuture = target > today
+
+            ForEach(scheduledHabits) { habit in
+                HabitRowView(
+                    habit: habit,
+                    partialProgress: viewModel.partialProgress(for: habit, on: viewModel.selectedDate),
+                    onToggle: {
+                        if habit.type != .boolean && !habit.isCompleted {
+                            onTrack?(habit)
+                        } else {
+                            viewModel.toggle(habit)
+                        }
+                    },
+                    onSelect: { onSelect?(habit) },
+                    onEdit: { onEdit?(habit) },
+                    isPastDate: isPast,
+                    isFutureDate: isFuture,
+                    isFailed: viewModel.isHabitFailed(habit, on: viewModel.selectedDate)
+                )
+                dashedDivider
+            }
+        }
+        .padding(.bottom, 100)
+    }
+
+    // MARK: - Header
 
     private var header: some View {
         Text("Your habits")
@@ -125,19 +104,6 @@ struct HabitListView: View {
             .padding(.top, 31)
             .padding(.bottom, 26)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 8)
-                    .onChanged { value in
-                        onDragChanged?(value.translation.height)
-                    }
-                    .onEnded { value in
-                        onDragEnded?(
-                            value.translation.height,
-                            value.predictedEndTranslation.height
-                        )
-                    }
-            )
     }
 
     // MARK: - Dashed Divider
