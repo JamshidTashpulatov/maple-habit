@@ -4,6 +4,16 @@
       "filename" : "app_icon_02.jpg",
       "idiom" : "universal",
       "scale" : "1x"
+    },
+    {
+      "filename" : "app_icon_02 1.jpg",
+      "idiom" : "universal",
+      "scale" : "2x"
+    },
+    {
+      "filename" : "app_icon_02 2.jpg",
+      "idiom" : "universal",
+      "scale" : "3x"
     }
   ],
   "info" : {

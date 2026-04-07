@@ -184,25 +184,21 @@ struct AppIconPickerSheet: View {
     }
 
     private static func loadPreviewImage(_ icon: AppIconOption) -> UIImage? {
-        // Try imageset name first
-        if let img = UIImage(named: icon.previewImageName) { return img }
-        // Try bundle resource file
-        let nameNoExt = (icon.previewImageName as NSString).deletingPathExtension
-        let ext = (icon.previewImageName as NSString).pathExtension
-        if !ext.isEmpty, let path = Bundle.main.path(forResource: nameNoExt, ofType: ext),
-           let img = UIImage(contentsOfFile: path) { return img }
-        // Try the mapped jpg files directly in the bundle
+        // Map icon id -> bundle jpg file name (added as resources in project.yml)
         let jpgMap: [String: String] = [
-            "AppIconPreview-Default": "app_icon_01",
-            "AppIconPreview-Dark": "app_icon_02",
-            "AppIconPreview-Sunset": "app_icon_03",
-            "AppIconPreview-Aurora": "app_icon_04",
-            "AppIconPreview-Lavender": "app_icon_05",
-            "AppIconPreview-Ocean": "app_icon_06"
+            "default":  "app_icon_01",
+            "dark":     "app_icon_02",
+            "sunset":   "app_icon_03",
+            "aurora":   "app_icon_04",
+            "lavender": "app_icon_05",
+            "ocean":    "app_icon_06"
         ]
-        if let baseName = jpgMap[icon.previewImageName],
+        // 1. Try direct bundle resource (jpg files copied via project.yml resources)
+        if let baseName = jpgMap[icon.id],
            let path = Bundle.main.path(forResource: baseName, ofType: "jpg"),
            let img = UIImage(contentsOfFile: path) { return img }
+        // 2. Try UIImage(named:) — works if imageset contains the image
+        if let img = UIImage(named: icon.previewImageName) { return img }
         return nil
     }
 
