@@ -1,12 +1,5 @@
 import SwiftUI
 
-private struct ScrollOffsetPrefKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
-    }
-}
-
 struct ContentView: View {
     @ObservedObject var viewModel: HabitListViewModel
     @ObservedObject private var customization = CustomizationStore.shared
@@ -23,80 +16,43 @@ struct ContentView: View {
     @State private var habitToTrack: HabitModel? = nil
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @State private var isShowingOnboarding = false
-    @State private var scrollOffset: CGFloat = 0
 
+    // Tracks how far the habit list has been scrolled up
+    @State private var habitScrollOffset: CGFloat = 0
+
+    // Stats fade out as user scrolls up (threshold = 60pt)
+    private let statsCollapseThreshold: CGFloat = 60
+
+    private var statsOpacity: Double {
+        let progress = min(1.0, max(0, habitScrollOffset / statsCollapseThreshold))
+        return Double(1.0 - progress)
+    }
+
+    // Dark header: topBar(~80) + stats(~80) + calendar(~150)
+    private let topBarHeight: CGFloat = 80
     private let statsHeight: CGFloat = 80
     private let calendarHeight: CGFloat = 150
 
-    // Stats collapse progress 0..1
-    private var statsProgress: CGFloat {
-        min(1.0, max(0, scrollOffset / statsHeight))
-    }
-
-    private var collapsedStatsHeight: CGFloat {
-        max(0, statsHeight * (1 - statsProgress))
-    }
-
-    private var panelCornerRadius: CGFloat {
-        28 * (1 - statsProgress)
+    private var darkHeaderHeight: CGFloat {
+        topBarHeight + statsHeight + calendarHeight
     }
 
     var body: some View {
         ZStack(alignment: .top) {
-            // Background fills entire screen
+            // 1. Full screen dark background
             customization.heroBGStyle.gradient
                 .ignoresSafeArea()
 
-            // Single scrollable stack
-            GeometryReader { geo in
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 0) {
-                        // Invisible scroll anchor
-                        Color.clear
-                            .frame(height: 0)
-                            .background(
-                                GeometryReader { proxy in
-                                    Color.clear.preference(
-                                        key: ScrollOffsetPrefKey.self,
-                                        value: -proxy.frame(in: .named("homeScroll")).minY
-                                    )
-                                }
-                            )
-
-                        // Dark section: topBar + stats + calendar
-                        // These scroll WITH content
-                        VStack(alignment: .leading, spacing: 0) {
-                            topBarView
-                            statsView
-                            calendarView
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                        // White panel
-                        habitPanelContent
-                            .frame(minHeight: geo.size.height - calendarHeight - 80 + 34)
-                    }
-                }
-                .coordinateSpace(name: "homeScroll")
-                .onPreferenceChange(ScrollOffsetPrefKey.self) { val in
-                    scrollOffset = max(0, val)
-                }
-            }
-            .ignoresSafeArea(edges: .bottom)
-
-            // Fixed top bar overlay (so it stays visible when scrolling)
-            // We only pin the top bar, calendar stays scrollable
-            VStack(spacing: 0) {
+            // 2. Fixed dark header (never moves)
+            VStack(alignment: .leading, spacing: 0) {
                 topBarView
-                    .background(
-                        customization.heroBGStyle.gradient
-                            .ignoresSafeArea()
-                            .opacity(statsProgress)
-                    )
-                Spacer()
+                statsView
+                calendarView
             }
-            .allowsHitTesting(statsProgress > 0.5)
-            .opacity(statsProgress > 0 ? 1 : 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            // 3. Habit panel slides up over the dark header
+            habitPanel
         }
         .overlay(alignment: .bottom) { tabBar }
         .overlay { overlayContent }
@@ -147,7 +103,7 @@ struct ContentView: View {
         }
     }
 
-    // MARK: - Top Bar
+    // MARK: - Top Bar (fixed)
 
     private var topBarView: some View {
         HStack {
@@ -173,12 +129,10 @@ struct ContentView: View {
             }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 8)
-        .frame(height: 80)
+        .frame(height: topBarHeight)
     }
 
-    // MARK: - Stats (collapsible)
+    // MARK: - Stats (fades when habit list scrolls up)
 
     private var statsView: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -202,12 +156,12 @@ struct ContentView: View {
         .font(.system(size: 24, weight: .bold))
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
-        .frame(height: collapsedStatsHeight, alignment: .top)
-        .opacity(1 - statsProgress * 1.5)
-        .clipped()
+        .frame(height: statsHeight)
+        .opacity(statsOpacity)
+        .animation(.easeInOut(duration: 0.2), value: statsOpacity)
     }
 
-    // MARK: - Calendar
+    // MARK: - Calendar (always visible, fixed)
 
     private var calendarView: some View {
         CalendarStripView(
@@ -218,7 +172,33 @@ struct ContentView: View {
         .frame(height: calendarHeight)
     }
 
-    // MARK: - Habit Panel
+    // MARK: - Habit Panel (scrollable, slides over dark header)
+
+    private var habitPanel: some View {
+        GeometryReader { geo in
+            let safeTop = geo.safeAreaInsets.top
+            let totalHeight = geo.size.height
+
+            // Panel resting Y = below dark header
+            let panelRestY = darkHeaderHeight + safeTop
+            // Max scroll = stats height (calendar stays pinned)
+            let maxScrollUp = statsHeight
+            let clampedOffset = min(habitScrollOffset, maxScrollUp)
+            let panelY = panelRestY - clampedOffset
+
+            let minContentHeight = totalHeight - panelRestY + maxScrollUp + 120
+
+            ScrollViewWithOffset(offset: $habitScrollOffset) {
+                habitPanelContent
+                    .frame(minHeight: minContentHeight)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .offset(y: panelY)
+        }
+        .ignoresSafeArea(edges: .bottom)
+    }
+
+    // MARK: - Habit Panel Content
 
     @ViewBuilder
     private var habitPanelContent: some View {
@@ -266,14 +246,14 @@ struct ContentView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.bottom, 100)
+        .padding(.bottom, 120)
         .background(Color(UIColor.systemBackground))
         .clipShape(
             UnevenRoundedRectangle(
-                topLeadingRadius: panelCornerRadius,
+                topLeadingRadius: 28,
                 bottomLeadingRadius: 0,
                 bottomTrailingRadius: 0,
-                topTrailingRadius: panelCornerRadius
+                topTrailingRadius: 28
             )
         )
     }
@@ -395,6 +375,39 @@ struct ContentView: View {
                 isShowingAIChat = true
             }
             .zIndex(200)
+        }
+    }
+}
+
+// MARK: - ScrollView with offset tracking
+
+private struct ScrollOffsetPrefKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
+struct ScrollViewWithOffset<Content: View>: View {
+    @Binding var offset: CGFloat
+    let content: () -> Content
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            ZStack(alignment: .top) {
+                GeometryReader { geo in
+                    Color.clear.preference(
+                        key: ScrollOffsetPrefKey.self,
+                        value: -geo.frame(in: .named("habitScrollSpace")).minY
+                    )
+                }
+                .frame(height: 0)
+                content()
+            }
+        }
+        .coordinateSpace(name: "habitScrollSpace")
+        .onPreferenceChange(ScrollOffsetPrefKey.self) { val in
+            offset = max(0, val)
         }
     }
 }
