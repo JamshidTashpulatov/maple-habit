@@ -15,7 +15,7 @@ class LaunchViewModel: ObservableObject {
     let subsManager = SubscriptionManager.shared
     
     func onAppear(){
-        Task {
+        Task { @MainActor in
             await setupRemoteConfig()
             let isSubscribed = await subsManager.fetchSubscriptionStatus()
             UserDefaultsStore.isSubscribed = isSubscribed

@@ -4,47 +4,51 @@ struct OnboardingMovingButton: View {
     let currentPage: Int
     let totalPages: Int
     let action: () -> Void
-    
+
     @Namespace private var animation
-    
+
     var body: some View {
         HStack(spacing: 12) {
             ForEach(0..<totalPages, id: \.self) { index in
-                Group {
-                    if index == currentPage {
-                        Button(action: action) {
-                            Text("Continue")
-                                .font(.system(size: 16, weight: .bold, design: .rounded))
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 55)
-                                .background(
-                                    Capsule()
-                                        .fill(Color.blackButtonBGColor)
-                                        .matchedGeometryEffect(id: "indicator", in: animation)
-                                )
-                        }
-                    } else {
-                        Circle()
-                            .fill(Color.black.opacity(0.06)) // Visible on grayColor3
-                            .frame(width: 31, height: 31)
-                            .background(
-                                Capsule()
-                                    .fill(Color.clear)
-                                    .matchedGeometryEffect(id: "indicator", in: animation, isSource: false)
-                            )
-                    }
+                if index == currentPage {
+                    activeButton
+                } else {
+                    inactiveDot
                 }
             }
         }
         .padding(.horizontal, 24)
-        
-        .animation(.spring(response: 0.6, dampingFraction: 0.8, blendDuration: 0), value: currentPage)
+        .animation(.spring(response: 0.5, dampingFraction: 0.78, blendDuration: 0), value: currentPage)
+    }
+
+    @ViewBuilder
+    private var activeButton: some View {
+        Button(action: action) {
+            Text("Continue")
+                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 55)
+                .background(
+                    Capsule()
+                        .fill(Color.blackButtonBGColor)
+                        .matchedGeometryEffect(id: "indicator", in: animation)
+                )
+        }
+    }
+
+    @ViewBuilder
+    private var inactiveDot: some View {
+        Circle()
+            .fill(Color.black.opacity(0.06))
+            .frame(width: 31, height: 31)
+            .background(
+                Capsule()
+                    .fill(Color.clear)
+                    .matchedGeometryEffect(id: "indicator", in: animation, isSource: false)
+            )
     }
 }
-
-
-
 
 #Preview {
     VStack {

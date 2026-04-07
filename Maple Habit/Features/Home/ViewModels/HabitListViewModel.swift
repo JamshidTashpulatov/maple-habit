@@ -8,6 +8,7 @@ enum DayStatus {
     case none       
 }
 
+@MainActor
 final class HabitListViewModel: ObservableObject {
     
     // MARK: - State
