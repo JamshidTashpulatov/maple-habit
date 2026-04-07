@@ -23,35 +23,90 @@ struct ContentView: View {
     @State private var habitToTrack: HabitModel? = nil
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @State private var isShowingOnboarding = false
-
-    // Scroll offset tracking
     @State private var scrollOffset: CGFloat = 0
 
-    // Stats text collapses as user scrolls
-    private var statsCollapse: CGFloat {
-        let progress = min(1, max(0, scrollOffset / 80))
-        return progress
+    private let statsHeight: CGFloat = 80
+    private let calendarHeight: CGFloat = 150
+
+    // Stats collapse progress 0..1
+    private var statsProgress: CGFloat {
+        min(1.0, max(0, scrollOffset / statsHeight))
+    }
+
+    private var collapsedStatsHeight: CGFloat {
+        max(0, statsHeight * (1 - statsProgress))
     }
 
     private var panelCornerRadius: CGFloat {
-        let r = 24 * (1 - statsCollapse)
-        return max(0, r)
+        28 * (1 - statsProgress)
     }
 
     var body: some View {
         ZStack(alignment: .top) {
+            // Background fills entire screen
             customization.heroBGStyle.gradient
                 .ignoresSafeArea()
 
-            mainScrollContent
+            // Single scrollable stack
+            GeometryReader { geo in
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 0) {
+                        // Invisible scroll anchor
+                        Color.clear
+                            .frame(height: 0)
+                            .background(
+                                GeometryReader { proxy in
+                                    Color.clear.preference(
+                                        key: ScrollOffsetPrefKey.self,
+                                        value: -proxy.frame(in: .named("homeScroll")).minY
+                                    )
+                                }
+                            )
+
+                        // Dark section: topBar + stats + calendar
+                        // These scroll WITH content
+                        VStack(alignment: .leading, spacing: 0) {
+                            topBarView
+                            statsView
+                            calendarView
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                        // White panel
+                        habitPanelContent
+                            .frame(minHeight: geo.size.height - calendarHeight - 80 + 34)
+                    }
+                }
+                .coordinateSpace(name: "homeScroll")
+                .onPreferenceChange(ScrollOffsetPrefKey.self) { val in
+                    scrollOffset = max(0, val)
+                }
+            }
+            .ignoresSafeArea(edges: .bottom)
+
+            // Fixed top bar overlay (so it stays visible when scrolling)
+            // We only pin the top bar, calendar stays scrollable
+            VStack(spacing: 0) {
+                topBarView
+                    .background(
+                        customization.heroBGStyle.gradient
+                            .ignoresSafeArea()
+                            .opacity(statsProgress)
+                    )
+                Spacer()
+            }
+            .allowsHitTesting(statsProgress > 0.5)
+            .opacity(statsProgress > 0 ? 1 : 0)
         }
         .overlay(alignment: .bottom) { tabBar }
+        .overlay { overlayContent }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $viewModel.showPaywall) { PaywallView() }
         .fullScreenCover(isPresented: $isShowingOnboarding) {
             OnboardingView(isPresented: $isShowingOnboarding)
         }
         .onAppear {
+            viewModel.isSubscribed = UserDefaultsStore.isSubscribed
             if !hasCompletedOnboarding { isShowingOnboarding = true }
         }
         .onChange(of: isShowingOnboarding) { newValue in
@@ -60,13 +115,13 @@ struct ContentView: View {
         .sheet(isPresented: $isShowingAddHabit) { addHabitSheet }
         .sheet(isPresented: $isShowingDatePicker) { datePickerSheet }
         .sheet(isPresented: $isShowingSettings) {
-            SettingsView(isPresented: $isShowingSettings, isSubscribed: viewModel.isSubscribed, onReset: {
-                viewModel.resetAllProgress()
-            }, onExport: {
-                viewModel.exportData()
-            }, onImport: { data in
-                viewModel.importData(from: data)
-            })
+            SettingsView(
+                isPresented: $isShowingSettings,
+                isSubscribed: viewModel.isSubscribed,
+                onReset: { viewModel.resetAllProgress() },
+                onExport: { viewModel.exportData() },
+                onImport: { data in viewModel.importData(from: data) }
+            )
         }
         .sheet(isPresented: $isShowingAIChat) {
             AIChatView(isPresented: $isShowingAIChat)
@@ -78,7 +133,6 @@ struct ContentView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.hidden)
         }
-        .overlay { overlayContent }
         .fullScreenCover(item: $habitToTrack) { habit in
             let progress = viewModel.partialProgress(for: habit, on: viewModel.selectedDate)
             HabitTrackerView(
@@ -93,61 +147,9 @@ struct ContentView: View {
         }
     }
 
-    // MARK: - Main Scroll
+    // MARK: - Top Bar
 
-    private var mainScrollContent: some View {
-        GeometryReader { outerGeo in
-            ZStack(alignment: .top) {
-                // Dark background header area (non-scrollable)
-                VStack(spacing: 0) {
-                    stickyTopBar
-                    collapsibleStatsView
-                    calendarSectionView
-                }
-                .frame(maxWidth: .infinity)
-
-                // Scrollable content below the top bar
-                scrollablePanel(outerGeo: outerGeo)
-            }
-        }
-        .onAppear { viewModel.isSubscribed = UserDefaultsStore.isSubscribed }
-        .ignoresSafeArea(edges: .bottom)
-    }
-
-    // Height of always-visible top portion (topBar + calendar)
-    private let topBarHeight: CGFloat = 8 + 48 + 24 // top padding + button height + bottom padding
-    private let statsHeight: CGFloat = 80
-    private let calendarHeight: CGFloat = 150
-
-    private var headerCollapsedHeight: CGFloat { topBarHeight + calendarHeight }
-    private var headerFullHeight: CGFloat { topBarHeight + statsHeight + calendarHeight }
-
-    private func scrollablePanel(outerGeo: GeometryProxy) -> some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 0) {
-                // Spacer pushes white panel down below dark header
-                Color.clear
-                    .frame(height: headerFullHeight)
-                    .background(
-                        GeometryReader { geo in
-                            Color.clear.preference(
-                                key: ScrollOffsetPrefKey.self,
-                                value: -geo.frame(in: .named("mainScroll")).minY
-                            )
-                        }
-                    )
-
-                habitPanelContent
-                    .frame(minHeight: outerGeo.size.height - headerCollapsedHeight + 34)
-            }
-        }
-        .coordinateSpace(name: "mainScroll")
-        .onPreferenceChange(ScrollOffsetPrefKey.self) { value in
-            scrollOffset = max(0, value)
-        }
-    }
-
-    private var stickyTopBar: some View {
+    private var topBarView: some View {
         HStack {
             if !viewModel.isSubscribed {
                 Button { viewModel.openPaywall() } label: {
@@ -161,44 +163,53 @@ struct ContentView: View {
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.white)
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.7))
                 }
                 .padding(.horizontal, 14)
-                .padding(.vertical, 15)
+                .padding(.vertical, 11)
                 .background(Color.white.opacity(0.1))
                 .clipShape(Capsule())
             }
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
-        .padding(.bottom, 24)
+        .padding(.bottom, 8)
+        .frame(height: 80)
     }
 
-    private var collapsibleStatsView: some View {
-        let opacity = max(0, 1 - scrollOffset / 60)
-        let visibleHeight = max(0, statsHeight - scrollOffset)
-        return VStack(alignment: .leading, spacing: 4) {
+    // MARK: - Stats (collapsible)
+
+    private var statsView: some View {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Text("You have").foregroundStyle(Color.white.opacity(0.6))
+                Text("You have")
+                    .foregroundStyle(Color.white.opacity(0.6))
                 Image("calendar")
-                Text("\(viewModel.habits.count) habits").foregroundStyle(.white)
+                Text("\(viewModel.habits.count) habits")
+                    .foregroundStyle(.white)
             }
             HStack(spacing: 6) {
-                Text("and").foregroundStyle(Color.white.opacity(0.6))
+                Text("and")
+                    .foregroundStyle(Color.white.opacity(0.6))
                 Image("streak")
-                Text("\(viewModel.completedCount) streaks").foregroundStyle(.white)
-                Text("today").foregroundStyle(Color.white.opacity(0.6))
+                Text("\(viewModel.completedCount) streaks")
+                    .foregroundStyle(.white)
+                Text("today")
+                    .foregroundStyle(Color.white.opacity(0.6))
             }
         }
         .font(.system(size: 24, weight: .bold))
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
-        .frame(height: visibleHeight, alignment: .top)
+        .frame(height: collapsedStatsHeight, alignment: .top)
+        .opacity(1 - statsProgress * 1.5)
         .clipped()
-        .opacity(opacity)
     }
 
-    private var calendarSectionView: some View {
+    // MARK: - Calendar
+
+    private var calendarView: some View {
         CalendarStripView(
             selectedDate: viewModel.selectedDate,
             onDateTap: { viewModel.selectDate($0) },
@@ -207,6 +218,9 @@ struct ContentView: View {
         .frame(height: calendarHeight)
     }
 
+    // MARK: - Habit Panel
+
+    @ViewBuilder
     private var habitPanelContent: some View {
         let habits = viewModel.habits.filter { $0.isScheduledToday }
         let today = Calendar.current.startOfDay(for: Date())
@@ -214,7 +228,7 @@ struct ContentView: View {
         let isPast = target < today
         let isFuture = target > today
 
-        return VStack(spacing: 0) {
+        VStack(spacing: 0) {
             if viewModel.habitsLoading {
                 ProgressView().scaleEffect(2).padding(.top, 80)
             } else if viewModel.habits.isEmpty {
@@ -251,8 +265,8 @@ struct ContentView: View {
                 }
             }
         }
-        .padding(.bottom, 100)
         .frame(maxWidth: .infinity)
+        .padding(.bottom, 100)
         .background(Color(UIColor.systemBackground))
         .clipShape(
             UnevenRoundedRectangle(
@@ -268,8 +282,8 @@ struct ContentView: View {
         Text("Your habits")
             .font(.system(size: 20, weight: .semibold))
             .padding(.horizontal, 20)
-            .padding(.top, 31)
-            .padding(.bottom, 26)
+            .padding(.top, 28)
+            .padding(.bottom, 22)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
