@@ -96,30 +96,54 @@ struct ContentView: View {
     // MARK: - Main Scroll
 
     private var mainScrollContent: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 0) {
-                scrollAnchor
-                stickyTopBar
-                collapsibleStats
-                calendarSection
-                habitPanelContent
+        GeometryReader { outerGeo in
+            ZStack(alignment: .top) {
+                // Dark background header area (non-scrollable)
+                VStack(spacing: 0) {
+                    stickyTopBar
+                    collapsibleStatsView
+                    calendarSectionView
+                }
+                .frame(maxWidth: .infinity)
+
+                // Scrollable content below the top bar
+                scrollablePanel(outerGeo: outerGeo)
             }
         }
-        .coordinateSpace(name: "mainScroll")
         .onAppear { viewModel.isSubscribed = UserDefaultsStore.isSubscribed }
         .ignoresSafeArea(edges: .bottom)
     }
 
-    private var scrollAnchor: some View {
-        GeometryReader { geo in
-            Color.clear.preference(
-                key: ScrollOffsetPrefKey.self,
-                value: -geo.frame(in: .named("mainScroll")).minY
-            )
+    // Height of always-visible top portion (topBar + calendar)
+    private let topBarHeight: CGFloat = 8 + 48 + 24 // top padding + button height + bottom padding
+    private let statsHeight: CGFloat = 80
+    private let calendarHeight: CGFloat = 150
+
+    private var headerCollapsedHeight: CGFloat { topBarHeight + calendarHeight }
+    private var headerFullHeight: CGFloat { topBarHeight + statsHeight + calendarHeight }
+
+    private func scrollablePanel(outerGeo: GeometryProxy) -> some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 0) {
+                // Spacer pushes white panel down below dark header
+                Color.clear
+                    .frame(height: headerFullHeight)
+                    .background(
+                        GeometryReader { geo in
+                            Color.clear.preference(
+                                key: ScrollOffsetPrefKey.self,
+                                value: -geo.frame(in: .named("mainScroll")).minY
+                            )
+                        }
+                    )
+
+                habitPanelContent
+                    .frame(minHeight: outerGeo.size.height - headerCollapsedHeight + 34)
+            }
         }
-        .frame(height: 0)
+        .coordinateSpace(name: "mainScroll")
         .onPreferenceChange(ScrollOffsetPrefKey.self) { value in
-            scrollOffset = value
+            scrollOffset = max(0, value)
         }
     }
 
@@ -151,10 +175,9 @@ struct ContentView: View {
         .padding(.bottom, 24)
     }
 
-    private var collapsibleStats: some View {
-        let collapseHeight: CGFloat = 80
-        let visibleHeight = max(0, collapseHeight - scrollOffset)
+    private var collapsibleStatsView: some View {
         let opacity = max(0, 1 - scrollOffset / 60)
+        let visibleHeight = max(0, statsHeight - scrollOffset)
         return VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Text("You have").foregroundStyle(Color.white.opacity(0.6))
@@ -175,14 +198,13 @@ struct ContentView: View {
         .opacity(opacity)
     }
 
-    private var calendarSection: some View {
+    private var calendarSectionView: some View {
         CalendarStripView(
             selectedDate: viewModel.selectedDate,
             onDateTap: { viewModel.selectDate($0) },
             dayStatus: { viewModel.dayStatus(for: $0) }
         )
-        .frame(height: 150)
-        .padding(.bottom, 0)
+        .frame(height: calendarHeight)
     }
 
     private var habitPanelContent: some View {
@@ -230,6 +252,7 @@ struct ContentView: View {
             }
         }
         .padding(.bottom, 100)
+        .frame(maxWidth: .infinity)
         .background(Color(UIColor.systemBackground))
         .clipShape(
             UnevenRoundedRectangle(
