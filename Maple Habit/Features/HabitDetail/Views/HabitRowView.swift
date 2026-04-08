@@ -47,7 +47,7 @@ struct HabitRowView: View {
                     .foregroundStyle(
                         isFailed ? Color(UIColor.systemGray3) :
                         (isPastDate || isFutureDate) ? Color(UIColor.systemGray2) :
-                        (habit.isScheduledToday ? .primary : Color.habitTitleColor)
+                        (habit.isScheduledToday ? Color.black : Color.habitTitleColor)
                     )
                     .strikethrough(isFailed)
                     .kerning(-0.23)
@@ -76,7 +76,7 @@ struct HabitRowView: View {
                 .foregroundStyle(
                     isFailed ? Color(UIColor.systemGray4) :
                     (isPastDate || isFutureDate) ? Color(UIColor.systemGray3) :
-                    Color.habitTitleColor.opacity(0.3)
+                    Color.black.opacity(0.35)
                 )
                 .strikethrough(isFailed)
                 .kerning(-0.23)

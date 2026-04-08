@@ -19,23 +19,46 @@ struct ContentView: View {
 
     // Tracks how far the habit list has been scrolled up
     @State private var habitScrollOffset: CGFloat = 0
+    
+    // Bottom sheet style slide (0 = collapsed, maxSlide = expanded)
+    @State private var panelSlide: CGFloat = 0
+    @GestureState private var panelDragDelta: CGFloat = 0
+    @GestureState private var isPanelDragging: Bool = false
 
     // Dark header component heights
     private let topBarHeight: CGFloat = 80
     private let statsHeight: CGFloat = 80
-    private let calendarHeight: CGFloat = 150
-    // Gap between calendar strip bottom and habit panel top
-    private let panelTopGap: CGFloat = 28
+    // CalendarDayView height is 121; keep it tight to avoid phantom space.
+    private let calendarHeight: CGFloat = 121
+    // Gap between Days timeline and habit panel
+    private let panelTopGap: CGFloat = 32
+    // Panel can slide up by at most: statsHeight (keep gap constant)
+    private var maxPanelSlide: CGFloat { statsHeight }
 
-    // Stats fade: starts fading immediately, fully hidden at statsHeight
+    // Stats fade: fade faster than collapse to avoid visible clipping.
     private var statsOpacity: Double {
-        let progress = min(1.0, max(0.0, Double(habitScrollOffset) / Double(statsHeight)))
-        return 1.0 - progress
+        pow(1.0 - headerCollapseProgress, 2.2)
     }
 
     // Stats slide up slightly as it fades
     private var statsOffsetY: CGFloat {
-        -min(habitScrollOffset, statsHeight) * 0.4
+        -CGFloat(headerCollapseProgress) * 18
+    }
+    
+    private var headerCollapse: CGFloat {
+        if isPanelDragging {
+            return min(max(panelSlide + panelDragDelta, 0), maxPanelSlide)
+        }
+        if panelSlide >= (maxPanelSlide - 0.5) { return maxPanelSlide }
+        let scrollDriven = min(max(habitScrollOffset, 0), maxPanelSlide)
+        let snapDriven = min(max(panelSlide, 0), maxPanelSlide)
+        return max(scrollDriven, snapDriven)
+    }
+    
+    private var headerCollapseProgress: Double {
+        let maxSlide = maxPanelSlide
+        guard maxSlide > 0 else { return 0 }
+        return min(1.0, max(0.0, Double(headerCollapse / maxSlide)))
     }
 
     var body: some View {
@@ -48,10 +71,11 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 0) {
                 topBarView
                 statsView
-                    .animation(.easeOut(duration: 0.2), value: habitScrollOffset)
                 calendarView
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // Only animate snap changes; interactive dragging should feel 1:1.
+            .animation(isPanelDragging ? nil : .interactiveSpring(response: 0.28, dampingFraction: 0.9, blendDuration: 0.15), value: headerCollapse)
 
             // 3. Habit panel positioned & scrollable
             habitPanel
@@ -158,9 +182,13 @@ struct ContentView: View {
         .font(.system(size: 24, weight: .bold))
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
-        .frame(height: statsHeight, alignment: .top)
+        .frame(
+            height: max(0, statsHeight * CGFloat(1.0 - headerCollapseProgress)),
+            alignment: .top
+        )
         .clipped()
         .opacity(statsOpacity)
+        .blur(radius: 10 * CGFloat(headerCollapseProgress))
         .offset(y: statsOffsetY)
     }
 
@@ -172,31 +200,49 @@ struct ContentView: View {
             onDateTap: { viewModel.selectDate($0) },
             dayStatus: { viewModel.dayStatus(for: $0) }
         )
-        .frame(height: calendarHeight)
+        .frame(height: calendarHeight, alignment: .bottom)
     }
 
     // MARK: - Habit Panel (slides up over hero as user scrolls)
 
     private var habitPanel: some View {
         GeometryReader { geo in
-            let safeTop = geo.safeAreaInsets.top
             let screenHeight = geo.size.height
 
-            // Resting top = safeArea + topBar + stats + calendar + 28pt gap
-            let restingTop = safeTop + topBarHeight + statsHeight + calendarHeight + panelTopGap
+            // Note: header already accounts for top safe-area; do not add safe-area again here.
+            let restingTop = topBarHeight + statsHeight + calendarHeight + panelTopGap
 
-            // Panel can slide up by at most: statsHeight + gap
-            let maxSlide = statsHeight + panelTopGap
-            let clampedScroll = min(max(habitScrollOffset, 0), maxSlide)
+            let maxSlide = maxPanelSlide
+            let clampedScroll = headerCollapse
 
             // Panel height fills from its top position to bottom of screen
-            let panelHeight = screenHeight - restingTop + maxSlide + safeTop
+            let panelHeight = screenHeight - restingTop + maxSlide
 
-            ScrollViewWithOffset(offset: $habitScrollOffset) {
-                habitPanelContent
-                    .frame(minHeight: panelHeight, alignment: .top)
+            VStack(spacing: 0) {
+                // Grab zone (keeps ScrollView free to scroll)
+                Color.clear
+                    .frame(height: 20)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                    .gesture(panelDragGesture(maxSlide: maxSlide))
+
+                ZStack(alignment: .top) {
+                    ScrollViewWithOffset(
+                        offset: $habitScrollOffset,
+                        isOffsetEnabled: !isPanelDragging,
+                        isScrollEnabled: true
+                    ) {
+                        habitPanelContent
+                            .frame(minHeight: panelHeight, alignment: .top)
+                            .padding(.top, 4)
+                    }
+
+                    TopEdgeProgressiveFade()
+                        .frame(height: 28)
+                        .allowsHitTesting(false)
+                }
             }
-            .background(Color(UIColor.systemBackground))
+            .background(Color.white)
             .clipShape(
                 UnevenRoundedRectangle(
                     topLeadingRadius: 28,
@@ -210,6 +256,50 @@ struct ContentView: View {
         }
         .ignoresSafeArea(edges: .bottom)
     }
+    
+    private func panelDragGesture(maxSlide: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 2, coordinateSpace: .local)
+            .updating($isPanelDragging) { _, state, _ in
+                state = true
+            }
+            .updating($panelDragDelta) { value, state, _ in
+                state = -value.translation.height
+            }
+            .onEnded { value in
+                let delta = -value.translation.height
+                let proposed = panelSlide + delta
+                let clamped = min(max(proposed, 0), maxSlide)
+
+                let velocityHint = -value.predictedEndTranslation.height
+                let shouldExpand: Bool = {
+                    if velocityHint > 160 { return true }
+                    if velocityHint < -160 { return false }
+                    return clamped > (maxSlide * 0.46)
+                }()
+
+                withAnimation(.interactiveSpring(response: 0.34, dampingFraction: 0.92, blendDuration: 0.15)) {
+                    panelSlide = shouldExpand ? maxSlide : 0
+                }
+            }
+    }
+    
+    private struct TopEdgeProgressiveFade: View {
+        var body: some View {
+            Rectangle()
+                .fill(
+                    LinearGradient(
+                        stops: [
+                            .init(color: Color.white, location: 0.0),
+                            .init(color: Color.white.opacity(0.92), location: 0.35),
+                            .init(color: Color.white.opacity(0.35), location: 0.75),
+                            .init(color: .clear, location: 1.0)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+        }
+    }
 
     // MARK: - Habit Panel Content
 
@@ -222,13 +312,6 @@ struct ContentView: View {
         let isFuture = target > today
 
         VStack(spacing: 0) {
-            // Drag indicator at the very top, no extra padding
-            RoundedRectangle(cornerRadius: 2.5)
-                .fill(Color(UIColor.systemGray4))
-                .frame(width: 36, height: 5)
-                .padding(.top, 12)
-                .padding(.bottom, 16)
-
             if viewModel.habitsLoading {
                 ProgressView().scaleEffect(2).padding(.top, 60)
             } else if viewModel.habits.isEmpty {
@@ -264,6 +347,7 @@ struct ContentView: View {
             }
         }
         .frame(maxWidth: .infinity)
+        .padding(.top, 0)
         .padding(.bottom, 120)
     }
 
@@ -390,6 +474,8 @@ private struct ScrollOffsetPrefKey: PreferenceKey {
 
 struct ScrollViewWithOffset<Content: View>: View {
     @Binding var offset: CGFloat
+    var isOffsetEnabled: Bool = true
+    var isScrollEnabled: Bool = true
     let content: () -> Content
 
     var body: some View {
@@ -405,8 +491,10 @@ struct ScrollViewWithOffset<Content: View>: View {
                 content()
             }
         }
+        .scrollDisabled(!isScrollEnabled)
         .coordinateSpace(name: "habitScrollSpace")
         .onPreferenceChange(ScrollOffsetPrefKey.self) { val in
+            guard isOffsetEnabled else { return }
             offset = max(0, val)
         }
     }
