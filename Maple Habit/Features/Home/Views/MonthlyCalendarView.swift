@@ -105,7 +105,10 @@ struct MonthlyCalendarView: View {
 
     private func circleCell(for date: Date) -> some View {
         let isToday = calendar.isDateInToday(date)
-        let isPast = date < Calendar.current.startOfDay(for: Date())
+        let dayStart = Calendar.current.startOfDay(for: date)
+        let todayStart = Calendar.current.startOfDay(for: Date())
+        let isPast = dayStart < todayStart
+        let isFuture = dayStart > todayStart
         let isBeforeInstall = Calendar.current.startOfDay(for: date) < installDay
         let status = dayStatus?(date) ?? .none
 
@@ -122,17 +125,55 @@ struct MonthlyCalendarView: View {
                                 .font(.system(size: 9, weight: .bold))
                                 .foregroundStyle(Color(UIColor.systemGray3))
                         )
-                } else if (isToday || isPast) && status == .completed {
-                    Image("todayCircle")
-                } else if (isToday || isPast) && status == .missed {
-                    ZStack {
-                        Circle()
-                            .fill(Color(UIColor.systemGray4))
-                            .frame(width: 28, height: 28)
-                        Image(systemName: "xmark")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(Color(UIColor.systemGray2))
-                    }
+                } else if isToday {
+                    // Current day: highlighted + dashed "in progress"
+                    Circle()
+                        .fill(Color.black.opacity(0.06))
+                        .frame(width: 28, height: 28)
+                    Circle()
+                        .stroke(
+                            Color.black.opacity(0.55),
+                            style: StrokeStyle(lineWidth: 1.8, dash: [4, 2])
+                        )
+                        .frame(width: 28, height: 28)
+                } else if isPast && status == .completed {
+                    // Completed: maple/leaf icon (same as Statistics view)
+                    Circle()
+                        .fill(Color.tintGreenColor)
+                        .frame(width: 28, height: 28)
+                    Image("leaf")
+                        .resizable()
+                        .renderingMode(.template)
+                        .foregroundStyle(.white)
+                        .frame(width: 14, height: 14)
+                } else if isPast && status == .missed {
+                    // Missed: X icon
+                    Circle()
+                        .fill(Color(UIColor.systemGray5))
+                        .frame(width: 28, height: 28)
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(Color(UIColor.systemGray))
+                } else if isPast && status == .partial {
+                    // Partial: dashed orange + tick_orange (matches timeline strip language)
+                    Circle()
+                        .stroke(
+                            style: StrokeStyle(
+                                lineWidth: 1.8,
+                                dash: [4, 2]
+                            )
+                        )
+                        .foregroundStyle(Color.dashedCircleOrangeColor)
+                        .frame(width: 28, height: 28)
+                    Image("tick_orange")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 12, height: 12)
+                } else if isFuture {
+                    // Future: empty circle in primary tone
+                    Circle()
+                        .strokeBorder(Color.black.opacity(0.22), lineWidth: 1.8)
+                        .frame(width: 28, height: 28)
                 } else {
                     Circle()
                         .fill(Color(UIColor.systemGray5))
@@ -148,13 +189,20 @@ struct MonthlyCalendarView: View {
     // MARK: - Number cell
 
     private func numberCell(for date: Date, weekdayIndex: Int) -> some View {
-        let isMonday = weekdayIndex == 0
         let isCurrentMonth = calendar.isDate(date, equalTo: displayMonth, toGranularity: .month)
+        let dayStart = Calendar.current.startOfDay(for: date)
+        let todayStart = Calendar.current.startOfDay(for: Date())
+        let isBeforeInstall = dayStart < installDay
+        let isToday = calendar.isDateInToday(date)
 
         let dayNum = calendar.component(.day, from: date)
         return Text("\(dayNum)")
             .font(.bold(13))
-            .foregroundStyle(isCurrentMonth ? (isMonday ? .primary : Color(UIColor.systemGray)) : Color(UIColor.systemGray3))
+            .foregroundStyle(
+                isCurrentMonth
+                    ? (isBeforeInstall ? Color(UIColor.systemGray3) : (isToday ? .primary : .primary))
+                    : Color(UIColor.systemGray3)
+            )
             .frame(maxWidth: .infinity, minHeight: 22)
     }
 

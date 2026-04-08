@@ -64,7 +64,7 @@ struct ContentView: View {
     var body: some View {
         ZStack(alignment: .top) {
             // 1. Full screen dark background
-            customization.heroBGStyle.gradient
+            Color(hex: "0C0A09")
                 .ignoresSafeArea()
 
             // 2. Fixed dark header sections
@@ -237,8 +237,8 @@ struct ContentView: View {
                             .padding(.top, 4)
                     }
 
-                    TopEdgeProgressiveFade()
-                        .frame(height: 28)
+                    Color.clear
+                        .maskedVariableBlur(edge: .top, height: 32, baseColor: .white, materialOpacity: 0.9)
                         .allowsHitTesting(false)
                 }
             }
@@ -283,24 +283,6 @@ struct ContentView: View {
             }
     }
     
-    private struct TopEdgeProgressiveFade: View {
-        var body: some View {
-            Rectangle()
-                .fill(
-                    LinearGradient(
-                        stops: [
-                            .init(color: Color.white, location: 0.0),
-                            .init(color: Color.white.opacity(0.92), location: 0.35),
-                            .init(color: Color.white.opacity(0.35), location: 0.75),
-                            .init(color: .clear, location: 1.0)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-        }
-    }
-
     // MARK: - Habit Panel Content
 
     @ViewBuilder
@@ -365,25 +347,34 @@ struct ContentView: View {
     // MARK: - Tab Bar
 
     private var tabBar: some View {
-        TabBarView(
-            onAddHabit: {
-                viewModel.canUse {
-                    habitToEdit = nil
-                    isShowingAddHabit = true
-                }
-            },
-            onStatsTap: { isShowingStatistics = true },
-            onSettingsTap: { isShowingSettings = true },
-            onAITap: {
-                if hasSeenAILanding {
-                    isShowingAIChat = true
-                } else {
-                    withAnimation { isShowingAILanding = true }
-                }
+        ZStack(alignment: .bottom) {
+            // Blurred background so list doesn't hard-clip under the bar.
+            VStack(spacing: 0) {
+                Spacer()
+                Color.clear
+                    .maskedVariableBlur(edge: .top, height: 120, baseColor: .white, materialOpacity: 0.92)
             }
-        )
-        .background(Color(UIColor.systemBackground))
-        .ignoresSafeArea(edges: .bottom)
+            .ignoresSafeArea(edges: .bottom)
+
+            TabBarView(
+                onAddHabit: {
+                    viewModel.canUse {
+                        habitToEdit = nil
+                        isShowingAddHabit = true
+                    }
+                },
+                onStatsTap: { isShowingStatistics = true },
+                onSettingsTap: { isShowingSettings = true },
+                onAITap: {
+                    if hasSeenAILanding {
+                        isShowingAIChat = true
+                    } else {
+                        withAnimation { isShowingAILanding = true }
+                    }
+                }
+            )
+            .padding(.bottom, 4)
+        }
     }
 
     // MARK: - Sheets
@@ -444,6 +435,10 @@ struct ContentView: View {
                     isHabitCompleted: { viewModel.isHabitCompleted(selectedHabit, on: $0) },
                     onToggle: { viewModel.toggle(selectedHabit) },
                     onTrack: { habitToTrack = selectedHabit },
+                    onDelete: {
+                        viewModel.deleteHabit(selectedHabit)
+                        withAnimation { selectedHabitForDetail = nil }
+                    },
                     currentStreak: streaks.current,
                     bestStreak: streaks.best,
                     totalLogs: viewModel.totalCompletedDays(for: selectedHabit)

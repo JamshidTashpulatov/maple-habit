@@ -38,19 +38,27 @@ struct StatisticsView: View {
             .padding(.top, 10)
             .padding(.bottom, 24)
 
-            ScrollView {
-                LazyVStack(spacing: 24) {
-                    ForEach(viewModel.habits) { habit in
-                        StatisticHabitCard(
-                            habit: habit,
-                            timeframe: selectedTimeframe,
-                            viewModel: viewModel,
-                            date: $globalDate
-                        )
+            ZStack(alignment: .top) {
+                ScrollView {
+                    LazyVStack(spacing: 24) {
+                        ForEach(viewModel.habits) { habit in
+                            StatisticHabitCard(
+                                habit: habit,
+                                timeframe: selectedTimeframe,
+                                viewModel: viewModel,
+                                date: $globalDate
+                            )
+                        }
                     }
+                    .padding(.top, 6) // avoids top-edge clipping under the header
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 80)
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 80) 
+                .scrollClipDisabledIfAvailable()
+
+                TopEdgeProgressiveBlur()
+                    .frame(height: 64)
+                    .allowsHitTesting(false)
             }
         }
         .background(Color.grayColor3)
@@ -77,6 +85,37 @@ struct StatisticsView: View {
         }
         .sheet(isPresented: $showDatePicker) {
             CustomDatePickerSheet(selectedDate: $globalDate)
+        }
+    }
+}
+
+private struct TopEdgeProgressiveBlur: View {
+    var body: some View {
+        Rectangle()
+            .fill(.ultraThinMaterial)
+            .mask(
+                LinearGradient(
+                    stops: [
+                        .init(color: .black, location: 0.0),
+                        .init(color: .black.opacity(0.85), location: 0.35),
+                        .init(color: .black.opacity(0.25), location: 0.75),
+                        .init(color: .clear, location: 1.0)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .opacity(0.95)
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func scrollClipDisabledIfAvailable() -> some View {
+        if #available(iOS 17.0, *) {
+            self.scrollClipDisabled()
+        } else {
+            self
         }
     }
 }

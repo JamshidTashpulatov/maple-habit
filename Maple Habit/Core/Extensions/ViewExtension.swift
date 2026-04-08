@@ -36,4 +36,34 @@ extension View {
             UIApplication.shared.open(url)
         }
     }
+
+    /// iOS-like progressive blur masked to one edge.
+    /// Use as a background/overlay layer to soften hard clipping.
+    @ViewBuilder
+    func maskedVariableBlur(
+        edge: Edge = .top,
+        height: CGFloat = 64,
+        baseColor: Color = .clear,
+        materialOpacity: Double = 0.95
+    ) -> some View {
+        ZStack {
+            baseColor
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .opacity(materialOpacity)
+                .mask(
+                    LinearGradient(
+                        stops: [
+                            .init(color: .black, location: 0.0),
+                            .init(color: .black.opacity(0.85), location: 0.35),
+                            .init(color: .black.opacity(0.25), location: 0.75),
+                            .init(color: .clear, location: 1.0)
+                        ],
+                        startPoint: edge == .top ? .top : .bottom,
+                        endPoint: edge == .top ? .bottom : .top
+                    )
+                )
+        }
+        .frame(height: height)
+    }
 }

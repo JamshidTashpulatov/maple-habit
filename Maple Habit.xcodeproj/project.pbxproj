@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 63;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -190,11 +190,11 @@
 		EB0972BE8663D35E82DB82F5 /* HabitCalendarSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitCalendarSheetView.swift; sourceTree = "<group>"; };
 		EC05EEDE5DC6D67EEE4B4643 /* GifView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GifView.swift; sourceTree = "<group>"; };
 		ECE4754BC5F7F831E69A768A /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
-		EE806A92B79B568E9AB05A2D /* test.storekit */ = {isa = PBXFileReference; path = test.storekit; sourceTree = "<group>"; };
+		EE806A92B79B568E9AB05A2D /* test.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = test.storekit; sourceTree = "<group>"; };
 		EFDB2857D6CECC7099F81155 /* HighlightLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightLabel.swift; sourceTree = "<group>"; };
 		F119864FBB985C8FCF11D1F9 /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
 		F4B60C819F7778B5ED40D40B /* HeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeaderView.swift; sourceTree = "<group>"; };
-		F50579F463226B7C5A3FF59B /* Maple Habit.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Maple Habit.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		F50579F463226B7C5A3FF59B /* Maple Habit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Maple Habit.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F7CD95D48BD375EDBDAC9A7D /* DashedLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashedLine.swift; sourceTree = "<group>"; };
 		FA8F1C3C9870D864C02E7BEF /* AddHabitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddHabitView.swift; sourceTree = "<group>"; };
 		FAD8FA238642F4C9EA36AF66 /* MonthlyCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthlyCalendarView.swift; sourceTree = "<group>"; };
@@ -625,7 +625,6 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					08EEB12E03CD78ADFF9BBDC2 = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -643,7 +642,6 @@
 			packageReferences = (
 				877566EE6BE6F5DCEC07A28C /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
-			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -770,8 +768,9 @@
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Dark AppIcon-Sunset AppIcon-Aurora AppIcon-Lavender AppIcon-Ocean";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = VBBH3UCZAS;
 				INFOPLIST_FILE = "Maple Habit-Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.habit.garden;
 				PRODUCT_NAME = "Maple Habit";
 				SWIFT_VERSION = 5.0;
@@ -785,8 +784,9 @@
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Dark AppIcon-Sunset AppIcon-Aurora AppIcon-Lavender AppIcon-Ocean";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = VBBH3UCZAS;
 				INFOPLIST_FILE = "Maple Habit-Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.habit.garden;
 				PRODUCT_NAME = "Maple Habit";
 				SWIFT_VERSION = 5.0;

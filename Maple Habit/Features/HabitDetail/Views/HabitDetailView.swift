@@ -9,8 +9,10 @@ struct HabitDetailView: View {
     var isHabitCompleted: ((Date) -> Bool)? = nil
     var onToggle: (() -> Void)? = nil
     var onTrack: (() -> Void)? = nil
+    var onDelete: (() -> Void)? = nil
 
     @State private var showCalendarSheet = false
+    @State private var isShowingDeleteConfirm = false
 
     let currentStreak: Int
     let bestStreak: Int
@@ -130,7 +132,7 @@ struct HabitDetailView: View {
                 StatItemView(value: totalLogs, title: "Total", iconLeft: nil, iconRight: "detail-moon")
                 Spacer()
             }
-            .padding(.bottom, 40)
+            .padding(.bottom, 24)
 
             HStack(spacing: 16) {
                 Button {
@@ -166,9 +168,32 @@ struct HabitDetailView: View {
                         .background(Color.primaryButtonTitleColor2)
                         .cornerRadius(28)
                 }
+                
+                Button {
+                    isShowingDeleteConfirm = true
+                } label: {
+                    ZStack {
+                        Circle()
+                            .fill(Color.grayColor2)
+                            .frame(width: 56, height: 56)
+                        Image(systemName: "trash.fill")
+                            .font(.system(size: 18, weight: .bold))
+                            .foregroundStyle(Color(hex: "FE764D"))
+                    }
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, 24)
-            .padding(.bottom, 32)
+            .padding(.bottom, 24)
+        }
+        .alert("Delete habit?", isPresented: $isShowingDeleteConfirm) {
+            Button("Delete", role: .destructive) {
+                onDelete?()
+                isPresented = false
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This will permanently remove this habit and its history.")
         }
         .sheet(isPresented: $showCalendarSheet) {
             HabitCalendarSheetView(

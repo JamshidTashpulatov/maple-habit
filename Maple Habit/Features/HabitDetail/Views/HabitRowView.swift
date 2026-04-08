@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct HabitRowView: View {
     let habit: HabitModel
@@ -27,16 +28,26 @@ struct HabitRowView: View {
     // MARK: - Subviews
 
     private var iconView: some View {
-        Image(habit.iconName)
-            .renderingMode(.template)
-            .resizable()
-            .scaledToFit()
-            .frame(width: 24, height: 24)
-            .foregroundStyle(
-                isFailed ? Color(UIColor.systemGray4) :
-                (isPastDate || isFutureDate) ? Color(UIColor.systemGray3) :
-                (habit.isScheduledToday ? habit.iconColor : .gray)
-            )
+        Group {
+            if UIImage(named: habit.iconName) != nil {
+                Image(habit.iconName)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+            } else if UIImage(systemName: habit.iconName) != nil {
+                Image(systemName: habit.iconName)
+                    .font(.system(size: 22, weight: .semibold))
+            } else {
+                Image(systemName: "questionmark.circle.fill")
+                    .font(.system(size: 22, weight: .semibold))
+            }
+        }
+        .frame(width: 24, height: 24)
+        .foregroundStyle(
+            isFailed ? Color(UIColor.systemGray4) :
+            (isPastDate || isFutureDate) ? Color(UIColor.systemGray3) :
+            (habit.isScheduledToday ? habit.iconColor : .gray)
+        )
     }
 
     private var labelsView: some View {

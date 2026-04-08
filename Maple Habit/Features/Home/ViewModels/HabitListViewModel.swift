@@ -117,6 +117,32 @@ final class HabitListViewModel: ObservableObject {
         }
     }
     
+    func deleteHabit(_ habit: HabitModel) {
+        // Cancel notifications first
+        NotificationManager.shared.cancelHabitReminder(for: habit)
+        
+        // Remove from habits list
+        habits.removeAll { $0.id == habit.id }
+        
+        // Clean up all progress maps
+        for key in completedHabitsByDate.keys {
+            completedHabitsByDate[key]?.remove(habit.id)
+            if completedHabitsByDate[key]?.isEmpty == true { completedHabitsByDate[key] = nil }
+        }
+        for key in failedHabitsByDate.keys {
+            failedHabitsByDate[key]?.remove(habit.id)
+            if failedHabitsByDate[key]?.isEmpty == true { failedHabitsByDate[key] = nil }
+        }
+        for key in partialProgressByDate.keys {
+            partialProgressByDate[key]?.removeValue(forKey: habit.id)
+            if partialProgressByDate[key]?.isEmpty == true { partialProgressByDate[key] = nil }
+        }
+        
+        // Re-evaluate day flags for current selected date
+        selectDate(selectedDate)
+        saveData()
+    }
+    
     // MARK: - Notifications
     
     private func scheduleNotifications(for habit: HabitModel) {

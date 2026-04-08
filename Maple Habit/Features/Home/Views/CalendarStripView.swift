@@ -63,7 +63,7 @@ struct CalendarStripView: View {
         switch status {
         case .completed: return .completed
         case .partial:   return .skipped
-        case .missed:    return .empty
+        case .missed:    return .missed
         case .none:      return isToday ? .today : .empty
         }
     }

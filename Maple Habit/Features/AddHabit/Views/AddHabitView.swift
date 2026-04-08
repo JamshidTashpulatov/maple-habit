@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // MARK: - Main Add Habit View
 
@@ -57,13 +58,18 @@ struct AddHabitView: View {
                             }
                         } label: {
                             Text("Next")
-                                .font(.system(size: 15, weight: .bold))
-                                .foregroundColor(.white)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(.primary)
                                 .padding(.horizontal, 18)
                                 .frame(height: 44)
-                                .background(Color.checkmarkBgColor)
-                                .cornerRadius(100)
-                                .shadow(color: .black.opacity(0.05), radius: 8, y: 2)
+                                .background(
+                                    Capsule(style: .continuous)
+                                        .fill(.ultraThinMaterial)
+                                )
+                                .overlay(
+                                    Capsule(style: .continuous)
+                                        .stroke(Color.black.opacity(0.08), lineWidth: 1)
+                                )
                         }
                         .disabled(title.isEmpty)
                         .opacity(title.isEmpty ? 0.4 : 1)
@@ -90,10 +96,7 @@ struct AddHabitView: View {
                                     .frame(width: 91, height: 91)
                                     .shadow(color: selectedColor.opacity(0.4), radius: 16, y: 8)
 
-                                Image(selectedIcon)
-                                    .renderingMode(.template)
-                                    .resizable()
-                                    .scaledToFit()
+                                habitIcon(name: selectedIcon)
                                     .frame(width: 44, height: 44)
                                     .foregroundStyle(.white)
                             }
@@ -123,6 +126,13 @@ struct AddHabitView: View {
                         .tint(Color.tintGreenColor)
                         .padding(.horizontal, 24)
                         .padding(.bottom, 63)
+
+                    Text("A lot of people don’t know where to start — here are some habits that can help.")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(Color(UIColor.systemGray))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                        .padding(.bottom, 10)
 
                     Button {
                         isTitleFocused = false
@@ -160,10 +170,7 @@ struct AddHabitView: View {
                                 .frame(width: 91, height: 91)
                                 .shadow(color: selectedColor.opacity(0.4), radius: 16, y: 8)
 
-                            Image(selectedIcon)
-                                .renderingMode(.template)
-                                .resizable()
-                                .scaledToFit()
+                            habitIcon(name: selectedIcon)
                                 .frame(width: 44, height: 44)
                                 .foregroundStyle(.white)
                         }
@@ -513,6 +520,22 @@ struct AddHabitView: View {
     private func saveHabit() {
         guard !title.isEmpty else { return }
         showLogScreen = true
+    }
+    
+    @ViewBuilder
+    private func habitIcon(name: String) -> some View {
+        if UIImage(named: name) != nil {
+            Image(name)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+        } else if UIImage(systemName: name) != nil {
+            Image(systemName: name)
+                .font(.system(size: 44, weight: .semibold))
+        } else {
+            Image(systemName: "questionmark.circle.fill")
+                .font(.system(size: 44, weight: .semibold))
+        }
     }
 }
 

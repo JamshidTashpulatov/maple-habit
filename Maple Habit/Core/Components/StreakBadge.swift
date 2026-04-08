@@ -14,10 +14,10 @@ struct StreakBadge: View {
             VStack(spacing: 4) {
                 Text("\(streakCount)")
                     .font(.system(size: size * 0.35, weight: .bold))
-                    .foregroundColor(streakCount > 0 ? Color.streakGreenColor : Color(UIColor.systemGray3))
+                    .foregroundColor(.white)
                 Text(Date().formatted(.dateTime.month(.abbreviated)).uppercased())
                     .font(.system(size: size * 0.088, weight: .bold))
-                    .foregroundColor(streakCount > 0 ? Color.streakGreenColor : Color(UIColor.systemGray3))
+                    .foregroundColor(.white)
             }
             .padding(.top, size * 0.1)
         }

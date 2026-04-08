@@ -12,7 +12,6 @@ struct SettingsView: View {
     @State private var showResetConfirmation: Bool = false
     @State private var showTransferData: Bool = false
     @State private var showIconPicker: Bool = false
-    @State private var showEditName: Bool = false
     @State private var showPaywall: Bool = false
     @AppStorage("userFullName") private var userFullName: String = ""
 
@@ -24,19 +23,17 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            DragIndicator().padding(.top, 22)
+            DragIndicator()
+                .padding(.top, 12)
+                .padding(.bottom, 10)
 
-            Text("Settings")
-                .font(.system(size: 20, weight: .bold))
-                .foregroundColor(.black)
-                .kerning(-0.08)
-                .padding(.top, 24)
-                .padding(.bottom, 32)
+            sheetHeader
+                .padding(.horizontal, 20)
+                .padding(.bottom, 18)
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 24) {
-                    profileSection
-                    customizeSection
+                    personalizationSection
                     dataSection
                     supportSection
                     legalSection
@@ -49,58 +46,80 @@ struct SettingsView: View {
         .overlay { overlayContent }
         .sheet(isPresented: $showPaywall) { PaywallView() }
         .sheet(isPresented: $showIconPicker) { AppIconPickerSheet() }
-        .sheet(isPresented: $showEditName) { EditNameSheet(name: $userFullName) }
     }
 
-    // MARK: - Profile Section
+    private var sheetHeader: some View {
+        ZStack {
+            Text("Settings")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundColor(.black)
 
-    private var profileSection: some View {
-        VStack(spacing: 16) {
-            let initials = makeInitials(userFullName)
-            ZStack {
-                Circle()
-                    .fill(Color(UIColor.systemGray5))
-                    .frame(width: 80, height: 80)
-                Text(initials.isEmpty ? "?" : initials)
-                    .font(.system(size: 28, weight: .bold))
-                    .foregroundColor(Color(UIColor.systemGray))
+            HStack {
+                Button {
+                    isPresented = false
+                } label: {
+                    Circle()
+                        .fill(Color(UIColor.systemGray6))
+                        .frame(width: 44, height: 44)
+                        .overlay(
+                            Image(systemName: "xmark")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundStyle(Color.black.opacity(0.85))
+                        )
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+
+                Button {
+                    isPresented = false
+                } label: {
+                    Circle()
+                        .fill(Color.tintGreenColor)
+                        .frame(width: 44, height: 44)
+                        .shadow(color: Color.black.opacity(0.10), radius: 10, y: 6)
+                        .overlay(
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundStyle(.white)
+                        )
+                }
+                .buttonStyle(.plain)
             }
-
-            Text(userFullName.isEmpty ? "Your Name" : userFullName)
-                .font(.system(size: 22, weight: .bold))
-                .foregroundColor(.primary)
-
-            Button {
-                showEditName = true
-            } label: {
-                Text("Edit Name")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(.primary)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 8)
-                    .background(Color(UIColor.systemGray5))
-                    .clipShape(Capsule())
-            }
-            .buttonStyle(.plain)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 24)
-        .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    // MARK: - Personalization Section
+
+    private var personalizationSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            sectionLabel("Personalization")
+            SettingsCard {
+                SettingsInlineTextFieldRow(
+                    iconName: "person.fill",
+                    iconBgColor: Color(UIColor.systemGray4),
+                    title: "Name",
+                    placeholder: "Your name",
+                    text: $userFullName
+                )
+
+                Divider().padding(.leading, 64)
+
+                SettingsCardRow(
+                    iconName: "app.badge.fill",
+                    iconBgColor: Color(red: 0.40, green: 0.20, blue: 0.90),
+                    title: "Change App Icon",
+                    subtitle: nil,
+                    trailingType: .chevron
+                ) { showIconPicker = true }
+            }
+        }
     }
 
     // MARK: - Customize Section
 
     private var customizeSection: some View {
-        SettingsCard {
-            SettingsCardRow(
-                iconName: "app.badge.fill",
-                iconBgColor: Color(red: 0.40, green: 0.20, blue: 0.90),
-                title: "Change App Icon",
-                subtitle: "Choose your home screen icon",
-                trailingType: .chevron
-            ) { showIconPicker = true }
-        }
+        EmptyView()
     }
 
     // MARK: - Data Section
@@ -164,7 +183,7 @@ struct SettingsView: View {
                     iconName: "bubble.left.fill",
                     iconBgColor: Color(red: 0.20, green: 0.78, blue: 0.45),
                     title: "Send feedback",
-                    subtitle: "Bugs or ideas, we're available!",
+                    subtitle: nil,
                     trailingType: .chevron
                 ) { mailTo(AppConstants.contactMail) }
 
@@ -399,80 +418,45 @@ struct SettingsCardRow: View {
     }
 }
 
-// MARK: - Edit Name Sheet
+// MARK: - Inline text field row
 
-struct EditNameSheet: View {
-    @Binding var name: String
-    @Environment(\.dismiss) private var dismiss
-    @State private var draft: String = ""
+struct SettingsInlineTextFieldRow: View {
+    let iconName: String
+    let iconBgColor: Color
+    let title: String
+    let placeholder: String
+    @Binding var text: String
 
     var body: some View {
-        NavigationView {
-            VStack(spacing: 32) {
-                VStack(spacing: 8) {
-                    ZStack {
-                        Circle()
-                            .fill(Color(UIColor.systemGray5))
-                            .frame(width: 80, height: 80)
-                        Text(makeInitials(draft).isEmpty ? "?" : makeInitials(draft))
-                            .font(.system(size: 28, weight: .bold))
-                            .foregroundColor(Color(UIColor.systemGray))
-                    }
-
-                    Text("Your initials preview")
-                        .font(.system(size: 13))
-                        .foregroundColor(Color(UIColor.systemGray))
-                }
-                .padding(.top, 20)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Full Name")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(Color(UIColor.systemGray))
-                        .padding(.horizontal, 4)
-
-                    TextField("Enter your full name", text: $draft)
-                        .font(.system(size: 17))
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 14)
-                        .background(Color(UIColor.systemGray6))
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
-                .padding(.horizontal, 20)
-
-                Spacer()
-
-                Button {
-                    name = draft.trimmingCharacters(in: .whitespaces)
-                    dismiss()
-                } label: {
-                    Text("Save")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(Color(red: 0.20, green: 0.78, blue: 0.35))
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 32)
+        HStack(spacing: 14) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(iconBgColor)
+                    .frame(width: 36, height: 36)
+                Image(systemName: iconName)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(.white)
             }
-            .navigationTitle("Edit Name")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") { dismiss() }
-                        .foregroundColor(Color(UIColor.systemGray))
-                }
-            }
+
+            Text(title)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundColor(.primary)
+
+            Spacer()
+
+            TextField(placeholder, text: $text)
+                .font(.system(size: 15, weight: .semibold))
+                .multilineTextAlignment(.trailing)
+                .textInputAutocapitalization(.words)
+                .disableAutocorrection(true)
+                .foregroundColor(.black)
+                .padding(.horizontal, 12)
+                .frame(width: 170, height: 36)
+                .background(Color.white)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
-        .onAppear { draft = name }
-    }
-
-    private func makeInitials(_ n: String) -> String {
-        let parts = n.trimmingCharacters(in: .whitespaces).components(separatedBy: " ")
-        return parts.prefix(2).compactMap { $0.first.map { String($0) } }.joined().uppercased()
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
     }
 }
 

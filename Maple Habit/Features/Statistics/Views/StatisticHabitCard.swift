@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct StatisticHabitCard: View {
     let habit: HabitModel
@@ -22,10 +23,20 @@ struct StatisticHabitCard: View {
             HStack(spacing: 7) {
 
                 ZStack {
-                    Image(habit.iconName)
-                        .renderingMode(.template)
-                        .foregroundStyle(habit.iconColor)
-                        .frame(width: 28, height: 28)
+                    Group {
+                        if UIImage(named: habit.iconName) != nil {
+                            Image(habit.iconName)
+                                .renderingMode(.template)
+                        } else if UIImage(systemName: habit.iconName) != nil {
+                            Image(systemName: habit.iconName)
+                                .font(.system(size: 24, weight: .semibold))
+                        } else {
+                            Image(systemName: "questionmark.circle.fill")
+                                .font(.system(size: 24, weight: .semibold))
+                        }
+                    }
+                    .foregroundStyle(habit.iconColor)
+                    .frame(width: 28, height: 28)
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
