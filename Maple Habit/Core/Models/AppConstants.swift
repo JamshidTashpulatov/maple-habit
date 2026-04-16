@@ -17,7 +17,7 @@ struct AppConstants {
         "com.habit.garden.monthly",
         "com.habit.garden.yearly"
     ]
-    static var apiKey = \"\"
+    static var apiKey = ""
     static var closeDelay: Int = 5
     static var freeLimit = 1
     static var usedLimit: Int = 0

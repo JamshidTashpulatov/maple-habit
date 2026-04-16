@@ -23,22 +23,37 @@ struct HabitListView: View {
     }
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            // Invisible anchor at top to measure overscroll
-            GeometryReader { geo in
-                Color.clear
-                    .preference(
-                        key: ScrollOffsetKey.self,
-                        value: geo.frame(in: .named("habitScroll")).minY
-                    )
-            }
-            .frame(height: 0)
+        ZStack {
+            ScrollView(showsIndicators: false) {
+                // Invisible anchor at top to measure overscroll
+                GeometryReader { geo in
+                    Color.clear
+                        .preference(
+                            key: ScrollOffsetKey.self,
+                            value: geo.frame(in: .named("habitScroll")).minY
+                        )
+                }
+                .frame(height: 0)
 
-            listContent
-        }
-        .coordinateSpace(name: "habitScroll")
-        .onPreferenceChange(ScrollOffsetKey.self) { offset in
-            onScrollOffsetChanged?(offset)
+                listContent
+            }
+            .coordinateSpace(name: "habitScroll")
+            .onPreferenceChange(ScrollOffsetKey.self) { offset in
+                onScrollOffsetChanged?(offset)
+            }
+            
+            // Progressive blur overlay at top and bottom
+            VStack(spacing: 0) {
+                ProgressiveBlurView(direction: .top, blurStyle: .systemMaterial)
+                    .frame(height: 50)
+                    .allowsHitTesting(false)
+                
+                Spacer()
+                
+                ProgressiveBlurView(direction: .bottom, blurStyle: .systemMaterial)
+                    .frame(height: 70)
+                    .allowsHitTesting(false)
+            }
         }
     }
 
@@ -54,11 +69,11 @@ struct HabitListView: View {
             EmptyStateView(onAddHabit: { onAddHabit?() })
         } else if scheduledHabits.isEmpty {
             header
-            dashedDivider
+            blurDivider
             Spacer(minLength: 200)
         } else {
             header
-            dashedDivider
+            blurDivider
             habitsRows
         }
     }
@@ -89,7 +104,7 @@ struct HabitListView: View {
                     isFutureDate: isFuture,
                     isFailed: viewModel.isHabitFailed(habit, on: viewModel.selectedDate)
                 )
-                dashedDivider
+                blurDivider
             }
         }
         .padding(.bottom, 100)
@@ -106,20 +121,12 @@ struct HabitListView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    // MARK: - Dashed Divider
+    // MARK: - Blur Divider
 
-    private var dashedDivider: some View {
-        GeometryReader { geo in
-            Path { path in
-                path.move(to: CGPoint(x: 20, y: 0.5))
-                path.addLine(to: CGPoint(x: geo.size.width - 20, y: 0.5))
-            }
-            .stroke(
-                Color(UIColor.systemGray4),
-                style: StrokeStyle(lineWidth: 1, dash: [6, 4])
-            )
-        }
-        .frame(height: 1)
+    private var blurDivider: some View {
+        ProgressiveBlurView(direction: .top, blurStyle: .light)
+            .frame(height: 8)
+            .opacity(0.3)
     }
 }
 

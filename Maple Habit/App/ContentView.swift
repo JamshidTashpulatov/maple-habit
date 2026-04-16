@@ -218,15 +218,15 @@ struct ContentView: View {
             // Panel height fills from its top position to bottom of screen
             let panelHeight = screenHeight - restingTop + maxSlide
 
-            VStack(spacing: 0) {
-                // Grab zone (keeps ScrollView free to scroll)
-                Color.clear
-                    .frame(height: 20)
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
-                    .gesture(panelDragGesture(maxSlide: maxSlide))
+            ZStack(alignment: .top) {
+                VStack(spacing: 0) {
+                    // Grab zone (keeps ScrollView free to scroll)
+                    Color.clear
+                        .frame(height: 20)
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
+                        .gesture(panelDragGesture(maxSlide: maxSlide))
 
-                ZStack(alignment: .top) {
                     ScrollViewWithOffset(
                         offset: $habitScrollOffset,
                         isOffsetEnabled: !isPanelDragging,
@@ -236,11 +236,12 @@ struct ContentView: View {
                             .frame(minHeight: panelHeight, alignment: .top)
                             .padding(.top, 4)
                     }
-
-                    Color.clear
-                        .maskedVariableBlur(edge: .top, height: 32, baseColor: .white, materialOpacity: 0.9)
-                        .allowsHitTesting(false)
                 }
+
+                // Progressive blur at top — covers grab zone + scroll top
+                ProgressiveBlurView(direction: .top, blurStyle: .systemMaterial)
+                    .frame(height: 44)
+                    .allowsHitTesting(false)
             }
             .background(Color.white)
             .clipShape(
@@ -323,7 +324,7 @@ struct ContentView: View {
                         isFailed: viewModel.isHabitFailed(habit, on: viewModel.selectedDate)
                     )
                     if index < habits.count - 1 {
-                        habitDashedDivider
+                        habitBlurDivider
                     }
                 }
             }
@@ -333,26 +334,25 @@ struct ContentView: View {
         .padding(.bottom, 120)
     }
 
-    private var habitDashedDivider: some View {
-        GeometryReader { geo in
-            Path { path in
-                path.move(to: CGPoint(x: 20, y: 0.5))
-                path.addLine(to: CGPoint(x: geo.size.width - 20, y: 0.5))
-            }
-            .stroke(Color(UIColor.systemGray5).opacity(0.7), style: StrokeStyle(lineWidth: 1, dash: [5, 5]))
-        }
-        .frame(height: 1)
+    private var habitBlurDivider: some View {
+        ProgressiveBlurView(direction: .top, blurStyle: .light)
+            .frame(height: 8)
+            .opacity(0.25)
     }
 
     // MARK: - Tab Bar
 
     private var tabBar: some View {
         ZStack(alignment: .bottom) {
-            // Blurred background so list doesn't hard-clip under the bar.
+            // Progressive blur background for tab bar
             VStack(spacing: 0) {
                 Spacer()
-                Color.clear
-                    .maskedVariableBlur(edge: .top, height: 120, baseColor: .white, materialOpacity: 0.92)
+                ZStack {
+                    ProgressiveBlurView(direction: .bottom, blurStyle: .systemMaterial)
+                    Color.white.opacity(0.6)
+                        .allowsHitTesting(false)
+                }
+                .frame(height: 110)
             }
             .ignoresSafeArea(edges: .bottom)
 
