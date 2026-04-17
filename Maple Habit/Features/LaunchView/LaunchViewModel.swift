@@ -10,19 +10,37 @@ import Combine
 import FirebaseRemoteConfig
 import Firebase
 
+@MainActor
 class LaunchViewModel: ObservableObject {
     
     let subsManager = SubscriptionManager.shared
     
     func onAppear(){
         Task { @MainActor in
-            await setupRemoteConfig()
-            let isSubscribed = await subsManager.fetchSubscriptionStatus()
-            UserDefaultsStore.isSubscribed = isSubscribed
+            let start = Date()
 
-            if !isSubscribed {
-                await subsManager.fetchProducts()
+            await withTaskGroup(of: Void.self) { group in
+                group.addTask {
+                    await self.setupRemoteConfig()
+                    let isSubscribed = await self.subsManager.fetchSubscriptionStatus()
+                    await MainActor.run { UserDefaultsStore.isSubscribed = isSubscribed }
+                    if !isSubscribed {
+                        await self.subsManager.fetchProducts()
+                    }
+                }
+                group.addTask {
+                    try? await Task.sleep(nanoseconds: 5_000_000_000)
+                }
+                await group.next()
+                group.cancelAll()
             }
+
+            let elapsed = Date().timeIntervalSince(start)
+            let minDuration: TimeInterval = 1.5
+            if elapsed < minDuration {
+                try? await Task.sleep(nanoseconds: UInt64((minDuration - elapsed) * 1_000_000_000))
+            }
+
             AppCoordinator.shared.start()
         }
     }

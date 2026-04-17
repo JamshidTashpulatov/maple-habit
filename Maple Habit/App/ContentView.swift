@@ -49,7 +49,6 @@ struct ContentView: View {
         if isPanelDragging {
             return min(max(panelSlide + panelDragDelta, 0), maxPanelSlide)
         }
-        if panelSlide >= (maxPanelSlide - 0.5) { return maxPanelSlide }
         let scrollDriven = min(max(habitScrollOffset, 0), maxPanelSlide)
         let snapDriven = min(max(panelSlide, 0), maxPanelSlide)
         return max(scrollDriven, snapDriven)
@@ -74,8 +73,8 @@ struct ContentView: View {
                 calendarView
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Only animate snap changes; interactive dragging should feel 1:1.
-            .animation(isPanelDragging ? nil : .interactiveSpring(response: 0.28, dampingFraction: 0.9, blendDuration: 0.15), value: headerCollapse)
+            // Only animate snap changes (drag release); scroll-driven changes are immediate.
+            .animation(.interactiveSpring(response: 0.28, dampingFraction: 0.9, blendDuration: 0.15), value: panelSlide)
 
             // 3. Habit panel positioned & scrollable
             habitPanel
@@ -93,6 +92,12 @@ struct ContentView: View {
         }
         .onChange(of: isShowingOnboarding) { newValue in
             if !newValue { viewModel.refresh() }
+        }
+        .onChange(of: habitScrollOffset) { newOffset in
+            // When scroll returns to top, reset manual panelSlide so header can re-expand
+            if newOffset <= 0 && panelSlide > 0 {
+                panelSlide = 0
+            }
         }
         .sheet(isPresented: $isShowingAddHabit) { addHabitSheet }
         .sheet(isPresented: $isShowingDatePicker) { datePickerSheet }
@@ -220,22 +225,14 @@ struct ContentView: View {
 
             ZStack(alignment: .top) {
                 VStack(spacing: 0) {
-                    // Grab zone (keeps ScrollView free to scroll)
+                    // Grab zone — always draggable
                     Color.clear
                         .frame(height: 20)
                         .frame(maxWidth: .infinity)
                         .contentShape(Rectangle())
                         .gesture(panelDragGesture(maxSlide: maxSlide))
 
-                    ScrollViewWithOffset(
-                        offset: $habitScrollOffset,
-                        isOffsetEnabled: !isPanelDragging,
-                        isScrollEnabled: true
-                    ) {
-                        habitPanelContent
-                            .frame(minHeight: panelHeight, alignment: .top)
-                            .padding(.top, 4)
-                    }
+                    scrollableContent(panelHeight: panelHeight)
                 }
 
                 // Progressive blur at top — covers grab zone + scroll top
@@ -254,10 +251,47 @@ struct ContentView: View {
             )
             .frame(width: geo.size.width, height: panelHeight)
             .offset(y: restingTop - clampedScroll)
+            .animation(.interactiveSpring(response: 0.28, dampingFraction: 0.9, blendDuration: 0.15), value: panelSlide)
         }
         .ignoresSafeArea(edges: .bottom)
     }
-    
+
+    @ViewBuilder
+    private func scrollableContent(panelHeight: CGFloat) -> some View {
+        if #available(iOS 18.0, *) {
+            ScrollView(showsIndicators: false) {
+                habitPanelContent
+                    .frame(minHeight: panelHeight, alignment: .top)
+                    .padding(.top, 4)
+            }
+            .onScrollGeometryChange(for: CGFloat.self) { geo in
+                geo.contentOffset.y
+            } action: { _, newValue in
+                if !isPanelDragging {
+                    habitScrollOffset = newValue
+                }
+            }
+        } else {
+            ScrollView(showsIndicators: false) {
+                habitPanelContent
+                    .frame(minHeight: panelHeight, alignment: .top)
+                    .padding(.top, 4)
+                    .background(
+                        GeometryReader { geo -> Color in
+                            let val = -geo.frame(in: .named("panelScrollFallback")).minY
+                            DispatchQueue.main.async {
+                                if !self.isPanelDragging {
+                                    self.habitScrollOffset = val
+                                }
+                            }
+                            return Color.clear
+                        }
+                    )
+            }
+            .coordinateSpace(name: "panelScrollFallback")
+        }
+    }
+
     private func panelDragGesture(maxSlide: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 2, coordinateSpace: .local)
             .updating($isPanelDragging) { _, state, _ in
@@ -490,7 +524,7 @@ struct ScrollViewWithOffset<Content: View>: View {
         .coordinateSpace(name: "habitScrollSpace")
         .onPreferenceChange(ScrollOffsetPrefKey.self) { val in
             guard isOffsetEnabled else { return }
-            offset = max(0, val)
+            offset = val
         }
     }
 }

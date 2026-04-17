@@ -34,15 +34,19 @@ struct HabitRowView: View {
                     .renderingMode(.template)
                     .resizable()
                     .scaledToFit()
+                    .frame(width: 24, height: 24)
             } else if UIImage(systemName: habit.iconName) != nil {
                 Image(systemName: habit.iconName)
-                    .font(.system(size: 22, weight: .semibold))
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
             } else {
                 Image(systemName: "questionmark.circle.fill")
-                    .font(.system(size: 22, weight: .semibold))
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
             }
         }
-        .frame(width: 24, height: 24)
         .foregroundStyle(
             isFailed ? Color(UIColor.systemGray4) :
             (isPastDate || isFutureDate) ? Color(UIColor.systemGray3) :

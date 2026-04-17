@@ -98,9 +98,9 @@ struct AIChatView: View {
                         .onSubmit { sendMessage() }
 
                     Button(action: sendMessage) {
-                        Image("send")
+                        Image(.send)
                             .renderingMode(.template)
-                            .foregroundColor(inputText.trimmed().isEmpty ? Color.gray : Color.black)
+                            .foregroundColor(inputText.trimmed().isEmpty ? Color.gray : Color.sendButtonColor)
                             .padding(.trailing, 20)
                     }
                     .disabled(inputText.trimmed().isEmpty || viewModel.isLoading)

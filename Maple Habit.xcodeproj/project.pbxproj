@@ -14,6 +14,7 @@
 		0894C2E564CA0ED643D2E5C3 /* AppConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 313F932B71988A303E8E29A5 /* AppConstants.swift */; };
 		0DDC6240AF7872F0869F920A /* StatItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34CC057AD4E07142E356FC0C /* StatItemView.swift */; };
 		10C989DF2F89101200F1BE05 /* ProgressiveBlurView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10C989DE2F89101200F1BE05 /* ProgressiveBlurView.swift */; };
+		10D537572F913CDC00398A74 /* GlassEffect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D537562F913CD600398A74 /* GlassEffect.swift */; };
 		158C9A8E1AB19C201AF1A320 /* CalendarStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 044C080A06E79E156EAF9351 /* CalendarStripView.swift */; };
 		15C8FC38466D7CEF76CAE761 /* AIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A3B4DB3B222CF1210EBC80C /* AIService.swift */; };
 		1F464446E8DBC7B0A6272C93 /* CustomizeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C1F1B6DC0051D883B3B8BEA /* CustomizeView.swift */; };
@@ -119,6 +120,7 @@
 		0A39B488DBBEEDBCB2653CB5 /* ProductView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductView.swift; sourceTree = "<group>"; };
 		0C0B15471CA1A6C0603FBFDE /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
 		10C989DE2F89101200F1BE05 /* ProgressiveBlurView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressiveBlurView.swift; sourceTree = "<group>"; };
+		10D537562F913CD600398A74 /* GlassEffect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassEffect.swift; sourceTree = "<group>"; };
 		11499FD10E3F058A1BAC7327 /* PaywallViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallViewModel.swift; sourceTree = "<group>"; };
 		16FC7F9A48DA8C9495EDC913 /* HabitDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitDetailView.swift; sourceTree = "<group>"; };
 		1D999E050DD8F641173CA3D3 /* CompletionModal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletionModal.swift; sourceTree = "<group>"; };
@@ -507,6 +509,7 @@
 		B5D9742A0F07432AC126DD32 /* Extensions */ = {
 			isa = PBXGroup;
 			children = (
+				10D537562F913CD600398A74 /* GlassEffect.swift */,
 				28EC6B0A52184C9A068966FD /* ArrayExtension.swift */,
 				296CCE86658D4CE7B9938931 /* ColorExtension.swift */,
 				67FB834FC47825068EE68C3A /* FontExtension.swift */,
@@ -758,6 +761,7 @@
 				DF143F3F3F543A1D0653AA36 /* TemplatesView.swift in Sources */,
 				D22F5FCC98D2D72C0D730599 /* Text3D.swift in Sources */,
 				2D0678D249D5FB44F983FC11 /* UINavigationExtension.swift in Sources */,
+				10D537572F913CDC00398A74 /* GlassEffect.swift in Sources */,
 				D760BB55BAA20A895E385CCF /* UserDefaultStore.swift in Sources */,
 				C0AA22D70160ECAFBEA2149D /* ViewExtension.swift in Sources */,
 			);
@@ -777,6 +781,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.habit.garden;
 				PRODUCT_NAME = "Maple Habit";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -823,6 +828,7 @@
 				INFOPLIST_FILE = "Maple Habit-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MARKETING_VERSION = 1.0;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				PRODUCT_BUNDLE_IDENTIFIER = com.habit.garden;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;

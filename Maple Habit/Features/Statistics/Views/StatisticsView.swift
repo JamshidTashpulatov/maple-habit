@@ -50,15 +50,22 @@ struct StatisticsView: View {
                             )
                         }
                     }
-                    .padding(.top, 6) // avoids top-edge clipping under the header
+                    .padding(.top, 16)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 80)
                 }
-                .scrollClipDisabledIfAvailable()
 
-                TopEdgeProgressiveBlur()
-                    .frame(height: 64)
-                    .allowsHitTesting(false)
+                LinearGradient(
+                    stops: [
+                        .init(color: Color.grayColor3, location: 0.0),
+                        .init(color: Color.grayColor3, location: 0.4),
+                        .init(color: Color.grayColor3.opacity(0), location: 1.0)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: 48)
+                .allowsHitTesting(false)
             }
         }
         .background(Color.grayColor3)
@@ -86,26 +93,6 @@ struct StatisticsView: View {
         .sheet(isPresented: $showDatePicker) {
             CustomDatePickerSheet(selectedDate: $globalDate)
         }
-    }
-}
-
-private struct TopEdgeProgressiveBlur: View {
-    var body: some View {
-        Rectangle()
-            .fill(.ultraThinMaterial)
-            .mask(
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0.0),
-                        .init(color: .black.opacity(0.85), location: 0.35),
-                        .init(color: .black.opacity(0.25), location: 0.75),
-                        .init(color: .clear, location: 1.0)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .opacity(0.95)
     }
 }
 

@@ -65,6 +65,7 @@ extension Color {
     static let grayDeviderColor = Color(hex: "0000000").opacity(0.05)
     static let grayiconColor = Color(hex: "8E8E8E")
     static let circleGrayColor = Color(hex: "#EFEFEF")
+    static let statsIconBgColor = Color(hex: "F7F7F8")
     static let dividerGrayColor = Color(hex: "E0E0E0")
     static let settingsRowColor = Color(hex: "F4F4F4")
     static let colorStrokeColor = Color(hex: "F9F9F9")
@@ -130,6 +131,7 @@ extension Color {
 
     // MARK: - AI Chat
     static let ratingStarColor = Color(hex: "C3FD40")
+    static let sendButtonColor = Color(hex: "567C06")
     
     // MARK: - Onboarding
     static let grayButtonColor = Color(hex: "787880")

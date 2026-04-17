@@ -23,20 +23,24 @@ struct StatisticHabitCard: View {
             HStack(spacing: 7) {
 
                 ZStack {
+                    Circle()
+                        .fill(Color.statsIconBgColor)
+                        .frame(width: 42, height: 42)
+
                     Group {
                         if UIImage(named: habit.iconName) != nil {
                             Image(habit.iconName)
                                 .renderingMode(.template)
                         } else if UIImage(systemName: habit.iconName) != nil {
                             Image(systemName: habit.iconName)
-                                .font(.system(size: 24, weight: .semibold))
+                                .font(.system(size: 20, weight: .semibold))
                         } else {
                             Image(systemName: "questionmark.circle.fill")
-                                .font(.system(size: 24, weight: .semibold))
+                                .font(.system(size: 20, weight: .semibold))
                         }
                     }
                     .foregroundStyle(habit.iconColor)
-                    .frame(width: 28, height: 28)
+                    .frame(width: 24, height: 24)
                 }
 
                 VStack(alignment: .leading, spacing: 4) {

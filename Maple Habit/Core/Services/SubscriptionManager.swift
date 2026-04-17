@@ -254,7 +254,7 @@ class SubscriptionManager: ObservableObject {
     }
     
     func canUse(completion: Closure<Bool>?, showPaywall: VoidBlock?) {
-        if !UserDefaultsStore.isSubscribed {
+         if !UserDefaultsStore.isSubscribed {
             if AppConstants.freeLimit == UserDefaultsStore.usedCount {
                 completion?(false)
                 showPaywall?()

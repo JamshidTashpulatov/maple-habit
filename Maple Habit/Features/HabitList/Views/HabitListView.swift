@@ -107,7 +107,7 @@ struct HabitListView: View {
                 blurDivider
             }
         }
-        .padding(.bottom, 100)
+        .padding(.bottom, 40)
     }
 
     // MARK: - Header

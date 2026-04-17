@@ -31,15 +31,29 @@ struct SettingsView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 18)
 
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 24) {
-                    personalizationSection
-                    dataSection
-                    supportSection
-                    legalSection
+            ZStack(alignment: .top) {
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 24) {
+                        personalizationSection
+                        dataSection
+                        supportSection
+                        legalSection
+                    }
+                    .padding(.top, 8)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 40)
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 40)
+
+                LinearGradient(
+                    stops: [
+                        .init(color: Color(UIColor.systemGroupedBackground), location: 0.0),
+                        .init(color: Color(UIColor.systemGroupedBackground).opacity(0), location: 1.0)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: 20)
+                .allowsHitTesting(false)
             }
         }
         .background(Color(UIColor.systemGroupedBackground))

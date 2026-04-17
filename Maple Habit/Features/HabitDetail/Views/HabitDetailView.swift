@@ -38,16 +38,11 @@ struct HabitDetailView: View {
                 Button {
                     onEdit?()
                 } label: {
-                    ZStack {
-                        Circle()
-                            .fill(Color.grayColor3)
-                            .frame(width: 35, height: 35)
-                        Image("pencil")
-                            .resizable()
-                            .renderingMode(.template)
-                            .foregroundColor(Color.grayiconColor)
-                            .frame(width: 16, height: 16)
-                    }
+                    Image(.pencil)
+                        .renderingMode(.template)
+                        .foregroundStyle(Color.grayiconColor)
+                        .frame(width: 35, height: 35)
+                        .glassEffectIfAvailable(tintColor: .white, in: .circle)
                 }
             }
             .padding(.top, 24)
@@ -127,9 +122,9 @@ struct HabitDetailView: View {
                 Spacer()
                 StatItemView(value: bestStreak, title: "Best", iconLeft: "detail-laurel-left", iconRight: "detail-laurel-right")
                 Spacer()
-                StatItemView(value: currentStreak, title: "Ongoing", iconLeft: nil, iconRight: "detail-fire")
+                StatItemView(value: currentStreak, title: "Ongoing", iconLeft: nil, iconRight: nil)
                 Spacer()
-                StatItemView(value: totalLogs, title: "Total", iconLeft: nil, iconRight: "detail-moon")
+                StatItemView(value: totalLogs, title: "Total", iconLeft: nil, iconRight: nil)
                 Spacer()
             }
             .padding(.bottom, 24)
@@ -145,7 +140,7 @@ struct HabitDetailView: View {
                         }
                     }
                 } label: {
-                    Text(habit.isCompleted ? "Un-complete" : "Complete")
+                    Text(habit.isCompleted ? "Undo" : "Complete")
                         .font(.system(size: 18, weight: .bold))
                         .kerning(-0.23)
                         .foregroundColor(Color.primaryButtonTitleColor)
@@ -184,7 +179,6 @@ struct HabitDetailView: View {
                 .buttonStyle(.plain)
             }
             .padding(.horizontal, 24)
-            .padding(.bottom, 24)
         }
         .alert("Delete habit?", isPresented: $isShowingDeleteConfirm) {
             Button("Delete", role: .destructive) {
